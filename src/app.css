@@ -86,6 +86,48 @@ body.bg-stone-950 {
   }
 }
 
+/* Until the data arrives (html[data-load]), skeleton.js lays the page out with a dash where each number goes.
+   With a hive or plan open, those dashes show as gray bars. */
+[data-load='start'] #workspace {
+  visibility: hidden;
+}
+[data-load] #workspace {
+  pointer-events: none;
+}
+/* Its position depends on how many combos the hive has. */
+[data-load='own'] #accountView {
+  visibility: hidden;
+}
+:is([data-load='own'], [data-load='plan']) {
+  :is(#estimate dd, .metrics strong, .forecast-lines .tabular-nums) {
+    width: 6ch;
+  }
+  :is(#estimate dd, .metrics strong, .forecast-lines .tabular-nums, .bar) {
+    background: #2a2a2d;
+    color: transparent !important;
+    clip-path: inset(2px 0 round 5px);
+  }
+  #estimate .forecast-lines .tabular-nums {
+    clip-path: inset(7px 0 round 4px);
+  }
+  :is(#hive, #metaHive) polygon {
+    fill: #232325;
+  }
+  :is(#estimate dd, .metrics strong, .forecast-lines .tabular-nums, .bar, #hive polygon, #metaHive polygon) {
+    animation: skeleton 1.4s ease-in-out infinite alternate;
+  }
+}
+@keyframes skeleton {
+  to {
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-load] * {
+    animation: none !important;
+  }
+}
+
 /* Hive SVG: focusing cells dims the rest. */
 .hive .slot {
   cursor: pointer;

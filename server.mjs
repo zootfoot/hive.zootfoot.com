@@ -230,15 +230,32 @@ function readBody(req, maxBytes) {
 // Cloudflare tells browsers to keep scripts and styles for hours, so an update could mix old and new files.
 // The page loads them from /v/<version>/ instead, which changes whenever one of them does.
 const PUBLIC = path.join(ROOT, 'public');
+const FILES = ['js', 'data']
+  .flatMap((dir) => readdirSync(path.join(PUBLIC, dir), { recursive: true }).map((f) => path.posix.join(dir, f)))
+  .map((f) => f.replaceAll('\\', '/'))
+  .filter((f) => /\.(js|json)$/.test(f))
+  .sort()
+  .reverse(); // scripts first
 const VERSION = (() => {
   const hash = createHash('sha256');
-  const files = ['js', 'data'].flatMap((dir) =>
-    readdirSync(path.join(PUBLIC, dir), { recursive: true }).map((f) => path.join(dir, f))
-  );
-  for (const f of [...files, 'app.css'].sort())
-    if (/\.\w+$/.test(f) && existsSync(path.join(PUBLIC, f))) hash.update(f).update(readFileSync(path.join(PUBLIC, f)));
+  for (const f of [...FILES, 'app.css'])
+    if (existsSync(path.join(PUBLIC, f))) hash.update(f).update(readFileSync(path.join(PUBLIC, f)));
   return hash.digest('hex').slice(0, 12);
 })();
+// Without these the browser only finds each script after loading the one that imports it, and the data after all of them.
+const PRELOADS = FILES.map((f) =>
+  f.endsWith('.js')
+    ? `<link rel="modulepreload" href="/v/${VERSION}/${f}">`
+    : `<link rel="preload" as="fetch" fetchpriority="low" crossorigin href="/v/${VERSION}/${f}">`
+).join('');
+// The files behind this version never change. In development they do, because the version is set when the server starts.
+const VERSIONED_CFG = {
+  ...SERVE_CFG,
+  headers: [
+    ...SERVE_CFG.headers,
+    { source: '**', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] }
+  ]
+};
 const PAGE_HEADERS = Object.fromEntries(
   SERVE_CFG.headers
     .filter((h) => h.source === '**' || h.source === '**/*.html')
@@ -246,10 +263,9 @@ const PAGE_HEADERS = Object.fromEntries(
 );
 
 function sendHomePage(req, res) {
-  const html = readFileSync(path.join(PUBLIC, 'index.html'), 'utf8').replace(
-    /(src|href)="(js\/|app\.css)/g,
-    `$1="/v/${VERSION}/$2`
-  );
+  const html = readFileSync(path.join(PUBLIC, 'index.html'), 'utf8')
+    .replace(/(src|href)="(js\/|app\.css)/g, `$1="/v/${VERSION}/$2`)
+    .replace('</head>', PRELOADS + '</head>');
   res.writeHead(200, {
     ...PAGE_HEADERS,
     'Content-Type': 'text/html; charset=utf-8',
@@ -277,8 +293,10 @@ const server = http.createServer(async (req, res) => {
     }
   }
   if (urlPath === '/') return sendHomePage(req, res);
+  // During a deploy a page can ask for another version's files. Those must not be kept.
+  const current = req.url.startsWith(`/v/${VERSION}/`) && process.env.NODE_ENV === 'production';
   req.url = req.url.replace(/^\/v\/\w+\//, '/');
-  return handler(req, res, SERVE_CFG);
+  return handler(req, res, current ? VERSIONED_CFG : SERVE_CFG);
 });
 
 const PORT = parseInt(process.env.PORT || '3000', 10);

@@ -51,7 +51,30 @@ export function download(name, value) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+export const LABELS = {
+  red: 'Red honey',
+  blue: 'Blue honey',
+  white: 'White honey',
+  attack: 'Attack',
+  rbc: 'RBC (blue)',
+  'rbc-red': 'RBC (red)',
+  boost: 'Boosting',
+  macro: 'Pattern macro',
+  ai: 'AI gather'
+};
+
 // Settings
+const FORM = ['profile', 'mode', 'size', 'level', 'budget', 'slots', 'swappers', 'maxChanges'];
+export const rarityLimits = () => [...document.querySelectorAll('[data-rarity]')];
+export const formState = () => ({
+  ...Object.fromEntries(FORM.map((id) => [id, $(id).value])),
+  rarity: Object.fromEntries(rarityLimits().map((input) => [input.dataset.rarity, input.value]))
+});
+// Goal and playstyle are left to the caller, because their choices depend on the data.
+export function restoreForm({ profile, mode, rarity, ...values }) {
+  for (const id of FORM) if (values[id] != null) $(id).value = values[id];
+  for (const input of rarityLimits()) input.value = rarity?.[input.dataset.rarity] ?? '';
+}
 export function bloomSettings() {
   const perMinute = Math.min(100000, Math.max(0, +$('blooms').value || 0));
   return { perMinute, burst: perMinute ? 5 : 1, collection: 0.8 };

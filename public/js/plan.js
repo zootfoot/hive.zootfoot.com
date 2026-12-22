@@ -4,20 +4,7 @@ import { comboItem } from './combo-item.js';
 import { attachUserGear, honeyPerHour, renderEstimate, renderTuning } from './estimate.js';
 import { Hive } from './hive.js';
 import { goalScores, solveInBrowser, solveUpgrade } from './solver.js';
-import {
-  changed,
-  countOf,
-  custom,
-  data,
-  DRIVES,
-  LABELS,
-  loadJSON,
-  meta,
-  PICKUP,
-  saves,
-  statsView,
-  swap
-} from './state.js';
+import { changed, countOf, custom, data, DRIVES, loadJSON, meta, PICKUP, saves, statsView, swap } from './state.js';
 import { renderHiveStats } from './stats-view.js';
 import { matchCombos, rosterCombos, swapComboIn, swapComboOut } from './swaps.js';
 import {
@@ -26,8 +13,11 @@ import {
   download,
   EDIT_HINT,
   el,
+  LABELS,
   lockHiveSize,
   metrics,
+  rarityLimits,
+  restoreForm,
   setStatus,
   short,
   showEditing
@@ -113,18 +103,6 @@ $('showPlan').onclick = () => {
   $('planShown').focus();
 };
 
-const FORM = ['profile', 'mode', 'size', 'level', 'budget', 'slots', 'swappers', 'maxChanges'];
-const rarityLimits = () => [...document.querySelectorAll('[data-rarity]')];
-export const formState = () => ({
-  ...Object.fromEntries(FORM.map((id) => [id, $(id).value])),
-  rarity: Object.fromEntries(rarityLimits().map((input) => [input.dataset.rarity, input.value]))
-});
-function restoreForm({ profile, mode, rarity, ...values }) {
-  for (const id of FORM) if (values[id] != null) $(id).value = values[id];
-  for (const input of rarityLimits()) input.value = rarity?.[input.dataset.rarity] ?? '';
-  statsView.level = Number($('level').value) || 20;
-}
-
 async function initMeta() {
   meta.rows = [];
   try {
@@ -132,6 +110,7 @@ async function initMeta() {
     meta.rows = rows;
     const { form } = saves.save.settings;
     restoreForm(form);
+    statsView.level = Number($('level').value) || 20;
     fill($('profile'), ['red', 'blue', 'white', 'attack', 'rbc', 'rbc-red'], form.profile || account.initialGoal);
     for (const bee of Object.keys(d.bees).sort()) $('metaEditBee').add(new Option(bee, bee));
     $('metaEditMutation').add(new Option('None', ''));

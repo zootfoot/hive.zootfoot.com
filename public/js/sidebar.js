@@ -1,8 +1,7 @@
 // Icons and +/- steppers for the sidebar.
-import { data } from './state.js';
 import { $ } from './ui.js';
 
-data.then(({ art }) => {
+{
   let nextId = 0;
   const accountBox = $('accountBox');
   const icons = {
@@ -10,10 +9,10 @@ data.then(({ art }) => {
     Amulets: 'img/items/supreme-star-amulet.png',
     Beequips: 'img/beequip.png',
     Badges: 'img/honey-grandmaster.webp',
-    Alts: art.Fuzzy,
-    'Digital Bee': art.Digital,
+    Alts: 'img/art/fuzzy.png',
+    'Digital Bee': 'img/art/digital.png',
     Blooms: 'img/bloom.webp',
-    'Apply an endgame preset': art['Candy Ring']
+    'Apply an endgame preset': 'img/art/candy-ring.png'
   };
   function decorate() {
     for (const summary of accountBox.querySelectorAll('summary:not([data-icon])')) {
@@ -74,4 +73,4 @@ data.then(({ art }) => {
   }
   decorate();
   new MutationObserver(decorate).observe($('account'), { childList: true, subtree: true });
-});
+}

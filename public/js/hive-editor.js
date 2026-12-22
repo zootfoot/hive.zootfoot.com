@@ -132,34 +132,39 @@ data.then((d) => {
       if (e.key === 'Escape') drop();
     });
 
-    for (const rarity of ['Common', 'Rare', 'Epic', 'Legendary', 'Mythic', 'Event']) {
-      el(container, 'div', 'mb-1 mt-2 text-sm font-semibold', rarity === 'Common' ? 'Basic' : rarity);
-      const row = el(container, 'div', 'flex flex-wrap gap-1.5');
-      for (const bee of Object.keys(d.bees).sort()) {
-        if (d.bees[bee].rarity !== rarity) continue;
-        const button = el(
-          row,
-          'button',
-          'size-11 cursor-grab select-none overflow-hidden rounded-lg ring-1 ring-white/15 hover:ring-2 hover:ring-amber-400 focus-visible:outline-2 focus-visible:outline-amber-400'
-        );
-        button.type = 'button';
-        button.title = bee + ' Bee';
-        Hive.tile(button, bee, 'pointer-events-none size-full');
-        button.onclick = () => {
-          const i = selectedSlot();
-          if (i != null) put(i, bee);
-        };
-        button.onpointerdown = (e) => {
-          // Touch keeps scrolling the page; tap a slot, then a bee.
-          if (e.button !== 0 || !e.isPrimary || e.pointerType === 'touch') return;
-          e.preventDefault();
-          const ghost = Hive.tile(document.body, bee, 'size-12 rounded-lg');
-          ghost.id = 'movingBee';
-          held = { id: e.pointerId, bee, ghost, target: null };
-          follow(e);
-        };
+    // The palette starts hidden, so its pictures wait until it is first shown.
+    new IntersectionObserver(([entry], observer) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      for (const rarity of ['Common', 'Rare', 'Epic', 'Legendary', 'Mythic', 'Event']) {
+        el(container, 'div', 'mb-1 mt-2 text-sm font-semibold', rarity === 'Common' ? 'Basic' : rarity);
+        const row = el(container, 'div', 'flex flex-wrap gap-1.5');
+        for (const bee of Object.keys(d.bees).sort()) {
+          if (d.bees[bee].rarity !== rarity) continue;
+          const button = el(
+            row,
+            'button',
+            'size-11 cursor-grab select-none overflow-hidden rounded-lg ring-1 ring-white/15 hover:ring-2 hover:ring-amber-400 focus-visible:outline-2 focus-visible:outline-amber-400'
+          );
+          button.type = 'button';
+          button.title = bee + ' Bee';
+          Hive.tile(button, bee, 'pointer-events-none size-full');
+          button.onclick = () => {
+            const i = selectedSlot();
+            if (i != null) put(i, bee);
+          };
+          button.onpointerdown = (e) => {
+            // Touch keeps scrolling the page; tap a slot, then a bee.
+            if (e.button !== 0 || !e.isPrimary || e.pointerType === 'touch') return;
+            e.preventDefault();
+            const ghost = Hive.tile(document.body, bee, 'size-12 rounded-lg');
+            ghost.id = 'movingBee';
+            held = { id: e.pointerId, bee, ghost, target: null };
+            follow(e);
+          };
+        }
       }
-    }
+    }).observe(container);
   }
 
   mountPalette(

@@ -51,6 +51,7 @@ docs/        how the planner and pipeline work
 The page starts at `public/js/main.js`:
 
 ```
+skeleton.js     lays out the open save before the data has loaded
 your-hive.js    the uploaded hive: scanning, reviewing, editing
 plan.js         goal settings and the optimized hive
 hive-editor.js  dragging bees and the bee palette

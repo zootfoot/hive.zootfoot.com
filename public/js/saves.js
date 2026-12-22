@@ -94,6 +94,16 @@ export function openSaves(local, tab) {
   };
 }
 
+// Reading either of these throws when the browser blocks storage.
+const storage = (kind) => {
+  try {
+    return window[kind];
+  } catch {
+    return null;
+  }
+};
+export const browserSaves = () => openSaves(storage('localStorage'), storage('sessionStorage'));
+
 // "Hive 2", or the first number after it that isn't taken.
 export function newName(names) {
   let n = names.length + 1;

@@ -1,10 +1,10 @@
 // Autosave, and the menu for switching between saves.
 // The page always starts from the open save, so switching to another one just reloads it.
 import { account } from './account/account.js';
-import { emptyHive, formState, plannerReady, planState, restorePlan } from './plan.js';
+import { emptyHive, plannerReady, planState, restorePlan } from './plan.js';
 import { blankSave, isSave, newName, readLayout, readSave } from './saves.js';
 import { custom, data, meta, saves, swap } from './state.js';
-import { $, download, el, setStatus } from './ui.js';
+import { $, download, el, formState, setStatus } from './ui.js';
 import { openHive, setHive } from './your-hive.js';
 
 const MAX_JSON_BYTES = 1024 * 1024;
@@ -75,7 +75,8 @@ async function restore() {
   saving = true;
   saveSoon();
 }
-restore();
+// The page now shows the real thing, or an error, so end the skeleton.
+restore().finally(() => delete document.documentElement.dataset.load);
 
 // Menu
 const menu = $('saveMenu');

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-load="start">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -10,11 +10,18 @@
       name="description"
       content="Upload a screenshot of your Bee Swarm Simulator hive and find the combos you can make with your Slot-Swappers."
     />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap"
     />
     <link rel="stylesheet" href="app.css" />
+    <!-- The skeleton and what it imports, so they load before everything else. -->
+    <link rel="modulepreload" href="js/ui.js" />
+    <link rel="modulepreload" href="js/hive.js" />
+    <link rel="modulepreload" href="js/saves.js" />
+    <link rel="modulepreload" href="js/sidebar.js" />
+    <script type="module" src="js/skeleton.js"></script>
   </head>
   <body class="min-h-screen bg-stone-950 text-stone-100 antialiased">
     <div class="wrap pt-3 pb-5">
@@ -252,7 +259,26 @@
               </div>
             </form>
             <div id="accountBox">
-              <div id="account"></div>
+              <div id="account">
+                <details class="space-y-3">
+                  <summary class="text-sm font-medium text-stone-300 hover:text-white">Equipment</summary>
+                </details>
+                <details class="space-y-3">
+                  <summary class="text-sm font-medium text-stone-300 hover:text-white">Amulets</summary>
+                </details>
+                <details class="space-y-3">
+                  <summary class="text-sm font-medium text-stone-300 hover:text-white">Beequips</summary>
+                </details>
+                <details class="space-y-3">
+                  <summary class="text-sm font-medium text-stone-300 hover:text-white">Badges</summary>
+                </details>
+                <details class="space-y-3">
+                  <summary class="text-sm font-medium text-stone-300 hover:text-white">Alts</summary>
+                </details>
+                <details class="text-sm">
+                  <summary class="cursor-pointer text-stone-300 hover:text-white">Apply an endgame preset</summary>
+                </details>
+              </div>
               <details>
                 <summary>Digital Bee</summary>
                 <label id="digitalWrap" class="flex items-center gap-2 text-sm text-stone-300"

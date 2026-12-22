@@ -1,7 +1,7 @@
 // Everything the page scripts share: loaded data, the open save, the two hives and the settings.
 import { setBadgeData } from './forecast.js';
 import { Hive } from './hive.js';
-import { openSaves } from './saves.js';
+import { browserSaves } from './saves.js';
 
 export const loadJSON = (name) =>
   fetch(new URL('../data/' + name + '.json', import.meta.url)).then((r) => {
@@ -48,30 +48,11 @@ export const meta = {
 // Which hive the stats panel shows, and the bee level used for an uploaded hive.
 export const statsView = { source: null, level: 20 };
 
-export const LABELS = {
-  red: 'Red honey',
-  blue: 'Blue honey',
-  white: 'White honey',
-  attack: 'Attack',
-  rbc: 'RBC (blue)',
-  'rbc-red': 'RBC (red)',
-  boost: 'Boosting',
-  macro: 'Pattern macro',
-  ai: 'AI gather'
-};
 export const PICKUP = { boost: 0.95, macro: 0.42, ai: 0.77 };
 export const DRIVES = ['red', 'blue', 'white', 'glitched'];
 export const countOf = (layout) => layout.reduce((c, b) => ((c[b.bee] = (c[b.bee] || 0) + 1), c), {});
 
-// Reading either of these throws when the browser blocks storage.
-const storage = (kind) => {
-  try {
-    return window[kind];
-  } catch {
-    return null;
-  }
-};
-export const saves = openSaves(storage('localStorage'), storage('sessionStorage'));
+export const saves = browserSaves();
 // Tells save-menu.js that something in the save changed.
 export const changed = () => document.dispatchEvent(new CustomEvent('hivechange'));
 

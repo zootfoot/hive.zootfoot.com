@@ -1,9 +1,9 @@
 // The account tab's report: what a hive does with this account.
 import { account } from './account/account.js';
 import { attachUserGear, renderEstimate, statsFor } from './estimate.js';
-import { data, LABELS, meta, statsView, swap } from './state.js';
+import { data, meta, statsView, swap } from './state.js';
 import { matchCombos } from './swaps.js';
-import { $, el } from './ui.js';
+import { $, el, LABELS } from './ui.js';
 
 const SOURCE_COLOR = {
   Gifted: 'bg-amber-400',

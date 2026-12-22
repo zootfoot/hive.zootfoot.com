@@ -5,7 +5,6 @@ Phase 1: Pretrain on realistic synthetic 64x64 hex cells rendered from official 
 Phase 2: Domain-adapt using pseudo-labeled real cell crops from the screenshots in $HIVE_SCREENSHOTS.
 """
 import os
-import base64
 import json
 import math
 import random
@@ -66,9 +65,8 @@ def load_assets():
 
     decals = {}
     beequips = []
-    for key, uri in art.items():
-        b64 = uri.split(',', 1)[1]
-        im = cv2.imdecode(np.frombuffer(base64.b64decode(b64), np.uint8), cv2.IMREAD_UNCHANGED)
+    for key, file in art.items():
+        im = cv2.imread(str(ROOT.parent / 'public' / file), cv2.IMREAD_UNCHANGED)
         if im is None:
             continue
         if im.ndim == 2:
