@@ -6,7 +6,9 @@ The planner starts with an empty 50-slot hive. Pick a goal and playstyle and pre
 
 Slot-Swappers default to 25 and max replacements to 0. Blank rarity limits mean no limit within the total. Apply the listed replacements first, then the swaps in order. Edits you make on a result board carry into the next Optimize, so a bee you swapped in by hand stays put.
 
-Meta builds are precomputed for every goal, playstyle, beequip slot count and sign budget. Other settings adapt the nearest one. The browser scores the result with tables the pipeline exports to `public/data/scores.json`, and `test/scoring.test.js` checks that both score every precomputed build the same. Points assume a standard account; your amulets and badges only change the honey estimate. For your own hive the browser fills as many beequip slots as your budget allows from `public/data/beequips.json`, respecting item limits, bee level, gifted status and mutations. It does not assume you own the items.
+Meta builds are precomputed for every goal, playstyle, beequip slot count and sign budget. Other settings adapt the nearest one. The browser scores the result with tables the pipeline exports to `public/data/scores.json`, and `test/scoring.test.js` checks that both score every precomputed build the same. Points assume a standard account; your amulets and badges only change the honey estimate.
+
+For your own hive, Optimize builds plans that use anywhere from none to all of the replacements you allow, and drops replacements that don't help. For red, blue and white it keeps the plan with the highest honey estimate for your account; attack and RBC use points. Leaving your hive as it is counts as a plan too, so the result is never worse than what you have, and raising a limit never makes it worse. It may use fewer replacements than you allow. The browser fills as many beequip slots as your budget allows from `public/data/beequips.json`, respecting item limits, bee level, gifted status and mutations. It does not assume you own the items.
 
 ## Swap planner
 

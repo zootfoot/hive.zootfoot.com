@@ -387,12 +387,7 @@ function solveUpgradeStatic(o, ctx) {
   const scores = firstCopy(goalScores(solverData, target.profile, target.mode).bees);
   const rarity = (bee) => metadata[bee]?.rarity;
   const before_combos = matchCombos(o.current_hive, patterns);
-  const grid = o.current_hive.map(({ bee, gifted, mutation, editedFrom }) => ({
-    ...(editedFrom ? { editedFrom } : {}),
-    bee,
-    gifted: gifted !== false,
-    mutation: mutation || null
-  }));
+  const grid = startingGrid(o.current_hive);
   const counts = countBees(grid);
   const used = {};
   const changes = [];
@@ -596,17 +591,31 @@ function solveUpgradeStatic(o, ctx) {
   }
   const reachable = Boolean(moves);
   const pairs = reachable ? moves : planSwaps(grid, patterns, maxSwaps, weights).swaps;
-  const swaps = pairs.map(([index, other]) => {
-    const step = { swap: true, index, other, from_bee: grid[index].bee, to_bee: grid[other].bee };
-    [grid[index], grid[other]] = [grid[other], grid[index]];
-    return step;
-  });
+  return finishUpgrade(o, ctx, target, changes, pairs, reachable);
+}
+
+// Turn replacements and swaps into a finished plan. Changes apply first, by slot in the original hive.
+function finishUpgrade(o, ctx, target, changes, pairs, keepHosts = false) {
+  const { patterns, metadata, solverData } = ctx;
+  const grid = startingGrid(o.current_hive);
+  const by_rarity = {};
+  for (const { index, to_bee: bee, gifted, mutation } of changes) {
+    grid[index] = { bee, gifted, mutation };
+    by_rarity[metadata[bee]?.rarity] = (by_rarity[metadata[bee]?.rarity] || 0) + 1;
+  }
+  const swaps = [];
+  for (const [index, other] of pairs) {
+    const [a, b] = [grid[index], grid[other]];
+    if (a.bee === b.bee && a.gifted === b.gifted && a.mutation === b.mutation) continue;
+    swaps.push({ swap: true, index, other, from_bee: a.bee, to_bee: b.bee });
+    [grid[index], grid[other]] = [b, a];
+  }
   grid.forEach((c, i) => {
     c.c = (i % 5) + 1;
     c.r = Math.floor(i / 5) + 1;
   });
   const { layout, gear, spend, gearReason } =
-    reachable || !ctx.beequips
+    keepHosts || !ctx.beequips
       ? fitGear(grid, target, target.slots, target.budget)
       : assignBeequips(grid, target, ctx.beequips, target.level);
   const active = matchCombos(layout, patterns);
@@ -622,10 +631,96 @@ function solveUpgradeStatic(o, ctx) {
     upgrade_plan: {
       changes,
       swaps,
-      before_combos,
-      used: { slot_changes: changes.length, swaps: swaps.length, by_rarity: used }
+      before_combos: matchCombos(o.current_hive, patterns),
+      used: { slot_changes: changes.length, swaps: swaps.length, by_rarity }
     }
   };
+}
+
+const startingGrid = (hive) =>
+  hive.map(({ bee, gifted, mutation, editedFrom }) => ({
+    ...(editedFrom ? { editedFrom } : {}),
+    bee,
+    gifted: gifted !== false,
+    mutation: mutation || null
+  }));
+
+function withinLimits(plan, o) {
+  const { used } = plan.upgrade_plan;
+  const { max_slot_changes = Infinity, max_swaps = 0, by_rarity = {} } = o.upgrade || {};
+  return (
+    used.slot_changes <= max_slot_changes &&
+    used.swaps <= max_swaps &&
+    Object.entries(used.by_rarity).every(([rarity, n]) => n <= (by_rarity[rarity] ?? Infinity)) &&
+    plan.gear.length <= o.slots &&
+    plan.spend <= o.budget + 1e-6
+  );
+}
+
+// The best plan for an uploaded hive. solveInBrowser works towards a precomputed build, which can
+// be worse than what the user already has, so compare several plans with value(plan) and keep the best.
+// The candidates include changing nothing, and earlier plans that still fit, so allowing more never hurts.
+export async function solveUpgrade(o, ctx, value, { ownGear, earlier = [] } = {}) {
+  const max = Math.min(o.upgrade.max_slot_changes, o.current_hive.length);
+  const swaps = o.upgrade.max_swaps;
+  const pause = () => new Promise((done) => setTimeout(done)); // let the page redraw
+  const steps = (plan) => plan.upgrade_plan.changes.length + plan.upgrade_plan.swaps.length;
+  let best = null;
+  const consider = (plan) => {
+    const entry = { plan, value: value(plan) };
+    if (!best || entry.value > best.value || (entry.value === best.value && steps(plan) < steps(best.plan)))
+      best = entry;
+    return entry;
+  };
+  const withOwnGear = (plan) => {
+    if (!ownGear?.gear.length || ownGear.gear.length > o.slots) return;
+    const layout = ownGear.attach(plan.layout.map(({ gear, ...cell }) => cell));
+    const own = {
+      ...plan,
+      layout,
+      gear: ownGear.gear,
+      spend: 0,
+      gearReason: 'These are the beequips from your account.'
+    };
+    consider({ ...own, ...scoreHive({ ...own, blooms: o.blooms }, ctx.solverData) });
+  };
+  const solve = (max_slot_changes, max_swaps) =>
+    solveInBrowser({ ...o, upgrade: { ...o.upgrade, max_slot_changes, max_swaps } }, ctx);
+
+  for (const plan of earlier) if (withinLimits(plan, o)) consider({ ...plan, slots: o.slots, budget: o.budget });
+  const unchanged = solve(0, 0);
+  consider(unchanged);
+  withOwnGear(unchanged);
+
+  const tried = [];
+  for (const n of [0, 1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30].filter((n) => n < max).concat(max)) {
+    await pause();
+    tried.push(consider(solve(n, swaps)));
+  }
+
+  // Undo the replacements that don't pay off in the most promising plans.
+  tried.sort((a, b) => b.value - a.value);
+  for (const start of new Set([tried[0], tried[1], tried.find((t) => t.plan.upgrade_plan.changes.length > 5)])) {
+    if (!start || start.plan.upgrade_plan.changes.length > 15) continue;
+    let current = start;
+    for (const change of start.plan.upgrade_plan.changes) {
+      await pause();
+      const { changes, swaps: moves } = current.plan.upgrade_plan;
+      const plan = finishUpgrade(
+        o,
+        ctx,
+        start.plan,
+        changes.filter((c) => c !== change),
+        moves.map((s) => [s.index, s.other])
+      );
+      const repeated = Object.keys(plan.counts).some((b) => ctx.metadata[b]?.rarity === 'Event' && plan.counts[b] > 1);
+      if (repeated) continue;
+      const next = consider(plan);
+      if (next.value >= current.value) current = next;
+    }
+  }
+  withOwnGear(best.plan);
+  return best.plan;
 }
 
 // Support alts take over some of a blue hive's Tadpole, Fuzzy and Tabby work, which frees

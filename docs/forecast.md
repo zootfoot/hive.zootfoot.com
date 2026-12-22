@@ -27,6 +27,8 @@ Load `public/js/forecast.js` and call `predictHive(build, options)`. Run `npm te
   - **Diamond Bee Shimmering Honey**: Scales Blue Honey at Hive conversion (`+5% HaH` per level per Diamond Bee) and Balloon conversion.
   - **Test-Realm Combos & Flower Power**: Applies direct combo stat lines, Inspire-lobbing combos (Flower Power, Cat Nap, Teddy Toss, Happy Cat, Rock Star), and Rage/Focus/Color Boost cap increases.
 
+The simulation rolls dice for ability tokens, so one hour can swing several percent. The site averages 8 simulated hours (`options.hours`).
+
 ## Reading the result
 
 - `hourly` / `boost30`: Estimated honey over 60 minutes and 30 minutes (`Qd`, `T`, `B`, `M`, `K`).

@@ -870,8 +870,8 @@ export function predictHive(build = {}, options = {}) {
   const baseGooBonus =
     pct('goo') + (gearStats.hpg + comboHpg) / 100 + (assumedEndgamePassives && color === 'white' ? 0.15 : 0);
 
-  function simulate(scale) {
-    let seed = num(options.seed, 356) >>> 0;
+  function simulate(scale, hour = 0) {
+    let seed = (num(options.seed, 356) + hour * 7919) >>> 0;
     function random() {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
       return seed / 4294967296;
@@ -1215,8 +1215,21 @@ export function predictHive(build = {}, options = {}) {
     return t % 30 < 30 * (1 - Math.exp(-helpers * 0.7));
   }
 
-  const mid = simulate(1);
-  const scenarios = [simulate(0.65).hourly, mid.hourly, simulate(1.35).hourly];
+  // One simulated hour swings several percent on luck, so average options.hours of them.
+  function average(scale) {
+    const hours = Array.from({ length: Math.max(1, num(options.hours, 1)) }, (_, hour) => simulate(scale, hour));
+    const mean = (pick) => hours.reduce((sum, h) => sum + pick(h), 0) / hours.length;
+    const out = Object.fromEntries(
+      Object.keys(hours[0])
+        .filter((k) => k !== 'uptime')
+        .map((k) => [k, mean((h) => h[k])])
+    );
+    out.uptime = Object.fromEntries(Object.keys(hours[0].uptime).map((k) => [k, mean((h) => h.uptime[k])]));
+    return out;
+  }
+
+  const mid = average(1);
+  const scenarios = options.range === false ? [mid.hourly] : [average(0.65).hourly, mid.hourly, average(1.35).hourly];
 
   const breakdown = {
     mode: isBoost

@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { data } from './data.js';
 import { matchCombos } from '../public/js/swaps.js';
-import { inferHiveGoal, solveInBrowser } from '../public/js/solver.js';
+import { inferHiveGoal, solveInBrowser, solveUpgrade } from '../public/js/solver.js';
+import { predictHive, setBadgeData } from '../public/js/forecast.js';
 const ctx = {
   rows: data('builds'),
   patterns: data('combos'),
@@ -201,5 +202,47 @@ test('reoptimizing a manual Vicious to Spicy edit keeps it even with replacement
     assert.ok(!result.counts.Vicious);
     assert.ok(result.layout.some((b) => b.bee === 'Spicy' && !b.gifted));
     replay(source, result);
+  }
+});
+
+test('allowing more swaps, replacements or signs never lowers the honey estimate', async () => {
+  setBadgeData(data('badges'));
+  const honey = (b) => predictHive(b, { hours: 2, range: false }).hourly;
+  const row = ctx.rows.find((r) => r.profile === 'blue' && r.mode === 'boost' && r.slots === 13 && r.budget === 1000);
+  const source = row.layout
+    .map((b, i) => ({
+      bee: i % 7 ? b.bee : ['Music', 'Vector', 'Ninja', 'Photon'][i % 4],
+      gifted: true,
+      mutation: null
+    }))
+    .reverse();
+  const ownGear = { gear: row.gear.slice(0, 3), attach: (l) => l.map((b, i) => (i < 3 ? { ...b, gear: i } : b)) };
+  const asIs = {
+    ...row,
+    layout: ownGear.attach(source),
+    gear: ownGear.gear,
+    active: matchCombos(source, ctx.patterns),
+    counts: source.reduce((c, b) => ({ ...c, [b.bee]: (c[b.bee] || 0) + 1 }), {})
+  };
+  let last = honey(asIs);
+  const earlier = [];
+  for (const [max_swaps, max_slot_changes, budget] of [
+    [0, 0, 0],
+    [0, 0, 100],
+    [25, 0, 100],
+    [25, 3, 100],
+    [25, 6, 1000]
+  ]) {
+    const upgrade = { max_swaps, max_slot_changes, by_rarity: { Event: 0 } };
+    const options = { ...defaults, mode: 'boost', budget, size: 50, current_hive: source, upgrade };
+    const plan = await solveUpgrade(options, { ...ctx, beequips: catalog }, honey, { ownGear, earlier });
+    const label = `${max_swaps} swaps, ${max_slot_changes} replacements, ${budget} signs`;
+    assert.ok(honey(plan) >= last, label);
+    last = honey(plan);
+    earlier.push(plan);
+    const { changes, swaps, used } = plan.upgrade_plan;
+    assert.ok(changes.length <= max_slot_changes && swaps.length <= max_swaps && plan.spend <= budget, label);
+    assert.ok(!used.by_rarity.Event);
+    if (plan.spend) replay(source, plan);
   }
 });

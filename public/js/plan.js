@@ -1,9 +1,9 @@
 // The planned hive: goal settings, running the optimizer and editing its result.
 import { account, accountReady } from './account/account.js';
 import { comboItem } from './combo-item.js';
-import { renderEstimate, renderTuning } from './estimate.js';
+import { attachUserGear, honeyPerHour, renderEstimate, renderTuning } from './estimate.js';
 import { Hive } from './hive.js';
-import { goalScores, solveInBrowser } from './solver.js';
+import { goalScores, solveInBrowser, solveUpgrade } from './solver.js';
 import {
   countOf,
   custom,
@@ -185,23 +185,37 @@ function exactRow(o) {
 async function solve(o) {
   const d = await data,
     row = exactRow(o);
-  return row
-    ? { ...row, amulets: o.amulets, alts: o.alts, badges: o.badges, equipment: o.equipment }
-    : solveInBrowser(o, {
-        rows: meta.rows,
-        patterns: d.combos,
-        metadata: d.bees,
-        solverData: d.scores,
-        beequips: d.beequips
-      });
-}
+  if (row) return { ...row, amulets: o.amulets, alts: o.alts, badges: o.badges, equipment: o.equipment };
+  const ctx = {
+    rows: meta.rows,
+    patterns: d.combos,
+    metadata: d.bees,
+    solverData: d.scores,
+    beequips: d.beequips
+  };
+  if (!o.current_hive) return solveInBrowser(o, ctx);
 
-// The inputs a plan was made from. Account settings that only feed the estimate are left out.
+  // Honey hives are compared by the honey estimate, attack and RBC hives by points.
+  const honey = ['red', 'blue', 'white'].includes(o.profile);
+  const gear = account.read().beequips;
+  const key = JSON.stringify([{ ...o, upgrade: 0, slots: 0, budget: 0 }, gear, meta.assume]);
+  if (earlier.key !== key) earlier = { key, plans: [] };
+  const plan = await solveUpgrade(o, ctx, honey ? honeyPerHour : (b) => b.points, {
+    ownGear: { gear, attach: (layout) => attachUserGear(layout, gear, d.beequips.items) },
+    earlier: earlier.plans
+  });
+  earlier.plans.push(plan);
+  return plan;
+}
+// Plans already found for the same hive, goal and account, so raising a limit never gives a worse one.
+let earlier = { key: null, plans: [] };
+
+// The inputs a plan was made from. The account only matters when upgrading a hive, or for a blue hive's alts.
 function planInputs({ current_hive, upgrade, amulets, badges, equipment, alts, ...settings }, isUpgrade) {
   return JSON.stringify([
     settings,
     settings.profile === 'blue' && alts,
-    isUpgrade && upgrade,
+    isUpgrade && [upgrade, amulets, badges, equipment, alts, account.read().beequips, meta.assume],
     swap.hive?.map((b) => [b.bee, b.gifted, b.mutation])
   ]);
 }
@@ -651,6 +665,7 @@ $('inspector').onclick = (event) => {
 $('metaForm').onsubmit = (e) => {
   e.preventDefault();
   $('runBuild').disabled = true;
+  $('runBuild').textContent = 'Optimizing…';
   setStatus('');
   solveMeta()
     .catch((err) => {
@@ -659,6 +674,7 @@ $('metaForm').onsubmit = (e) => {
     })
     .finally(() => {
       $('runBuild').disabled = false;
+      $('runBuild').textContent = 'Optimize';
     });
 };
 $('digital').onchange = () => {

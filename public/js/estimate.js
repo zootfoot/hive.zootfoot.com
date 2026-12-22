@@ -59,6 +59,11 @@ function accountOptions() {
   return o;
 }
 
+// Simulated hours behind every estimate shown. More is steadier but slower.
+const HOURS = 8;
+// The same number the estimate panel shows, without the range around it.
+export const honeyPerHour = (build) => predictHive(build, { ...accountOptions(), hours: HOURS, range: false }).hourly;
+
 export async function renderEstimate() {
   const d = await data;
   await accountReady;
@@ -99,7 +104,7 @@ export async function renderEstimate() {
     ]);
     return;
   }
-  const sim = predictHive(b, accountOptions());
+  const sim = predictHive(b, { ...accountOptions(), hours: HOURS });
   const st = statsFor(b.layout, b.active, b.gear, b.level, d);
   const color = (['red', 'blue', 'white'].find((c) => b.profile.includes(c)) || '').replace(/^./, (c) =>
     c.toUpperCase()
@@ -154,26 +159,23 @@ export async function renderEstimate() {
   renderCoverage(sim);
 
   if (b.upgrade_plan && swap.hive?.length === b.size) {
-    const now = predictHive(
-      {
-        ...b,
-        counts: countOf(swap.hive),
-        layout: attachUserGear(
-          swap.hive.map((x, i) => ({ ...x, c: (i % 5) + 1, r: Math.floor(i / 5) + 1 })),
-          userGear,
-          d.beequips.items
-        ),
-        active: matchCombos(swap.hive, d.combos),
-        gear: userGear
-      },
-      accountOptions()
-    );
-    const change = now.hourly ? sim.hourly / now.hourly - 1 : 0;
+    const now = honeyPerHour({
+      ...b,
+      counts: countOf(swap.hive),
+      layout: attachUserGear(
+        swap.hive.map((x, i) => ({ ...x, c: (i % 5) + 1, r: Math.floor(i / 5) + 1 })),
+        userGear,
+        d.beequips.items
+      ),
+      active: matchCombos(swap.hive, d.combos),
+      gear: userGear
+    });
+    const change = now ? sim.hourly / now - 1 : 0;
     el(
       box,
       'p',
       'mt-3 text-sm',
-      'Your hive now: ~' + short(now.hourly) + ' an hour. This plan: ' + (change >= 0 ? '+' : '') + pct(change) + '.'
+      'Your hive now: ~' + short(now) + ' an hour. This plan: ' + (change >= 0 ? '+' : '') + pct(change) + '.'
     );
   }
 }
