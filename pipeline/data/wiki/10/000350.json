@@ -1,0 +1,79 @@
+{
+  "ids": [
+    165162,
+    181583,
+    163157,
+    162987,
+    176270,
+    165154,
+    221513,
+    86498
+  ],
+  "fetched": "2026-12-13T00:56:33.632328+00:00",
+  "pages": [
+    {
+      "id": 86498,
+      "title": "Template:Z",
+      "redirect": false,
+      "revision": 132056,
+      "updated": "2019-04-04T23:22:56Z",
+      "source": "<infobox>\n  <title source=\"title1\">\n    <default>{{PAGENAME}}</default>\n  </title>\n  <image source=\"image1\">\n    <caption source=\"caption1\"/>\n  </image>\n  <data source=\"row1\">\n    <label>Label</label>\n  </data>\n  <data source=\"row2\">\n    <label>Label</label>\n  </data>\n</infobox>\n<noinclude>\nExample usage:<pre>\n{{Z\n|title1=Example\n|image1=Example\n|caption1=Example\n|row1=Example\n|row2=Example\n}}\n</pre>\n</noinclude>"
+    },
+    {
+      "id": 162987,
+      "title": "Template:Warning/Revive",
+      "redirect": false,
+      "revision": 288693,
+      "updated": "2020-07-16T16:42:49Z",
+      "source": "{| style=\"font-size:1.5vh; color:#000; width:100%; background:#676d78; padding: 15px 0; border:none; color:#FFF; border-left:15px solid #575b63; margin-bottom:15px\"\n|-\n|style=\"padding-left:10px; width:100px\"|[[File:Exhausted_Bee.png|100px|link= ]] \n|style=\"padding: 0.25em 0.5em;\"|'''''You have revived a post.'''''\n\n<p style=\"padding-left:15px; color:rgba(240,200,160,0.9)\">{{{1|Please do not respond to posts whose last reply is over 2 days old. Read the [https://bee-swarm-simulator.fandom.com/d/g Discussions Guidelines] if you would like to avoid further reminders/warnings. '''Continuing this behavior can and will result in further punishment.'''}}}</p>\n|}"
+    },
+    {
+      "id": 163157,
+      "title": "Template:Warning/NewPage",
+      "redirect": false,
+      "revision": 253519,
+      "updated": "2020-05-02T00:24:40Z",
+      "source": "{| style=\"font-size:1.5vh; color:#000; width:100%; background:#9B412F; padding: 15px 0; border:none; color:#FFF; border-left:15px solid #F85833; margin-bottom:15px\"\n|-\n|style=\"padding-left:10px; width:100px\"|[[File:Rage Bee.png|100px|link= ]] \n|style=\"padding: 0.25em 0.5em;\"|'''''Bees like you belong in the spider cave.'''''\n\n<p style=\"padding-left:15px; color:rgba(240,200,160,0.9)\">{{{1|Do not create pages or categories for content that doesn't exist or content that isn't related to the game. A good rule of thumb is to ask an Admin or above before creating a page to avoid situations like these. Please read the [[Editing Guidelines]] before making any further edits. '''''Continuing this behavior can and will result in further punishment.'''''}}}</p>\n|}"
+    },
+    {
+      "id": 165154,
+      "title": "Template:Warning/TooManyPosts",
+      "redirect": false,
+      "revision": 256214,
+      "updated": "2020-05-06T16:28:04Z",
+      "source": "{| style=\"font-size:1.5vh; color:#000; width:100%; background:#0388fc; padding: 15px 0; border:none; color:#FFF; border-left:15px solid #1571c2; margin-bottom:15px\"\n|-\n|style=\"padding-left:10px; width:100px\"|[[File:Ninja_Bee.png|100px|link= ]] \n|style=\"padding: 0.25em 0.5em;\"|'''''Gotta go slower.'''''\n\n<p style=\"padding-left:15px; color:rgba(240,200,160,0.9)\">{{{1|Please do not create many discussion posts in a short amount of time. Read the [https://bee-swarm-simulator.fandom.com/d/g <span style=\"color:rgba(255,255,255,0.9)\">'''Discussions Guidelines'''</span>] if you would like to avoid further reminders/warnings. '''Further disregard for the rules may result in further action taken against your account.'''}}}</p>\n|}"
+    },
+    {
+      "id": 165162,
+      "title": "Template:Warning/BadEdits",
+      "redirect": false,
+      "revision": 256223,
+      "updated": "2020-05-06T16:38:27Z",
+      "source": "{| style=\"font-size:1.5vh; color:#000; width:100%; background:#ebe00c; padding: 15px 0; border:none; color:#FFF; border-left:15px solid #d6cd1a; margin-bottom:15px\"\n|-\n|style=\"padding-left:10px; width:100px\"|[[File:Honey_Bee.png|100px|link= ]] \n|style=\"padding: 0.25em 0.5em;\"|'''''<span style=\"color:#36352c\">Your edits aren't satisfactory.</span>'''''\n\n<p style=\"padding-left:15px; color:#36352c\">{{{1|Please do not create edits that aren't in compliance with the [https://bee-swarm-simulator.fandom.com/wiki/Editing_Guidelines <span style=\"color:#36352c\">'''Editing Guidelines'''</span>]. Please read them if you would like to avoid further reminders/warnings. '''Further disregard for the rules may result in further action taken against your account.'''}}}</p>\n|}"
+    },
+    {
+      "id": 176270,
+      "title": "Template:Warning/Swearing",
+      "redirect": false,
+      "revision": 313026,
+      "updated": "2020-10-04T19:36:12Z",
+      "source": "{| style=\"font-size:1.5vh; color:#000; width:100%; background:#0e66eb; padding: 15px 0; border:none; color:#FFF; border-left:15px solid #2254a3; margin-bottom:15px\"\n|-\n|style=\"padding-left:10px; width:100px\"|[[File:Vicious_Bee.png|100px|link= ]] \n|style=\"padding: 0.25em 0.5em;\"|'''''<span style=\"color:#ffffff\">Your comments have been vicious.</span>'''''\n\n<p style=\"padding-left:15px; color:#e6effc\">{{{1|Do not swear on this wiki. This includes censoring parts of the word. Please read the [https://bee-swarm-simulator.fandom.com/wiki/Template:Rules <span style=\"color:#363636\">'''rules'''</span>] before you chat on this wiki. '''Continuing this behavior can and will result in further punishment.'''}}}</p>\n|}"
+    },
+    {
+      "id": 181583,
+      "title": "Template:Warning/EditFarming",
+      "redirect": false,
+      "revision": 281370,
+      "updated": "2020-06-27T14:19:10Z",
+      "source": "{| style=\"font-size:1.5vh; color:#000; width:100%; background:#dcde59; padding: 15px 0; border:none; color:#FFF; border-left:15px solid #c0c242; margin-bottom:15px\"\n|-\n|style=\"padding-left:10px; width:100px\"|[[File:Hasty Bee.png|100px|link= ]] \n|style=\"padding: 0.25em 0.5em;\"|'''''<span style=\"color:#36352c\">You have been editing too fast.</span>'''''\n\n<p style=\"padding-left:15px; color:#36352c\">{{{1|You have been editing articles too many times in a row. Please read the '''[[Editing Guidelines|<span style=\"color:#36352c\">Editing Guidelines</span>]]''' if you would like to avoid further reminders/warnings.}}}</p>\n|}"
+    },
+    {
+      "id": 221513,
+      "title": "Template:WikiVariables",
+      "redirect": false,
+      "revision": 441950,
+      "updated": "2026-01-03T08:18:06Z",
+      "source": "<includeonly>{{#invoke:WikiVariables|main}}</includeonly><noinclude>\nThis template functions to keep numbers consistent across many pages with little hassle.\n\n== Usage ==\n<code><nowiki>{{</nowiki> WikiVariables | ''&lt;variable name&gt;'' | ''&lt;write in spoken form (optional)&gt;'' <nowiki>}}</nowiki></code>\n\n; First parameter\nThe name of the variable. See [[#List of variables]] for a list of variables and their values.\n\n; Second parameter\nIf this argument is assigned any value (including empty string) and the variable holds a number, the displayed value will be in its spoken form.\nFor an example, please check [[#Example]].\n\n== Example ==\n{| class=\"wikitable\"\n! Code !! Result\n|-\n| <code><nowiki>{{WikiVariables|LeaderboardCount}}</nowiki></code> || {{WikiVariables|LeaderboardCount}}\n|-\n| <code><nowiki>{{WikiVariables|LeaderboardCount|spoken}}</nowiki></code> || {{WikiVariables|LeaderboardCount|spoken}}\n|-\n| <code><nowiki>{{WikiVariables|This Variable Does Not Exist}}</nowiki></code> || {{WikiVariables|This Variable Does Not Exist}}\n|}\n\n== Editing ==\nVariables can be viewed and changed at [[Module:WikiVariables/data]].\n\n== List of variables ==\n{{#invoke:WikiVariables|docsList}}\n[[Category:Templates]]\n[[Category:Templates used on any main page]]\n</noinclude>"
+    }
+  ]
+}

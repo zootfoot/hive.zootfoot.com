@@ -1,0 +1,205 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { data } from './data.js';
+import { matchCombos } from '../public/js/swaps.js';
+import { inferHiveGoal, solveInBrowser } from '../public/js/solver.js';
+const ctx = {
+  rows: data('builds'),
+  patterns: data('combos'),
+  metadata: data('bees'),
+  solverData: data('scores')
+};
+const defaults = { profile: 'blue', mode: 'macro', slots: 13, budget: 100, level: 20, digital: true };
+const basic = () => Array.from({ length: 50 }, () => ({ bee: 'Basic', gifted: false, mutation: null }));
+const solve = (current_hive, upgrade, options = {}) =>
+  solveInBrowser({ ...defaults, ...options, current_hive, upgrade }, ctx);
+const bee = ({ bee, gifted, mutation }) => ({ bee, gifted: gifted !== false, mutation: mutation || null });
+
+function replay(original, build) {
+  const grid = original.map(bee);
+  const { changes, swaps } = build.upgrade_plan;
+  for (const step of changes) {
+    assert.equal(grid[step.index].bee, step.from_bee);
+    grid[step.index] = { bee: step.to_bee, gifted: step.gifted, mutation: step.mutation };
+  }
+  for (const { index: i, other: j, from_bee, to_bee } of swaps) {
+    assert.equal(grid[i].bee, from_bee);
+    assert.equal(grid[j].bee, to_bee);
+    [grid[i], grid[j]] = [grid[j], grid[i]];
+  }
+  assert.deepEqual(grid, build.layout.map(bee));
+  assert.deepEqual(matchCombos(grid, ctx.patterns), build.active);
+  const assigned = build.layout.flatMap((x) => (x.gear == null ? [] : [x.gear])).sort((a, b) => a - b);
+  assert.deepEqual(
+    assigned,
+    build.gear.map((_, i) => i)
+  );
+  assert.ok(build.spend <= build.budget && build.gear.length <= build.slots);
+  assert.equal(Math.round(build.gear.reduce((sum, g) => sum + Number(g.high), 0) * 100), Math.round(build.spend * 100));
+}
+
+test('zero replacements preserves all gifts and mutations while allowing swaps', () => {
+  const source = solve(null, {}).layout.reverse().map(bee);
+  source[0].gifted = false;
+  source[0].mutation = 'Attack';
+  const b = solve(source, { max_slot_changes: 0, max_swaps: 3 });
+  assert.equal(b.upgrade_plan.changes.length, 0);
+  assert.ok(b.upgrade_plan.swaps.length > 0 && b.upgrade_plan.swaps.length <= 3);
+  replay(source, b);
+});
+
+test('full replacement budget with swappers converges to the exact empty-hive target', () => {
+  const opts = { profile: 'red', mode: 'boost', budget: 1000, slots: 13, level: 20, digital: true };
+  const target = solveInBrowser(opts, { ...ctx, beequips: catalog });
+  const source = target.layout.map((c) => ({ bee: c.bee, gifted: true, mutation: null })).reverse();
+  const upgraded = solveInBrowser(
+    { ...opts, current_hive: source, upgrade: { max_slot_changes: 50, max_swaps: 25 } },
+    { ...ctx, beequips: catalog }
+  );
+  assert.deepEqual(upgraded.layout.map(bee), target.layout.map(bee));
+  assert.deepEqual(
+    upgraded.active.map((c) => c.id),
+    target.active.map((c) => c.id)
+  );
+  assert.deepEqual(upgraded.gear, target.gear);
+  assert.equal(upgraded.spend, target.spend);
+  assert.equal(upgraded.points, target.points);
+  replay(source, upgraded);
+});
+
+test('blue Tadpole alts trim main-hive Tadpoles in favor of Buoyant and Diamond bees', () => {
+  const baseOpts = { profile: 'blue', mode: 'macro', budget: 1000, slots: 13, level: 20, digital: true };
+  const solo = solveInBrowser({ ...baseOpts, alts: { tadpole: 0 } }, ctx);
+  const twoAlts = solveInBrowser({ ...baseOpts, alts: { tadpole: 2 } }, ctx);
+  const fourAlts = solveInBrowser({ ...baseOpts, alts: { tadpole: 4 } }, ctx);
+  assert.ok(twoAlts.counts.Tadpole < solo.counts.Tadpole, '2 tad alts should trim main Tadpoles');
+  assert.equal(fourAlts.counts.Tadpole, 6, 'the main hive keeps at least 6 Tadpoles');
+  assert.ok(
+    twoAlts.counts.Buoyant + twoAlts.counts.Diamond > solo.counts.Buoyant + solo.counts.Diamond,
+    'trimmed Tadpoles should convert to Buoyant/Diamond'
+  );
+});
+
+test('total replacements and all incoming rarity caps apply together', () => {
+  const by_rarity = { Rare: 0, Epic: 0, Legendary: 1, Mythic: 2, Event: 0 };
+  for (const max_slot_changes of [0, 1, 3, 50]) {
+    const source = basic();
+    const b = solve(source, { max_slot_changes, max_swaps: 0, by_rarity });
+    assert.equal(b.upgrade_plan.swaps.length, 0);
+    assert.equal(b.upgrade_plan.changes.length, Math.min(3, max_slot_changes));
+    const remaining = { ...by_rarity };
+    for (const step of b.upgrade_plan.changes) assert.ok(--remaining[ctx.metadata[step.to_bee].rarity] >= 0);
+    replay(source, b);
+  }
+});
+
+test('beequip capacity selects different target rosters for an unrestricted upload', () => {
+  const plans = [13, 15].map((slots) => {
+    // Start with a species absent from both target builds. Existing gifts
+    // and mutations must never be silently upgraded just to match a template.
+    const source = basic().map((c) => ({ ...c, bee: 'Rascal' }));
+    const b = solve(source, { max_slot_changes: 50, max_swaps: 50 }, { mode: 'boost', budget: 1000, slots });
+    const row = ctx.rows.find(
+      (r) => r.profile === 'blue' && r.mode === 'boost' && r.slots === slots && r.budget === 1000
+    );
+    assert.deepEqual(b.layout.map(bee), row.layout.map(bee));
+    assert.equal(b.spend, row.spend);
+    replay(source, b);
+    return b;
+  });
+  assert.notDeepEqual(plans[0].counts, plans[1].counts);
+});
+
+test('short hives never pay for unassigned gear, and zero signs buys nothing', () => {
+  const source = basic().slice(0, 12);
+  for (const budget of [0, 25, 100]) {
+    const b = solve(source, { max_slot_changes: 8, max_swaps: 2 }, { budget, slots: 5 });
+    assert.equal(b.layout.length, 12);
+    if (!budget) assert.equal(b.gear.length, 0);
+    replay(source, b);
+  }
+});
+
+const catalog = data('beequips');
+const uploaded = (layout, options = {}) =>
+  solveInBrowser(
+    {
+      ...defaults,
+      profile: 'red',
+      mode: 'boost',
+      budget: 1000,
+      ...options,
+      current_hive: layout,
+      upgrade: { max_slot_changes: 0, max_swaps: 0 }
+    },
+    { ...ctx, beequips: catalog }
+  );
+
+test('goal detection recognizes the six targets and leaves ambiguous uploads alone', () => {
+  for (const profile of ['red', 'blue', 'white', 'attack', 'rbc', 'rbc-red']) {
+    const ref = ctx.rows.find((r) => r.profile === profile && r.slots === 13 && r.budget === 1000);
+    assert.equal(inferHiveGoal(ref.layout, ctx.rows, ctx.metadata), profile);
+  }
+  assert.equal(inferHiveGoal(basic(), ctx.rows, ctx.metadata), null);
+});
+
+test('a fixed hive missing four template hosts can still equip thirteen legal rolls', () => {
+  const row = ctx.rows.find((r) => r.profile === 'red' && r.mode === 'boost' && r.slots === 13 && r.budget === 1000);
+  const source = row.layout.map((b) => ({
+    bee: ['Riley', 'Rad', 'Carpenter', 'Brave'].includes(b.bee) ? 'Spicy' : b.bee,
+    gifted: true,
+    mutation: null
+  }));
+  const old = solve(source, { max_slot_changes: 0 }, { profile: 'red', mode: 'boost', budget: 1000 });
+  assert.ok(old.gear.length < 13);
+  const b = uploaded(source);
+  assert.equal(b.gear.length, 13);
+  assert.deepEqual(b.layout.map(bee), source);
+  replay(source, b);
+  const counts = {};
+  for (const cell of b.layout) {
+    if (cell.gear == null) continue;
+    const g = b.gear[cell.gear],
+      rule = catalog.items[g.item];
+    assert.ok(rule.hosts.includes(cell.bee));
+    assert.ok(!rule.mutation);
+    assert.ok(!g.grants.some((a) => catalog.native[a]?.includes(cell.bee)));
+    counts[g.item] = (counts[g.item] || 0) + 1;
+    assert.ok(counts[g.item] <= rule.limit);
+  }
+});
+
+test('restricted beequip assignments explain unused slots and respect the budget', () => {
+  const grid = basic();
+  const free = uploaded(grid, { budget: 0 });
+  assert.equal(free.gear.length, 0);
+  assert.match(free.gearReason, /signs/);
+  const short = uploaded(grid.slice(0, 3), { slots: 15 });
+  assert.ok(short.gear.length <= 3);
+  assert.match(short.gearReason, /eligible/);
+  for (const budget of [1, 5, 25, 100, 1000]) {
+    const b = uploaded(grid, { budget, slots: 15, level: 10 });
+    replay(grid, b);
+    for (const g of b.gear) {
+      const rule = catalog.items[g.item];
+      assert.ok(!rule.gifted && !rule.mutation && rule.level <= 10);
+    }
+  }
+});
+
+test('reoptimizing a manual Vicious to Spicy edit keeps it even with replacement budget', () => {
+  const row = ctx.rows.find((r) => r.profile === 'attack' && r.slots === 13 && r.budget === 1000);
+  const source = row.layout.map((b) =>
+    b.bee === 'Vicious' ? { bee: 'Spicy', gifted: false, mutation: null, editedFrom: 'Vicious' } : bee(b)
+  );
+  for (const max_slot_changes of [0, 10, 50]) {
+    const result = solve(
+      source,
+      { max_slot_changes, max_swaps: 25 },
+      { profile: 'attack', mode: 'boost', budget: 1000 }
+    );
+    assert.ok(!result.counts.Vicious);
+    assert.ok(result.layout.some((b) => b.bee === 'Spicy' && !b.gifted));
+    replay(source, result);
+  }
+});

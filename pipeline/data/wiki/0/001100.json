@@ -1,0 +1,43 @@
+{
+  "ids": [
+    220929,
+    177680,
+    405,
+    219494
+  ],
+  "fetched": "2026-12-13T00:56:27.196702+00:00",
+  "pages": [
+    {
+      "id": 405,
+      "title": "Yellow Cannon",
+      "redirect": false,
+      "revision": 448482,
+      "updated": "2026-07-12T17:52:37Z",
+      "source": "[[File:Yellowcannon2.png|thumb|130x130px|The Yellow Cannon.]]\nThe '''Yellow Cannon''' is available for use once the player has discovered 12 [[Bees|bee]] types. It is located on a hill accessible from the [[Brave Bee Gate]] next to [[Science Bear]] and the [[Red Teleporter]] exit. It has a 5-second cooldown period. It targets the spawn platform.\n\nIf the player has the [[Parachute]] or [[Glider]], they can use it in combination with the Yellow Cannon to perform a few shortcuts around the map as well as collect [[Royal Jelly]] tokens formerly inaccessible, such as the one in the [[Dandelion Field]], on top of the [[hive]]s, on top of the [[Noob Shop]] near the entrance of the [[Star Hall]] and the one near [[Brown Bear]]. \n\n== Trivia ==\n* This is one of the four cannons in the game, which the other three cannons are [[Blue Cannon]], [[Red Cannon]], and [[Gummy Cannon]].\n** This is one of the three transportational cannons in the game, which the other two cannons are [[Blue Cannon]] and [[Red Cannon]].\n* The Yellow Cannon has a cooldown of 5 seconds. While this is not normally possible to see during regular gameplay as the cannon launches the player too far to return in 5 seconds, the cooldown can be seen by using the Glider/Parachute glitch to stop all momentum as soon as the player exits the cannon.\n**This cooldown is shared by all the transportational cannons.\n{{MapNav}}\n[[Category:Transport]]\n[[Category:Locations]]\n[[Category:Machines]]\n[[fr:Canon Jaune]]"
+    },
+    {
+      "id": 177680,
+      "title": "X-Flame",
+      "redirect": true,
+      "revision": 280499,
+      "updated": "2020-06-25T17:19:38Z",
+      "source": "#REDIRECT [[Passive Abilities#X-Flame]]"
+    },
+    {
+      "id": 219494,
+      "title": "Zombie",
+      "redirect": false,
+      "revision": 435271,
+      "updated": "2025-07-25T06:34:54Z",
+      "source": "{{Mob|title=Zombie|image=Zombie.png|location=Retro Swarm Challenge|timer=N/A|hp=80 base; Increases by level|bond=None|honey=None|level=1-30 (Varies by round)|damage=?|points=None}}\nThe '''Zombie''' is one of the mobs exclusive in the [[Retro Swarm Challenge]].\n\n==Behavior==\n\nZombies go in one direction towards the hives. Unlike the Slime, Zombies prioritize chasing the first nearby player to get into its aggression zone and will keep chasing the player until it dies or if the player it is pursuing is out of range.\n\n== Health per Level ==\n{| class=\"mw-collapsible mw-collapsed fandom-table\"\n!Level\n!Health\n|-\n|1\n|50\n|-\n|2\n|150\n|-\n|3\n|200 \n|-\n|4\n|250\n|-\n|5\n|300\n|-\n| 6\n|350\n|-\n|7\n|400 \n|-\n|8\n| 500\n|-\n|9\n|600\n|-\n|10\n|700 \n|-\n|11\n|900\n|-\n|12\n|1,000\n|-\n|13 \n|1,100\n|-\n|14 \n| 1,300\n|-\n|15\n|1,500\n|-\n|16\n|1,800\n|-\n|17\n|2,500\n|-\n|18\n|3,000\n|-\n|19\n|5,000\n|-\n|20\n|7,000\n|-\n|21\n|9,000\n|-\n|22\n|11,000\n|-\n|23\n|12,000\n|-\n|24\n|14,000\n|-\n|25\n|15,000\n|-\n|26\n|16,500\n|-\n|27\n|17,000\n|-\n|28\n|18,000\n|-\n|29\n|20,000\n|-\n|30\n|25,000\n|}\n==Drops==\n*{{Cost|Brick}}\n\n==Tips==\nZombies are essentially just [[Slime]]s but much easier to deal with. They can be easily led off track and effectively stopped for good if the round consists purely of Zombies. Much of the same tips for Zombies also apply for Slimes.\n*The most important and useful tip is to realize how Zombies function. They move in a straight line but can be distracted by players if they approach close enough. This massively reduces the threat and power of Zombies.\n*Zombies almost always spawn in hordes. It is advised to use crowd-controlling bees like [[Digital Bee]] and [[Vicious Bee]], as Mind Hack and Impale can help out massively, especially in the later rounds where Zombies start increasing in level and health drastically.\n*Remember that Zombies can damage you simply by coming into contact with you. If you are not careful and become too reckless, you can die somewhat easily to hordes.\n**However, you should note that unlike Slimes, Zombies don't increase in size the higher level they are, meaning that dying to them is much less likely.\n*Try upgrading from the normal sword to the Firebrand as soon as possible. There is an massive damage boost that comes with this, and you'll be able to kill low to mid-level Zombies with ease before they even get a chance to sufficiently damage you. The Illumina is an even bigger help, but it may start becoming irrelevant by the time you reach round 20 or 21.\n**Swords as a whole start becoming futile by round 20/21 as the Zombies increase in health and spawn in larger numbers. By this point, it is advised that you buy bees that are preferably at the level that the Zombies are, which is most likely too much to handle for early and midgame players.\n*You can use the Trowel to temporarily block Zombies from approaching the hives, but this isn't very useful unless you're also dealing with Slimes (this allows you to prioritize Slimes, which cannot be steered toward the player, unlike Zombies).\n*[[Passive Abilities#Star Amulet Passives|Star Saw]] can easily target hordes of Zombies.\n{{MobNav}}\n[[Category:Mobs]]\n[[Category:Retro Swarm Challenge]]"
+    },
+    {
+      "id": 220929,
+      "title": "Winter Spotlight",
+      "redirect": false,
+      "revision": 446387,
+      "updated": "2026-03-28T20:08:39Z",
+      "source": "{{RemovedContent}}{{EventInfobox\n|image= WinterSpotlightLogo.webp\n|duration= 2024-12-17 to 2025-01-02\n|NPC= Bee Bear\n|additions= Beesmas 2024 (Winter)\n}}The '''[[w:c:Roblox:Winter Spotlight|Winter Spotlight]]''' is a Roblox event that spanned across multiple games. In each game, players had to earn badges, named \"Standard Tokens\" and \"Elite Tokens\", to contribute to overarching prizes in the main event hub.\n==Overview==\n*Completing [[Bee Bear]]'s first three quests awarded a [[Badges#Unobtainable|Standard Token]].\n*Opening the [[Gift Boxes#2024 (Winter)|Elite Gift Box]] awarded an [[Badges#Unobtainable|Elite Token]].\n==Gallery==\n<gallery>\nBSSWinterSpotlightIcon.png|Bee Swarm Simulator's icon during the Winter Spotlight.\nBSSThumb6.png|A modified thumbnail for Bee Swarm Simulator during the Winter Spotlight.\nWinter Spotlight Standard Token.png|The badge icon for the Standard Token.\nWinter Spotlight Elite Token.png|The badge icon for the Elite Token.\nFile:StandardToken.gif|A Standard Token floating next to Bee Bear.\nWinter Spotlight Promotion.png|The Winter Spotlight promotion for Bee Swarm Simulator (posted on Christmas Day).\n</gallery>\n[[Category:Events]]\n[[Category:Removed Content]]"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "ids": [
+    7969,
+    11602,
+    19850
+  ],
+  "fetched": "2026-12-13T01:01:13.012002+00:00",
+  "pages": [
+    {
+      "id": 7969,
+      "title": "Help:Codes",
+      "redirect": true,
+      "revision": 15709,
+      "updated": "2018-06-20T00:28:22Z",
+      "source": "#REDIRECT [[Codes]]"
+    },
+    {
+      "id": 11602,
+      "title": "Help:Editing",
+      "redirect": false,
+      "revision": 19786,
+      "updated": "2018-07-04T19:03:31Z",
+      "source": ""
+    },
+    {
+      "id": 19850,
+      "title": "Help:Rules",
+      "redirect": false,
+      "revision": 32270,
+      "updated": "2018-07-27T18:59:50Z",
+      "source": "== Low Risk Punishments ==\n{| class = \"article-table\"\n!Rule Broken\n!Base time of punishment\n!Risk class\n|-\n|\nSharing Social Media accounts in a page\n|\nWarning to 1 day\n|\nVery low\n|-\n|\nOff-topic talking\n|\nWarning to 1 day\n|\nVery low\n|-\n|\nImpersonation\n|\nWarning to permanent.\n|\nLow to very high (depending of the case)\n|-\n|\nEditing another user's profile\n|\n1 to 2 days\n|\nLow\n|-\n|Useless edits\n|Warning to 2 days\n|\nLow\n|}\n== Medium Risk Punishments ==\n{| class = \"article-table\"\n!Rule Broken\n!Base time of punishment\n!Risk class\n|-\n|\nBadge farming\n|\n2 days to 1 week\n|\nMedium\n|-\n|\nSpam adding categories, pages, discussions\n|\n3 days to 2 weeks\n|\nMedium\n|}\n== High Risk Punishments ==\n{| class = \"article-table\"\n!Rule Broken\n!Base time of punishment\n!Risk class\n|-\n|\nVandalism\n|\n2 weeks to 1 month (per page)\n|High\n|-\n|\nDisrespect\n|\n2 weeks to 1 month\n|High\n|-\n|\nUsage of bad words in pages\n|\n1 month to 3 months (per page)\n|High\n|-\n|\nExploiting, hacking anything in the wiki\n|\nPermanent\n|Very high\n|-\n|\nRacism\n|\nPermanent\n|Very High\n|-\n|\nLinking to +18 scenes\n|\nPermanent\n|\nVery high\n|-\n|\nEvading a block\n|\nPermanent and reported to Fandom (can cause a Global block)\n|Very High\n|}\n== Note ==\n* Having any ban over 12 months will make you get permanent banned.\n* If you were already banned, this list won't be used apply your ban.\n* If something is not listed here and you were punished for it, feel free to appeal to a Wiki Admin or Wiki Bureaucrat on Discord (it doesn't mean you're going to get unbanned).\n* If you think your punishment was too heavy or incorrect, please contact BSV#2970 on Discord."
+    }
+  ]
+}

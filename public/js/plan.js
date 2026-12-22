@@ -1,0 +1,699 @@
+// The planned hive: goal settings, running the optimizer and editing its result.
+import { account, accountReady } from './account/account.js';
+import { comboItem } from './combo-item.js';
+import { renderEstimate, renderTuning } from './estimate.js';
+import { Hive } from './hive.js';
+import { goalScores, solveInBrowser } from './solver.js';
+import {
+  countOf,
+  custom,
+  data,
+  DRIVES,
+  LABELS,
+  loadJSON,
+  meta,
+  PICKUP,
+  rememberSettings,
+  statsView,
+  swap
+} from './state.js';
+import { renderHiveStats } from './stats-view.js';
+import { matchCombos, rosterCombos, swapComboIn, swapComboOut } from './swaps.js';
+import { $, bloomSettings, EDIT_HINT, el, lockHiveSize, metrics, setStatus, short, showEditing } from './ui.js';
+
+const gearName = (k) => (k === 'Horn Ornament' ? 'Toy Horn' : k);
+const rollText = (r) => r.replaceAll('{HB}', 'Hive').replaceAll('{+Ability from wax}', '').trim();
+function fill(select, keys, value) {
+  select.replaceChildren(...keys.map((k) => new Option(LABELS[k] || k, k)));
+  select.value = keys.includes(value) ? value : keys[0];
+}
+
+function applyGoalSettings() {
+  const row = meta.rows.find((r) => r.profile === $('profile').value && r.mode === $('mode').value);
+  if (!row) return;
+  $('digital').checked = custom.digital ?? row.digital_available;
+  for (const id of DRIVES) $(id).value = custom[id] ?? row.drives?.counts?.[id] ?? 0;
+  $('blooms').value = custom.blooms ?? row.blooms?.perMinute ?? 0;
+  drivesChanged();
+  renderTuning();
+  if (swap.hive || meta.build) renderEstimate();
+}
+
+export function emptyHive() {
+  meta.build = null;
+  meta.working = null;
+  meta.mode = null;
+  meta.history = [];
+  meta.ticket++;
+  showStale();
+  $('metaHive').replaceChildren();
+  $('buildPreview').hidden = $('swapView').hidden = $('swapDetails').hidden = true;
+  $('inspectorPanel').hidden = false;
+  for (const id of [
+    'score',
+    'metaCombos',
+    'coverage',
+    'gearSummary',
+    'gearReason',
+    'gear',
+    'slotCompare',
+    'counts',
+    'control',
+    'hiveStats'
+  ]) {
+    $(id).replaceChildren();
+  }
+  el($('metaCombos'), 'li', 'text-sm text-stone-400', 'No combos.');
+  el($('coverage'), 'p', 'text-sm text-stone-400', 'No sources.');
+  el($('gear'), 'li', 'text-sm text-stone-400', 'No beequips.');
+  el($('counts'), 'span', 'text-sm text-stone-400', 'No bees.');
+  renderEmptyMetrics();
+  renderEstimate();
+  renderHiveStats();
+  $('emptyHive').hidden = false;
+  Hive.empty($('emptyGrid'), Number($('size').value) || 50);
+  renderTuning();
+}
+
+function renderEmptyMetrics() {
+  if (meta.build || swap.hive) return;
+  metrics($('buildMetrics'), [
+    ['Gear slots', '0/' + Number($('slots').value)],
+    ['Signs spent', '0'],
+    ['Combos', '0']
+  ]);
+}
+$('slots').addEventListener('input', renderEmptyMetrics);
+
+export function syncWorkspace(original) {
+  $('emptyHive').hidden = true;
+  $('swapView').hidden = $('swapDetails').hidden = !original;
+  $('buildPreview').hidden = $('inspectorPanel').hidden = original;
+  for (const s of document.querySelectorAll('.viewSwitch')) s.hidden = !swap.planned;
+  statsView.source = original ? 'yours' : 'meta';
+}
+$('showPlan').onclick = () => {
+  $('editor').hidden = true;
+  $('checkList').hidden = true;
+  syncWorkspace(false);
+  renderMeta();
+  $('planShown').focus();
+};
+async function initMeta() {
+  meta.rows = [];
+  try {
+    const [rows, d] = await Promise.all([loadJSON('builds'), data, accountReady]);
+    meta.rows = rows;
+    fill($('profile'), ['red', 'blue', 'white', 'attack', 'rbc', 'rbc-red'], account.initialGoal);
+    for (const bee of Object.keys(d.bees).sort()) $('metaEditBee').add(new Option(bee, bee));
+    $('metaEditMutation').add(new Option('None', ''));
+    for (const m of new Set(d.combos.map((c) => c.mutation).filter(Boolean)))
+      $('metaEditMutation').add(new Option(m, m));
+    profileChanged(false);
+    emptyHive();
+  } catch (err) {
+    setStatus('Could not load builds. Reload to try again.', true);
+    console.error(err);
+  }
+}
+
+export function profileChanged(follow = true) {
+  const modes = [...new Set(meta.rows.filter((r) => r.profile === $('profile').value).map((r) => r.mode))];
+  fill($('mode'), modes, $('mode').value);
+  if (follow) account.followGoal($('profile').value);
+  applyGoalSettings();
+}
+function drivesChanged() {
+  $('drives').hidden = !$('digital').checked;
+  const total = DRIVES.reduce((s, k) => s + Math.max(0, +$(k).value || 0), 0);
+  $('driveText').textContent = total.toLocaleString('en-US') + ' of 2,000 drives';
+}
+
+function readForm() {
+  const v = (id) => Math.max(0, +$(id).value || 0);
+  const acc = account.read();
+  const digital = $('digital').checked;
+  const o = {
+    profile: $('profile').value,
+    mode: $('mode').value,
+    budget: v('budget'),
+    slots: v('slots'),
+    size: v('size'),
+    level: v('level'),
+    digital,
+    drives: Object.fromEntries(DRIVES.map((k) => [k, digital ? v(k) : 0])),
+    blooms: bloomSettings(),
+    pickup: PICKUP[$('mode').value],
+    amulets: acc.amulets,
+    alts: acc.alts,
+    badges: acc.badges,
+    equipment: acc.equipment
+  };
+  // Looking at the original for comparison must not discard edits.
+  const current = meta.working || swap.hive;
+  if (current) {
+    const limit = (input) => (input.value === '' ? current.length : Number(input.value));
+    o.current_hive = current;
+    o.upgrade = {
+      max_slot_changes: v('maxChanges'),
+      max_swaps: v('swappers'),
+      by_rarity: Object.fromEntries(
+        [...document.querySelectorAll('[data-rarity]')].map((input) => [input.dataset.rarity, limit(input)])
+      )
+    };
+  }
+  return o;
+}
+
+// Settings that match a precomputed build exactly use it as is; anything else adapts the nearest one.
+function exactRow(o) {
+  const hasBlueAlts =
+    o.profile === 'blue' && ((o.alts?.tadpole || 0) > 0 || (o.alts?.fuzzy || 0) > 0 || (o.alts?.hybrid || 0) > 0);
+  return (
+    !o.current_hive &&
+    !o.blooms.perMinute &&
+    !hasBlueAlts &&
+    meta.rows.find(
+      (r) =>
+        ['profile', 'mode', 'budget', 'slots', 'size', 'level'].every((k) => r[k] === o[k]) &&
+        (!r.stage || r.stage === o.stage) &&
+        r.digital_available === o.digital &&
+        DRIVES.every((k) => r.drives.counts[k] === o.drives[k])
+    )
+  );
+}
+async function solve(o) {
+  const d = await data,
+    row = exactRow(o);
+  return row
+    ? { ...row, amulets: o.amulets, alts: o.alts, badges: o.badges, equipment: o.equipment }
+    : solveInBrowser(o, {
+        rows: meta.rows,
+        patterns: d.combos,
+        metadata: d.bees,
+        solverData: d.scores,
+        beequips: d.beequips
+      });
+}
+
+// The inputs a plan was made from. Account settings that only feed the estimate are left out.
+function planInputs({ current_hive, upgrade, amulets, badges, equipment, alts, ...settings }, isUpgrade) {
+  return JSON.stringify([
+    settings,
+    settings.profile === 'blue' && alts,
+    isUpgrade && upgrade,
+    swap.hive?.map((b) => [b.bee, b.gifted, b.mutation])
+  ]);
+}
+export function showStale() {
+  const b = meta.build;
+  const stale = b && (!swap.hive || swap.planned) && meta.inputs !== planInputs(readForm(), !!b.upgrade_plan);
+  const text = stale ? 'This plan is out of date. Optimize to update it.' : '';
+  if ($('stalePlan').textContent !== text) $('stalePlan').textContent = text;
+}
+for (const type of ['input', 'change']) document.querySelector('.rail').addEventListener(type, showStale);
+
+async function solveMeta() {
+  if (!meta.rows?.length) return;
+  const options = readForm();
+  const result = await solve(options);
+  meta.inputs = planInputs(options, !!result.upgrade_plan);
+  $('clearHive').hidden = false;
+  swap.planned = !!swap.hive;
+  swap.editing = null;
+  $('editor').hidden = true;
+  $('checkList').hidden = true;
+  syncWorkspace(false);
+  show(result);
+}
+
+function show(build) {
+  meta.build = structuredClone(build);
+  meta.history = [];
+  meta.done = new Set();
+  meta.mode = null;
+  $('inspect').textContent = '';
+  meta.picked = meta.editing = null;
+  $('metaEditor').hidden = true;
+  meta.ticket++;
+  renderMeta();
+}
+
+async function renderMeta() {
+  const d = await data,
+    b = meta.build;
+  const edited = meta.history.length > 0;
+  $('metaTitle').textContent = LABELS[b.profile] + ' · ' + LABELS[b.mode];
+  $('export').disabled = false;
+  $('score').textContent = !edited && Number.isFinite(b.points) ? b.points.toFixed(2) + ' pts' : '';
+  metrics($('buildMetrics'), [
+    ['Gear slots', b.gear.length + '/' + b.slots],
+    ['Signs spent', short(b.spend || 0)],
+    ['Combos', b.active.length]
+  ]);
+  $('undo').hidden = !edited;
+  showEditing($('editMode'), meta.mode === 'edit');
+  showStale();
+  $('metaPalette').hidden = meta.mode !== 'edit';
+  $('outlineToggle').setAttribute('aria-pressed', String(meta.outlines));
+  $('gearToggle').setAttribute('aria-pressed', String(meta.gear));
+
+  const svg = $('metaHive');
+  Hive.renderHive(svg, b.layout, {
+    active: b.active,
+    gear: b.gear,
+    level: b.level,
+    outlines: meta.outlines,
+    showGear: meta.gear,
+    onPick: pick
+  });
+  if (meta.picked != null) Hive.focus(svg, [meta.picked]);
+
+  const keys = $('comboKeys');
+  keys.replaceChildren();
+  for (const c of b.active) {
+    const key = el(keys, 'button', 'btn');
+    el(key, 'span', 'size-2 rounded-sm').style.background = c.color || '#ededed';
+    key.append(c.name);
+    key.onclick = () => Hive.focus(svg, c.cells, [c.id]);
+  }
+  if (b.active.length) el(keys, 'button', 'btn', 'Show all').onclick = () => Hive.focus(svg);
+  const combos = $('metaCombos');
+  combos.replaceChildren();
+  const before = new Set((b.upgrade_plan?.before_combos || []).map((c) => c.id));
+  const weights = goalScores(d.scores, b.profile, b.mode).combos;
+  const activeIds = new Set(b.active.map((c) => c.id));
+  for (const c of b.active) {
+    const added = b.upgrade_plan && !before.has(c.id);
+    const li = comboItem(combos, d, c, () => Hive.focus(svg, c.cells, [c.id]), added ? 'New' : undefined);
+    const rm = el(li.querySelector('div > div'), 'button', 'btn ml-auto py-0.5 text-xs', 'Remove');
+    rm.type = 'button';
+    rm.onclick = (e) => {
+      e.stopPropagation();
+      const res = swapComboOut(b.layout, d.combos, c.id, weights);
+      if (res) change((layout) => layout.splice(0, layout.length, ...res.layout));
+    };
+  }
+  if (!b.active.length) el(combos, 'li', 'text-sm text-stone-400', 'No active combos.');
+
+  // All other combos possible with this roster
+  const available = rosterCombos(b.layout, d.combos)
+    .filter(({ pattern }) => !activeIds.has(pattern.id))
+    .sort((a, x) => Number(x.ready) - Number(a.ready) || (weights[x.pattern.id] || 0) - (weights[a.pattern.id] || 0));
+  if (available.length) {
+    const wrap = el(combos, 'li', 'pt-2');
+    const details = el(wrap, 'details');
+    details.open = Boolean(meta.rosterCombosOpen);
+    details.ontoggle = () => {
+      meta.rosterCombosOpen = details.open;
+    };
+    el(
+      details,
+      'summary',
+      'cursor-pointer text-sm font-medium text-stone-300',
+      `Possible with this roster (${available.length})`
+    );
+    const filter = el(details, 'input', 'input mt-2');
+    filter.type = 'search';
+    filter.placeholder = 'Filter combos by name or effect…';
+    filter.value = meta.comboFilter || '';
+    const list = el(details, 'ul', 'mt-2 space-y-2');
+    const renderAvailable = () => {
+      const q = (meta.comboFilter || '').trim().toLowerCase();
+      list.replaceChildren();
+      for (const { pattern, ready } of available) {
+        if (q && !pattern.name.toLowerCase().includes(q) && !pattern.effect.toLowerCase().includes(q)) continue;
+        const tag = ready ? (pattern.mutation ? pattern.mutation : undefined) : 'Needs ' + pattern.mutation;
+        const li = comboItem(
+          list,
+          d,
+          pattern,
+          () => {
+            const res = swapComboIn(b.layout, d.combos, pattern.id, weights, !ready);
+            if (!res) return;
+            const placed = res.active.find((x) => x.id === pattern.id);
+            change((layout) => layout.splice(0, layout.length, ...res.layout));
+            if (placed) Hive.focus(svg, placed.cells, [placed.id]);
+          },
+          tag
+        );
+        const btn = el(
+          li.querySelector('div > div'),
+          'span',
+          'ml-auto shrink-0 rounded bg-amber-400/15 px-2 py-0.5 text-xs font-medium text-amber-300',
+          ready ? 'Swap in' : 'Swap + Mut'
+        );
+        btn.title = ready
+          ? 'Rearrange bees in this roster to activate this combo'
+          : 'Rearrange bees and apply ' + pattern.mutation + ' mutation to activate';
+      }
+      if (!list.children.length) el(list, 'li', 'text-sm text-stone-400', 'No matching combos.');
+    };
+    filter.oninput = () => {
+      meta.comboFilter = filter.value;
+      renderAvailable();
+    };
+    renderAvailable();
+  }
+
+  renderGear(d, svg);
+  renderRoster(d, svg);
+  renderUpgrade(svg);
+  renderSlotCompare();
+  renderEstimate();
+  document.dispatchEvent(new CustomEvent('metachange'));
+}
+
+function renderGear(d, svg) {
+  const b = meta.build,
+    gear = $('gear');
+  gear.replaceChildren();
+  $('gearSummary').textContent =
+    b.gear.length + ' of ' + b.slots + ' · ' + (+b.spend || 0).toLocaleString('en-US') + ' signs';
+  $('gearReason').textContent = b.gearReason || '';
+  b.gear.forEach((g, j) => {
+    const i = b.layout.findIndex((x) => x.gear === j);
+    if (i < 0) return;
+    const btn = el(
+      el(gear, 'li'),
+      'button',
+      'flex w-full gap-3 rounded-lg bg-stone-950/60 p-3 text-left ring-1 ring-white/5 hover:ring-white/20'
+    );
+    btn.type = 'button';
+    const img = el(btn, 'img', 'size-10 shrink-0');
+    img.src = d.art[g.item];
+    img.alt = '';
+    const body = el(btn, 'div', 'min-w-0 text-sm');
+    const head = el(body, 'div', 'flex justify-between gap-2');
+    el(head, 'span', 'font-medium', gearName(g.item) + ' on ' + b.layout[i].bee);
+    el(head, 'span', 'shrink-0 tabular-nums text-stone-400', g.high + ' signs');
+    el(body, 'p', 'mt-0.5 text-stone-400', rollText(g.roll));
+    if (g.grants?.length) el(body, 'p', 'text-amber-300/80', 'Gives ' + g.grants.join(' and '));
+    btn.onclick = () => {
+      Hive.focus(svg, [i]);
+      inspect(i);
+    };
+  });
+  if (!gear.children.length) el(gear, 'li', 'text-sm text-stone-400', 'No beequips.');
+}
+
+function renderRoster(d, svg) {
+  const b = meta.build,
+    counts = $('counts');
+  counts.replaceChildren();
+  counts.className = 'space-y-3';
+  const tally = countOf(b.layout);
+  const RARITIES = ['Mythic', 'Event', 'Legendary', 'Epic', 'Rare', 'Common'];
+  for (const rarity of RARITIES) {
+    const entries = Object.entries(tally)
+      .filter(([bee]) => (d.bees[bee]?.rarity || 'Common') === rarity)
+      .sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
+    if (!entries.length) continue;
+    const sec = el(counts, 'div', 'space-y-1.5');
+    el(sec, 'div', 'text-xs font-semibold text-stone-400', rarity === 'Common' ? 'Basic' : rarity);
+    const row = el(sec, 'div', 'flex flex-wrap gap-2');
+    for (const [bee, n] of entries) {
+      const tile = el(
+        row,
+        'button',
+        'relative size-11 overflow-hidden rounded-lg ring-1 ring-white/15 hover:ring-amber-400 aria-pressed:ring-2 aria-pressed:ring-amber-400 transition'
+      );
+      tile.type = 'button';
+      tile.title = `${n}× ${bee} Bee (click to highlight)`;
+      tile.setAttribute('aria-pressed', 'false');
+      Hive.tile(tile, bee, 'size-full');
+      el(
+        tile,
+        'span',
+        'absolute bottom-0 right-0 rounded-tl-md bg-stone-950/85 px-1 text-[11px] font-semibold tabular-nums text-stone-100',
+        String(n)
+      );
+      tile.onclick = () => {
+        const on = tile.getAttribute('aria-pressed') !== 'true';
+        for (const other of counts.querySelectorAll('button'))
+          other.setAttribute('aria-pressed', String(on && other === tile));
+        Hive.focus(svg, on ? b.layout.flatMap((c, i) => (c.bee === bee ? [i] : [])) : []);
+      };
+    }
+  }
+  const control = $('control');
+  control.replaceChildren();
+  const changes = Object.entries(b.control?.changes || {}).filter(([, v]) => v);
+  if (!b.control || b.upgrade_plan) el(control, 'p', '', 'Only shown for precomputed hives.');
+  else if (!changes.length) el(control, 'p', '', 'Same bees either way.');
+  else {
+    const row = el(control, 'div', 'flex flex-wrap gap-1.5');
+    for (const [k, v] of changes.sort((a, x) => x[1] - a[1])) {
+      const chip = el(
+        row,
+        'span',
+        'inline-flex items-center gap-1 rounded-lg bg-stone-950/70 py-0.5 pl-0.5 pr-2 text-xs font-medium ring-1 ' +
+          (v > 0 ? 'ring-emerald-400/30 text-emerald-300' : 'ring-rose-400/30 text-rose-300')
+      );
+      chip.title = (v > 0 ? '+' : '') + v + ' ' + k + ' Bee';
+      Hive.tile(chip, k, 'size-6 rounded-md');
+      chip.append((v > 0 ? '+' : '') + v);
+    }
+  }
+}
+
+function renderUpgrade(svg) {
+  const b = meta.build,
+    plan = b.upgrade_plan;
+  $('upgradePlan').hidden = !plan;
+  const changes = $('changes');
+  changes.replaceChildren();
+  if (!plan) return;
+  const steps = [...plan.changes, ...plan.swaps];
+  const summary = () => {
+    $('upgradeUsed').textContent = meta.history.length
+      ? 'Original plan before manual edits'
+      : `${plan.changes.length} replace · ${plan.swaps.length} swap · ${meta.done.size} of ${steps.length} done`;
+  };
+  summary();
+  const beeTile = (parent, name, pos, gifted = false) => {
+    const box = el(parent, 'span', 'inline-flex items-center gap-1.5');
+    Hive.tile(box, name, 'size-9 shrink-0 rounded-md ring-1 ' + (gifted ? 'ring-amber-400' : 'ring-white/15'));
+    const metaBox = el(box, 'span', 'leading-tight');
+    el(metaBox, 'span', 'block text-xs font-medium text-stone-100', name);
+    if (pos) el(metaBox, 'span', 'block font-mono text-[10px] text-stone-400', pos);
+  };
+  steps.forEach((step, k) => {
+    const btn = el(
+      el(changes, 'li'),
+      'label',
+      'flex w-full cursor-pointer items-center gap-2 rounded-lg bg-stone-950/65 px-2.5 py-1.5 ring-1 ring-white/10 hover:ring-amber-400/60 has-checked:opacity-45'
+    );
+    const box = el(btn, 'input', 'size-4 shrink-0 accent-amber-400');
+    box.type = 'checkbox';
+    box.checked = meta.done.has(k);
+    box.setAttribute('aria-label', `Step ${k + 1} done: ${step.from_bee} to ${step.to_bee}`);
+    box.onchange = () => {
+      if (box.checked) meta.done.add(k);
+      else meta.done.delete(k);
+      summary();
+    };
+    el(btn, 'span', 'w-5 shrink-0 text-right text-xs tabular-nums text-stone-400', k + 1);
+    if (step.swap) {
+      beeTile(btn, step.from_bee, Hive.where(step.index));
+      el(btn, 'span', 'mx-auto text-sm font-bold text-amber-300', '⇄');
+      beeTile(btn, step.to_bee, Hive.where(step.other));
+    } else {
+      beeTile(btn, step.from_bee, Hive.where(step.index));
+      el(btn, 'span', 'mx-auto text-sm font-bold text-emerald-300', '→');
+      beeTile(btn, step.to_bee, step.mutation || (step.gifted ? 'Gifted' : ''), step.gifted);
+    }
+    btn.onmouseenter = box.onfocus = () => Hive.focus(svg, step.swap ? [step.index, step.other] : [step.index]);
+    btn.onmouseleave = box.onblur = () => Hive.focus(svg);
+  });
+  if (!steps.length) el(changes, 'li', 'text-sm text-stone-400', 'No bee changes within these limits.');
+}
+
+function renderSlotCompare() {
+  const b = meta.build,
+    box = $('slotCompare'),
+    ticket = meta.ticket;
+  box.replaceChildren();
+  if (b.upgrade_plan) return;
+  const text = (slots, r) =>
+    slots + ' beequips: ' + (+r.spend).toLocaleString('en-US') + ' signs, ' + (+r.points).toFixed(1) + ' points';
+  for (const slots of [...new Set([13, 15, b.slots])].sort((x, y) => x - y)) {
+    const o = { ...readForm(), slots };
+    const row = exactRow(o);
+    if (slots === b.slots) el(box, 'span', 'chip', text(slots, b)).setAttribute('aria-pressed', 'true');
+    else if (row) el(box, 'span', 'chip', text(slots, row));
+    else {
+      const btn = el(box, 'button', 'chip', 'Try ' + slots + ' beequips');
+      btn.type = 'button';
+      btn.onclick = async () => {
+        const r = await solve(o);
+        if (ticket === meta.ticket) btn.textContent = text(slots, r);
+      };
+    }
+  }
+}
+
+// Manual swap and edit on the shown hive
+export async function swapPlanSlots(i, j) {
+  await change((layout) => {
+    [layout[i], layout[j]] = [layout[j], layout[i]];
+  });
+  pick(j);
+}
+export function pick(i, e) {
+  const b = meta.build;
+  if (meta.mode === 'edit') {
+    if (e?.shiftKey && meta.editing != null && meta.editing !== i) return swapPlanSlots(meta.editing, i);
+    meta.editing = meta.picked = i;
+    $('metaEditor').hidden = false;
+    $('metaEditBee').value = b.layout[i].bee;
+    $('metaEditMutation').value = b.layout[i].mutation || '';
+    $('metaEditGifted').checked = b.layout[i].gifted !== false;
+    inspect(i);
+    Hive.focus($('metaHive'), [i]);
+    return;
+  }
+  inspect(i);
+  const c = b.active.find((x) => x.cells.includes(i));
+  Hive.focus($('metaHive'), c ? c.cells : [i], c ? [c.id] : []);
+}
+function inspect(i) {
+  const b = meta.build,
+    bee = b.layout[i],
+    g = b.gear[bee.gear],
+    c = b.active.find((x) => x.cells.includes(i));
+  $('inspect').textContent = [
+    (bee.gifted !== false ? 'Gifted ' : '') +
+      bee.bee +
+      ' Bee, ' +
+      Hive.where(i) +
+      (bee.mutation ? ', ' + bee.mutation + ' mutation' : ''),
+    g ? gearName(g.item) + ' (' + rollText(g.roll) + ')' : 'no beequip',
+    c ? c.name : 'no combo'
+  ].join(' · ');
+}
+export async function change(edit) {
+  const d = await data,
+    b = meta.build;
+  meta.history.push({ layout: structuredClone(b.layout), working: meta.working });
+  edit(b.layout);
+  b.layout.forEach((x, i) => {
+    x.c = (i % 5) + 1;
+    x.r = Math.floor(i / 5) + 1;
+  });
+  // Snapshot the edited board separately from the original screenshot and
+  // from the result. Subsequent runs must not compound the replacement budget.
+  meta.working = structuredClone(b.layout);
+  $('size').value = b.layout.length;
+  lockHiveSize(true);
+  b.active = matchCombos(b.layout, d.combos);
+  b.counts = countOf(b.layout);
+  renderMeta();
+}
+$('metaEditBee').onchange =
+  $('metaEditMutation').onchange =
+  $('metaEditGifted').onchange =
+    () => {
+      const i = meta.editing;
+      if (i == null) return;
+      change((layout) => {
+        layout[i] = {
+          ...layout[i],
+          editedFrom: layout[i].editedFrom || layout[i].bee,
+          bee: $('metaEditBee').value,
+          mutation: $('metaEditMutation').value || null,
+          gifted: $('metaEditGifted').checked
+        };
+      });
+    };
+$('editMode').onclick = () => {
+  meta.mode = meta.mode === 'edit' ? null : 'edit';
+  meta.picked = null;
+  $('metaEditor').hidden = true;
+  meta.editing = null;
+  $('inspect').textContent = meta.mode === 'edit' ? EDIT_HINT : '';
+  renderMeta();
+};
+$('undo').onclick = async () => {
+  const d = await data,
+    b = meta.build;
+  if (!meta.history.length) return;
+  const previous = meta.history.pop();
+  b.layout = previous.layout;
+  meta.working = previous.working;
+  lockHiveSize(!!(swap.hive || meta.working));
+  meta.picked = meta.editing = null;
+  $('metaEditor').hidden = true;
+  $('inspect').textContent = '';
+  b.active = matchCombos(b.layout, d.combos);
+  b.counts = countOf(b.layout);
+  renderMeta();
+};
+$('outlineToggle').onclick = () => {
+  meta.outlines = !meta.outlines;
+  renderMeta();
+};
+$('gearToggle').onclick = () => {
+  meta.gear = !meta.gear;
+  renderMeta();
+};
+
+$('inspector').onclick = (event) => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  for (const tab of $('inspector').children) {
+    tab.setAttribute('aria-pressed', String(tab === button));
+    $(tab.getAttribute('aria-controls')).hidden = tab !== button;
+  }
+  $('metaCombos').parentElement.scrollTop = 0;
+};
+
+$('metaForm').onsubmit = (e) => {
+  e.preventDefault();
+  $('runBuild').disabled = true;
+  setStatus('');
+  solveMeta()
+    .catch((err) => {
+      console.error(err);
+      setStatus('Could not optimize this hive. Check the settings and try again.', true);
+    })
+    .finally(() => {
+      $('runBuild').disabled = false;
+    });
+};
+$('digital').onchange = () => {
+  custom.digital = $('digital').checked;
+  rememberSettings();
+  drivesChanged();
+};
+$('size').oninput = () => {
+  if (!$('emptyHive').hidden) Hive.empty($('emptyGrid'), Number($('size').value) || 50);
+};
+$('mode').onchange = applyGoalSettings;
+for (const id of [...DRIVES, 'blooms'])
+  $(id).onchange = () => {
+    if ($(id).value === '') delete custom[id];
+    else custom[id] = Number($(id).value);
+    rememberSettings();
+    applyGoalSettings();
+  };
+$('profile').onchange = () => profileChanged();
+for (const key of DRIVES) $(key).oninput = drivesChanged;
+document.querySelectorAll('[data-drives]').forEach(
+  (b) =>
+    (b.onclick = () => {
+      for (const k of DRIVES) $(k).value = custom[k] = Number(b.dataset.drives);
+      rememberSettings();
+      drivesChanged();
+    })
+);
+$('export').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(meta.build, null, 2)], { type: 'application/json' }));
+  a.download = [meta.build.profile, meta.build.mode, meta.build.budget, meta.build.slots].join('-') + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+export const plannerReady = initMeta();
+document.addEventListener('accountchange', showStale);

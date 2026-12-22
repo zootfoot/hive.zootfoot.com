@@ -1,0 +1,331 @@
+{
+  "ids": [
+    220151,
+    1364,
+    204688,
+    207304,
+    1477,
+    93402,
+    213043,
+    221995,
+    214981,
+    216191,
+    1741,
+    189196,
+    220536,
+    189197,
+    182398,
+    218921,
+    19,
+    9,
+    221194,
+    47558,
+    1481,
+    188886,
+    220537,
+    210201,
+    189199,
+    189209,
+    189200,
+    189208,
+    189207,
+    189206,
+    189205,
+    189204,
+    189203,
+    189202,
+    212566,
+    189178
+  ],
+  "fetched": "2026-12-13T00:56:38.610701+00:00",
+  "pages": [
+    {
+      "id": 9,
+      "title": "Category:Templates",
+      "redirect": false,
+      "revision": 293027,
+      "updated": "2020-07-31T19:47:35Z",
+      "source": "This is the base category for '''templates'''. Templates should be placed in appropriate subcategories.\n\nSee [[Project:Templates]] for collated information on templates.\n[[Category:{{SITENAME}}]]"
+    },
+    {
+      "id": 19,
+      "title": "Category:Template documentation",
+      "redirect": false,
+      "revision": 19,
+      "updated": "2018-03-25T04:54:35Z",
+      "source": "This category should contain all '''template documentation pages'''. See [[Template:Documentation]] for more details.\n\n[[Category:Templates| Documentation]]"
+    },
+    {
+      "id": 1364,
+      "title": "Category:Rare",
+      "redirect": false,
+      "revision": 257341,
+      "updated": "2020-05-07T15:23:23Z",
+      "source": "__NOCATEGORYGALLERY__<gallery>\nLooker Bee.png\nHasty Bee.png\nBomber Bee.png\nBrave Bee.png\nRad Bee.png\nRascal Bee.png\nCool Bee.png\nBumble Bee.png\nStubborn_Bee.png\n</gallery>\n[[Category:Bees]]"
+    },
+    {
+      "id": 1477,
+      "title": "Category:Red",
+      "redirect": false,
+      "revision": 374566,
+      "updated": "2022-02-26T22:47:49Z",
+      "source": "This category houses specifically all pages that have direct correlation with '''red'''. This includes [[fields]], [[bees]], and certain [[items]]. This does not include [[mobs]].\n[[Category:Bee Swarm Simulator]]"
+    },
+    {
+      "id": 1481,
+      "title": "Category:Transport",
+      "redirect": false,
+      "revision": 433217,
+      "updated": "2025-05-24T04:51:56Z",
+      "source": "This category houses the various '''ways of transportation''' found in BSS. Note that expendable items are excluded.\n[[Category:Mechanics]]"
+    },
+    {
+      "id": 1741,
+      "title": "Category:Shops",
+      "redirect": false,
+      "revision": 448186,
+      "updated": "2026-07-09T17:23:55Z",
+      "source": "{{Main|Shops}}"
+    },
+    {
+      "id": 47558,
+      "title": "Category:Tools",
+      "redirect": false,
+      "revision": 448189,
+      "updated": "2026-07-09T17:24:05Z",
+      "source": "{{Main|Tools}}\n[[Category:Items]]"
+    },
+    {
+      "id": 93402,
+      "title": "Category:Removed Content",
+      "redirect": false,
+      "revision": 435865,
+      "updated": "2025-08-06T20:30:01Z",
+      "source": "This category houses all '''Removed Content'''. Pages in this category were once integrated into the game but have since been removed. This does not include content that is [[:Category:Unobtainable|unobtainable]] in-game, like a [[First Edition Bee]].\n[[Category:Bee Swarm Simulator]]"
+    },
+    {
+      "id": 182398,
+      "title": "Category:Summoner",
+      "redirect": false,
+      "revision": 336608,
+      "updated": "2021-03-03T16:15:33Z",
+      "source": "This category houses all topics about the '''summoners''' in the game. The main purpose for summoners is to spawn the player various types of events or entities. This category is also a sub-category of [[:Category:Machines|machines]].\n[[Category:Machines]]\n[[Category:Mechanics]]"
+    },
+    {
+      "id": 188886,
+      "title": "Category:Traveling Bears",
+      "redirect": false,
+      "revision": 293063,
+      "updated": "2020-07-31T20:18:12Z",
+      "source": "This page houses all of the pages about '''Traveling Bears'''. Traveling Bears are [[:Category:Bears|bears]] that make an appearance for a certain period of time before leaving the game. All of the traveling bears have brought a unique item(s) into the game that could have only been received by completing their [[quests]] until they left, where the unique item(s) can be obtained in a different way.\n[[Category:Bears]]"
+    },
+    {
+      "id": 189178,
+      "title": "Category:Wiki Event",
+      "redirect": false,
+      "revision": 443835,
+      "updated": "2026-02-01T14:45:00Z",
+      "source": "This category documents all pages relating to official wiki events.\n[[Category:Community]]"
+    },
+    {
+      "id": 189196,
+      "title": "Category:Sprinklers",
+      "redirect": false,
+      "revision": 448187,
+      "updated": "2026-07-09T17:23:59Z",
+      "source": "{{Main|Sprinklers}}\n[[Category:Items]]"
+    },
+    {
+      "id": 189197,
+      "title": "Category:Stick Bug Challenge",
+      "redirect": false,
+      "revision": 448188,
+      "updated": "2026-07-09T17:24:02Z",
+      "source": "{{Main|Stick Bug Challenge}}\n[[Category:Challenges]]\n\n__NOTOC__"
+    },
+    {
+      "id": 189199,
+      "title": "Category:Unofficial Content",
+      "redirect": false,
+      "revision": 448300,
+      "updated": "2026-07-12T16:12:26Z",
+      "source": "[[Category:Community]]"
+    },
+    {
+      "id": 189200,
+      "title": "Category:User en-3",
+      "redirect": false,
+      "revision": 448302,
+      "updated": "2026-07-12T16:12:29Z",
+      "source": "[[Category:Community]]"
+    },
+    {
+      "id": 189202,
+      "title": "Category:Videos",
+      "redirect": false,
+      "revision": 293092,
+      "updated": "2020-07-31T20:28:38Z",
+      "source": "[[Category:Bee Swarm Simulator Wiki]]"
+    },
+    {
+      "id": 189203,
+      "title": "Category:User ru-0",
+      "redirect": false,
+      "revision": 448308,
+      "updated": "2026-07-12T16:12:41Z",
+      "source": "[[Category:Community]]"
+    },
+    {
+      "id": 189204,
+      "title": "Category:User pt-br-N",
+      "redirect": false,
+      "revision": 448307,
+      "updated": "2026-07-12T16:12:39Z",
+      "source": "[[Category:Community]]"
+    },
+    {
+      "id": 189205,
+      "title": "Category:User fr-ca-N",
+      "redirect": false,
+      "revision": 448306,
+      "updated": "2026-07-12T16:12:37Z",
+      "source": "[[Category:Community]]"
+    },
+    {
+      "id": 189206,
+      "title": "Category:User fr-N",
+      "redirect": false,
+      "revision": 448305,
+      "updated": "2026-07-12T16:12:35Z",
+      "source": "[[Category:Community]]"
+    },
+    {
+      "id": 189207,
+      "title": "Category:User es-1",
+      "redirect": false,
+      "revision": 448304,
+      "updated": "2026-07-12T16:12:33Z",
+      "source": "[[Category:Community]]"
+    },
+    {
+      "id": 189208,
+      "title": "Category:User en-4",
+      "redirect": false,
+      "revision": 448303,
+      "updated": "2026-07-12T16:12:31Z",
+      "source": "[[Category:Community]]"
+    },
+    {
+      "id": 189209,
+      "title": "Category:User en-2",
+      "redirect": false,
+      "revision": 448301,
+      "updated": "2026-07-12T16:12:28Z",
+      "source": "[[Category:Community]]"
+    },
+    {
+      "id": 204688,
+      "title": "Category:Ready Player Two",
+      "redirect": false,
+      "revision": 433195,
+      "updated": "2025-05-23T22:11:42Z",
+      "source": "[[Category:Events]]"
+    },
+    {
+      "id": 207304,
+      "title": "Category:Recent Update",
+      "redirect": false,
+      "revision": 432871,
+      "updated": "2025-05-16T09:07:34Z",
+      "source": "Pages that recently got an update. Mainspace pages are automatically added to this template if they are using the [[Template:Update]]."
+    },
+    {
+      "id": 210201,
+      "title": "Category:Unobtainable",
+      "redirect": false,
+      "revision": 401403,
+      "updated": "2023-07-08T01:19:31Z",
+      "source": "This category houses all '''Unobtainable Content'''. Pages in this category had content that can no longer be earned, but is able to be used by the players who had obtained them."
+    },
+    {
+      "id": 212566,
+      "title": "Category:Waxes",
+      "redirect": false,
+      "revision": 448190,
+      "updated": "2026-07-09T17:24:09Z",
+      "source": "{{Main|Waxes}}"
+    },
+    {
+      "id": 213043,
+      "title": "Category:Requires Translator",
+      "redirect": false,
+      "revision": 432889,
+      "updated": "2025-05-17T01:23:45Z",
+      "source": "This subcategory houses all [[:Category:NPC|NPCs]] that require a {{Cost|Translator|||0}} from [[Science Bear]] to interact with.\n[[Category:NPC]]"
+    },
+    {
+      "id": 214981,
+      "title": "Category:Robo Bear Challenge",
+      "redirect": false,
+      "revision": 448185,
+      "updated": "2026-07-09T17:23:52Z",
+      "source": "{{Main|Robo Bear Challenge}}\n[[Category:Challenges]]"
+    },
+    {
+      "id": 216191,
+      "title": "Category:Robo Party",
+      "redirect": false,
+      "revision": 396832,
+      "updated": "2023-04-02T18:47:39Z",
+      "source": "This category is about things that are in the game or things that are related to Robo Party.\n[[Category:Robo Bear]]"
+    },
+    {
+      "id": 218921,
+      "title": "Category:System",
+      "redirect": false,
+      "revision": 407891,
+      "updated": "2024-02-02T11:12:15Z",
+      "source": "{{DISPLAYTITLE:Category:System Page}}\n{{DEFAULTSORT:Category:SettingsPage}}"
+    },
+    {
+      "id": 220151,
+      "title": "Category:Quest Giver",
+      "redirect": false,
+      "revision": 448183,
+      "updated": "2026-07-09T17:23:45Z",
+      "source": "{{Main|Quest Givers}}\nA category for all the quest givers in the game.\n[[Category:NPC]]"
+    },
+    {
+      "id": 220536,
+      "title": "Category:Starter Zone",
+      "redirect": false,
+      "revision": 434281,
+      "updated": "2025-06-27T12:44:25Z",
+      "source": "This category houses all [[:Category:Locations|locations]] that are not locked behind any bee [[:Category:Gates|gate]], referred to in-game as the '''Starter Zone'''."
+    },
+    {
+      "id": 220537,
+      "title": "Category:Treats",
+      "redirect": false,
+      "revision": 421164,
+      "updated": "2024-09-19T01:10:44Z",
+      "source": "This category houses all [[Items]] which can be fed to bees.\n[[Category:Items]]\n[[Category:Inventory]]"
+    },
+    {
+      "id": 221194,
+      "title": "Category:Templates used on any main page",
+      "redirect": false,
+      "revision": 441716,
+      "updated": "2026-01-01T01:53:11Z",
+      "source": "This category is for all templates that are used on any main page. It exists to keep track of all templates that are important to the wiki.\n[[Category:Templates]]"
+    },
+    {
+      "id": 221995,
+      "title": "Category:Retro Swarm Challenge",
+      "redirect": false,
+      "revision": 448184,
+      "updated": "2026-07-09T17:23:48Z",
+      "source": "{{Main|Retro Swarm Challenge}}"
+    }
+  ]
+}

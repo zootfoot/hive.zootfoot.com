@@ -1,0 +1,457 @@
+{
+  "ids": [
+    221836,
+    56144,
+    188257,
+    221181,
+    5,
+    23,
+    159981,
+    183927,
+    172916,
+    205010,
+    159983,
+    223030,
+    223031,
+    4477,
+    4480,
+    84332,
+    43508,
+    787,
+    221810,
+    45,
+    46,
+    202127,
+    219120,
+    221725,
+    210017,
+    210012,
+    208363,
+    42548,
+    212600,
+    1505,
+    224087,
+    204740,
+    1573,
+    221414,
+    221421,
+    221922,
+    220075,
+    216461,
+    224126,
+    218491,
+    223541,
+    221177,
+    214160,
+    221939,
+    64,
+    37747,
+    63,
+    53,
+    37748,
+    51
+  ],
+  "fetched": "2026-12-13T00:56:30.112585+00:00",
+  "pages": [
+    {
+      "id": 5,
+      "title": "Template:Fairuse",
+      "redirect": false,
+      "revision": 402639,
+      "updated": "2023-09-05T21:22:43Z",
+      "source": "<div class=\"color2\" id=\"c-fairuse\" style=\"width:90%; margin:0 auto; padding:10px; border:1px solid #A8ACA8;\">\n'''''This file  is copyrighted. It will be used in a way that qualifies as fair use under US copyright law.'''''\n</div><noinclude>\n{{documentation}}</noinclude>"
+    },
+    {
+      "id": 23,
+      "title": "Template:Fairuse/doc",
+      "redirect": false,
+      "revision": 23,
+      "updated": "2018-03-25T04:54:35Z",
+      "source": ";Description\n:This template is used to mark images as fair use.\n;Syntax\n:Type <code>{{t|fairuse}}</code> on the image information page.\n\n<includeonly>[[Category:Templates|{{PAGENAME}}]]</includeonly><noinclude>[[Category:Template documentation|{{PAGENAME}}]]</noinclude>"
+    },
+    {
+      "id": 45,
+      "title": "Template:From Wikimedia",
+      "redirect": false,
+      "revision": 45,
+      "updated": "2018-03-25T04:54:35Z",
+      "source": "<div class=\"color2\" id=\"c-fairuse\" style=\"width:90%; margin:0 auto; padding:10px; border:1px solid #A8ACA8;\">\n'''''This file was originally uploaded on Wikipedia or another Wikimedia project.'''''\n</div><noinclude>\n{{documentation}}</noinclude>"
+    },
+    {
+      "id": 46,
+      "title": "Template:From Wikimedia/doc",
+      "redirect": false,
+      "revision": 46,
+      "updated": "2018-03-25T04:54:35Z",
+      "source": ";Description\n:This template is used to mark images as having been uploaded on [[wikipedia:|Wikipedia]] or another [[wikimedia:|Wikimedia]] project.\n;Syntax\n:Type <code>{{t|From Wikimedia}}</code> on the image information page.\n\n<includeonly>[[Category:Templates|{{PAGENAME}}]]</includeonly><noinclude>[[Category:Template documentation|{{PAGENAME}}]]</noinclude>"
+    },
+    {
+      "id": 51,
+      "title": "Template:Infobox book/doc",
+      "redirect": false,
+      "revision": 413973,
+      "updated": "2024-06-24T15:40:20Z",
+      "source": "To use this template, copy the following code and fill in the appropriate fields.\n\n==Syntax==\n<pre>{{infobox box\n | title         = \n | image         = [e.g. \"Example.jpg\"]\n | author        = \n | illustrator   = \n | datePublished = \n | publisher     = \n | previous      = \n | next          = \n}}</pre>\n\n==Sample output==\n{{infobox book\n | title         = The Adventures of Flower\n | image         = Example.jpg\n | author        = Alice\n | illustrator   = Bob\n | datePublished = April 1928\n | publisher     = Arthur's\n | previous      = Book One\n | next          = Book Three\n}}\n<pre>{{infobox book\n | title         = The Adventures of Flower\n | image         = Example.jpg\n | author        = Alice\n | illustrator   = Bob\n | datePublished = April 1928\n | publisher     = Arthur's\n | previous      = Book One\n | next          = Book Three\n}}</pre>\n<includeonly>[[Category:Templates|{{PAGENAME}}]][[Category:Templates/Infobox|{{PAGENAME}}]]</includeonly><noinclude>[[Category:Template documentation|{{PAGENAME}}]]</noinclude>"
+    },
+    {
+      "id": 53,
+      "title": "Template:Infobox book",
+      "redirect": false,
+      "revision": 53,
+      "updated": "2018-03-25T04:54:35Z",
+      "source": "<infobox>\n\t<title source=\"title\"/>\n\t<image source=\"image\"><caption source=\"imagecaption\"/></image>\n\t<data source=\"author\"><label>Author</label></data>\n\t<data source=\"illustrator\"><label>Illustrator</label></data>\n\t<data source=\"datePublished\"><label>Published on</label></data>\n\t<data source=\"publisher\"><label>Publisher</label></data>\n\t<group layout=\"horizontal\">\n\t\t<header>Publication order</header>\n\t\t<data source=\"previous\"><label>Previous</label></data>\n\t\t<data source=\"next\"><label>Next</label></data>\n\t</group>\n</infobox><includeonly>[[Category:Books]]</includeonly><noinclude>{{Documentation}}</noinclude>"
+    },
+    {
+      "id": 63,
+      "title": "Template:Infobox album/doc",
+      "redirect": false,
+      "revision": 413972,
+      "updated": "2024-06-24T15:40:16Z",
+      "source": "To use this template, enter the following and fill in the appropriate fields. Most fields left blank will not show up. Don't forget to include brackets, to make the fields into links.\n\n==Syntax==\n<pre>\n{{infobox album\n | title         = \n | image         = [e.g. \"Example.jpg\"]\n | imagecaption  = \n | artist        = \n | released      = \n | recorded      = \n | length        = \n | label         = \n | producer      = \n}}\n</pre>\n\n==Samples==\n{{infobox album\n | title         = Fleur\n | image         = Example.jpg\n | artist        = Marigold\n | released      = June 2012\n | recorded      = 2011\n | length        = 88:88\n | label         = Spring\n | producer      = Daffy\n}}\n<pre>\n{{infobox album\n | title         = Fleur\n | image         = Example.jpg\n | artist        = Marigold\n | released      = June 2012\n | recorded      = 2011\n | length        = 88:88\n | label         = Spring\n | producer      = Daffy\n}}\n</pre><includeonly>[[Category:Templates|{{PAGENAME}}]][[Category:Templates/Infobox|{{PAGENAME}}]]</includeonly><noinclude>[[Category:Template documentation|{{PAGENAME}}]]</noinclude>"
+    },
+    {
+      "id": 64,
+      "title": "Template:Infobox album",
+      "redirect": false,
+      "revision": 64,
+      "updated": "2018-03-25T04:54:35Z",
+      "source": "<infobox>\n\t<title source=\"title\"/>\n\t<image source=\"image\"><caption source=\"imagecaption\"/></image>\n\t<data source=\"artist\"><label>Artist</label></data>\n\t<data source=\"released\"><label>Released</label></data>\n\t<data source=\"recorded\"><label>Recorded</label></data>\n\t<data source=\"length\"><label>Length</label></data>\n\t<data source=\"label\"><label>Label</label></data>\n\t<data source=\"producer\"><label>Producer</label></data>\n</infobox><includeonly>[[Category:Albums]]</includeonly><noinclude>{{Documentation}}</noinclude>"
+    },
+    {
+      "id": 787,
+      "title": "Template:FieldNav",
+      "redirect": false,
+      "revision": 6806,
+      "updated": "2018-05-22T21:25:13Z",
+      "source": "{| style=\"width:100%; margin-top:2em; border:2px solid #000000; font-size:94%; text-align:center;\"\n|-\n! style=\"background-color:#e6b800; color:#FFFFFF; border-radius:2em 2em 2em 2em; padding:0.2em 0.5em;\" nowrap=\"nowrap\" |'''[[Fields]]'''\n|-\n| '''[[Mountain Top Field]]''' • '''[[Bamboo Field]]''' • '''[[Blue Flower Field]]''' • '''[[Cactus Field]]''' • '''[[Clover Field]]''' • '''[[Dandelion Field]]''' • '''[[Mushroom Field]]''' • '''[[Pine Tree Forest]]''' • '''[[Pineapple Patch]]''' • '''[[Pumpkin Patch]]''' • '''[[Rose Field]]''' • '''[[Spider Field]]''' • '''[[Strawberry Field]]''' • '''[[Sunflower Field]]'''\n|}"
+    },
+    {
+      "id": 1505,
+      "title": "Template:Home",
+      "redirect": false,
+      "revision": 441729,
+      "updated": "2026-01-01T02:08:04Z",
+      "source": "{| class=\"box\" cellspacing=\"0\" style=\"border: 2px  solid #337800\" width=\"100%\"\n| class=\"box-header-core\" style=\"colspan: 2; color:#FFFFFF; padding:4px 10px 9px 10px; font-size:25px; font-weight:bold; background-color:{{{bg_color|#337800}}}; line-height:16px\"| '''{{{title|Title}}}'''\n|-\n| class=\"box-content\" style=\"text-align:left; padding:5px 10px;\"|{{{text|Text goes here}}}\n|-\n|}\n\n<noinclude>\n[[Category:Templates]]\n[[Category:Templates_used_on_any_main_page]]\n</noinclude>"
+    },
+    {
+      "id": 1573,
+      "title": "Template:I",
+      "redirect": false,
+      "revision": 430196,
+      "updated": "2025-04-01T05:24:30Z",
+      "source": "<includeonly>{{#invoke:Item image|main}}</includeonly><noinclude>\nThis template subs in a small image for the item given. It works on [[Module:Item image|Lua module]].\n\nNote that if said item does not exist, it will return the image with the same name as the given item name.\n\n== Usage ==\n<code><nowiki>{{</nowiki> I | ''&lt;item name&gt;'' | ''&lt;item type (optional)&gt;'' <nowiki>}}</nowiki></code>\n\n; First parameter\nItem name. See [[#List of possible items]] for the list of items.\n\n; Second parameter\nItem type. Can be either:\n* '''''Hive''''': Hive Skin Stickers\n* '''''Cub''''': Cub Skin Stickers\n* '''''Sticker''''': Hive Stickers\n* '''''Default''''': Any item not listed above.\nIf left blank, the type is taken from [[Module:Item data|a Lua list]]. \n\nThe template returns an error if the type is not declared in the list.\n\n== Examples ==\n{| class=\"wikitable\"\n! Code !! Result\n|-\n| <code><nowiki>{{I}}</nowiki></code> || {{I}}\n|-\n| <code><nowiki>{{I|This Item Does Not Exist}}</nowiki></code> || {{I|This Item Does Not Exist}}\n|-\n| <code><nowiki>{{I|Robux}}</nowiki></code> || {{I|Robux}}\n|-\n| <code><nowiki>{{I|Red Drive}}</nowiki></code> || {{I|Red Drive}}\n|-\n| <code><nowiki>{{I|Blue And Green Marble Sticker|Sticker}}</nowiki></code> || {{I|Blue And Green Marble Sticker|Sticker}}\n|}\n\n== Editing ==\nRefer to [[Module:Item data]] for more details.\n\n== List of possible items ==\n{{#invoke:Item image|docsTable}}\n[[Category:Templates]]\n[[Category:Templates_used_on_any_main_page]]\n</noinclude>"
+    },
+    {
+      "id": 4477,
+      "title": "Template:Field",
+      "redirect": false,
+      "revision": 449093,
+      "updated": "2026-09-07T14:25:47Z",
+      "source": "<templatestyles src=\"Template:Infobox/styles.css\" />\n<includeonly>\n<div class=\"infobox-template-container infobox-field-template-bg-2 infobox-field-template-border\">\n<div class=\"infobox-template-title infobox-field-template-bg-1 text-stroke\">{{{title|{{PAGENAME}}}}}</div>\n<div class=\"infobox-template-img-no-padding\"><center>[[File:{{{image|}}}|275px]]\n</center></div>\n<div class=\"infobox-template-header infobox-field-template-bg-1\">FIELD COLOR</div>\n<div class=\"infobox-template-row\">{{{fieldcolor|}}}</div>\n<div class=\"infobox-template-header infobox-field-template-bg-1\">BEE PREREQUISITES</div>\n<div class=\"infobox-template-row\">{{{bees}}} {{#switch:{{{bees}}}|#Default=bees|none|None|no|No|0|n= }}</div>\n{{#if:{{{nectar|}}}|\n<div class=\"infobox-template-header infobox-field-template-bg-1\">NECTAR TYPE</div>\n<div class=\"infobox-template-row\">{{i|{{{nectar}}} Vial}}{{{nectar}}} Nectar</div>\n|}}{{#if:{{{width|}}}|\n<div class=\"infobox-template-cell-container\">\n<div class=\"infobox-template-half-cell\">\n<div class=\"infobox-template-header infobox-field-template-bg-1\">FIELD DIMENSIONS</div>\n<div class=\"infobox-template-row\">{{{width}}} × {{{height}}} flowers</div>\n</div>\n<div class=\"infobox-template-half-cell\">|}}\n<div class=\"infobox-template-header infobox-field-template-bg-1\">FLOWER COUNT</div>\n<div class=\"infobox-template-row\">{{#if:{{{flowercount|}}}|{{{flowercount}}}|{{#expr:{{{width}}}*{{{height}}}}}}}</div>\n{{#if:{{{width|}}}|</div>\n</div>|}}\n<div class=\"infobox-template-header infobox-field-template-bg-1\">BEE PREFERENCES</div>\n<div class=\"infobox-template-cell-container\">\n<div class=\"infobox-template-half-cell\">\n<div class=\"infobox-template-header infobox-field-template-bg-1\">LIKE</div>\n<div class=\"infobox-template-row\">{{{like|{{#invoke:Field Preferences|beeicons|{{{title|{{PAGENAME}}}}}|liked}}}}}</div>\n</div>\n<div class=\"infobox-template-half-cell\">\n<div class=\"infobox-template-header infobox-field-template-bg-1\">DISLIKE</div>\n<div class=\"infobox-template-row\">{{{dislike|{{#invoke:Field Preferences|beeicons|{{{title|{{PAGENAME}}}}}|disliked}}}}}</div>\n</div>\n</div>\n</div>\n{{#ifeq:{{NAMESPACE}}|{{ns:0}}|[[Category:Locations]][[Category:Fields]]}}\n</includeonly>\n<includeonly>{{#ifeq:{{NAMESPACE}}|{{ns:0}}|[[Category:Locations]][[Category:Fields]]}}</includeonly>\n<noinclude>\n{{Field\n | title = Sunflower Field\n | image = Sunflower Field.png\n | fieldcolor = White\n | bees = None\n | nectar = Invigorating\n | flowercount = 200\n}}\n{{Documentation}}\n<templatedata>\n{\n\t\"params\": {\n\t\t\"title\": {\n\t\t\t\"description\": \"Not usually needed in mainspace pages\"\n\t\t},\n\t\t\"image\": {},\n\t\t\"fieldcolor\": {},\n\t\t\"bees\": {},\n\t\t\"nectar\": {},\n\t\t\"width\": {},\n\t\t\"height\": {},\n\t\t\"flowercount\": {\n\t\t\t\"description\": \"Only needed for non-rectangular fields.\"\n\t\t},\n\t\t\"like\": {\n\t\t\t\"description\": \"Do not add in mainspace articles – use to display images of bees that like the field\"\n\t\t},\n\t\t\"dislike\": {\n\t\t\t\"description\": \"Do not add in mainspace articles – use to display images of bees that like the field\"\n\t\t}\n\t}\n}\n</templatedata></noinclude>"
+    },
+    {
+      "id": 4480,
+      "title": "Template:Field/doc",
+      "redirect": false,
+      "revision": 436944,
+      "updated": "2025-08-16T21:49:16Z",
+      "source": "<center>'''Usage'''<br>\nRemember, parameters are '''character-sensitive'''. </center>\n{| class=wikitable width=100% align=center\n!Parameter\n!Accepted Inputs\n!Definition\n|-\n|image\n|image file\n|Shows brief image of the field\n|-\n|fieldcolor\n|White, Red, Blue, Assorted\n|Color type of the field. It can be classified if the flower color is dominant (for red and blue fields, it can be classified if there are no opposite flower color on the field).\n|-\n|bees\n|any number, none\n|Shows number of bees required to go to the field.\n|-\n|width\n|number\n|Displays width of field. Also used to calculate flower count. The dimensions are always based on direction where the mountain is seen (away from the hives). This means, the hill is directing north, while the hives are directing south. \n|-\n|height\n|number\n|Displays width of field. Also used to calculate flower count. The dimensions are always based on direction where the mountain is seen (away from the hives). This means, the hill is directing north, while the hives are directing south.\n|-\n|flowercount\n|number\n|Displays total amount of flowers. Only needed for non-rectangular fields.\n|}\n<br>\n<center>'''Flower Dimensions'''<br>\nThe actual flower count is multiplied by length and width, where height=length. On other table that is shown on the page is either miscounted, or not completely counted because of the props (such as giant strawberries at the Strawberry Field) at the field. \n\nThe props do not remove the flowers but obstruct them. And because of that, the editors failed to find what type and size of the flower is. </center>"
+    },
+    {
+      "id": 37747,
+      "title": "Template:Infobox album/Draft",
+      "redirect": false,
+      "revision": 59177,
+      "updated": "2018-10-19T18:52:00Z",
+      "source": "<infobox>\n</infobox>\n<noinclude>\n== Usage & preview ==\nType in this:\n\n<pre>\n{{Infobox album/Draft\n}}\n\n</pre>\n\nto see this:\n\n{{Infobox album/Draft\n}}\n\n\n[{{fullurl:{{ns:Template}}:{{PAGENAME}}}}?action=purge Click here to refresh the preview above]\n</noinclude>"
+    },
+    {
+      "id": 37748,
+      "title": "Template:Infobox book/Draft",
+      "redirect": false,
+      "revision": 59178,
+      "updated": "2018-10-19T18:52:10Z",
+      "source": "<infobox>\n</infobox>\n<noinclude>\n== Usage & preview ==\nType in this:\n\n<pre>\n{{Infobox book/Draft\n}}\n\n</pre>\n\nto see this:\n\n{{Infobox book/Draft\n}}\n\n\n[{{fullurl:{{ns:Template}}:{{PAGENAME}}}}?action=purge Click here to refresh the preview above]\n</noinclude>"
+    },
+    {
+      "id": 42548,
+      "title": "Template:Hive",
+      "redirect": false,
+      "revision": 66200,
+      "updated": "2018-11-19T14:56:30Z",
+      "source": "<infobox>\n  <title source=\"title1\">\n    <default>{{PAGENAME}}</default>\n  </title>\n  <image source=\"image1\">\n    <caption source=\"caption1\"/>\n  </image>\n  <data source=\"row1\">\n    <label>Label</label>\n  </data>\n  <data source=\"row2\">\n    <label>Label</label>\n  </data>\n  <data source=\"row3\">\n    <label>Label</label>\n  </data>\n  <data source=\"row4\">\n    <label>Label</label>\n  </data>\n  <data source=\"row5\">\n    <label>Label</label>\n  </data>\n  <data source=\"row6\">\n    <label>Label</label>\n  </data>\n  <data source=\"row7\">\n    <label>Label</label>\n  </data>\n</infobox>\n<noinclude>\nExample usage:<pre>\n{{Hive\n|title1=Example\n|image1=Example\n|caption1=Example\n|row1=Example\n|row2=Example\n|row3=Example\n|row4=Example\n|row5=Example\n|row6=Example\n|row7=Example\n}}\n</pre>\n</noinclude>"
+    },
+    {
+      "id": 43508,
+      "title": "Template:Field1",
+      "redirect": false,
+      "revision": 67457,
+      "updated": "2018-11-25T03:34:17Z",
+      "source": "<infobox>\n  <title source=\"title1\">\n    <default>{{PAGENAME}}</default>\n  </title>\n  <image source=\"image1\">\n    <caption source=\"caption1\"/>\n  </image>\n  <data source=\"row1\">\n    <label>Label</label>\n  </data>\n  <data source=\"row2\">\n    <label>Label</label>\n  </data>\n</infobox>\n<noinclude>\nExample usage:<pre>\n{{Field1\n|title1=Example\n|image1=Example\n|caption1=Example\n|row1=Example\n|row2=Example\n}}\n</pre>\n</noinclude>"
+    },
+    {
+      "id": 56144,
+      "title": "Template:Event",
+      "redirect": false,
+      "revision": 441722,
+      "updated": "2026-01-01T02:02:58Z",
+      "source": "{| style=\"font-size:1.5vh; color:#000; width:100%; background:#006032; padding: 15px 0; border:none; color:#FFF; border-left:15px green solid; margin-bottom:15px\"\n|-\n|style=\"padding-left:10px; width:100px\"|[[File:Bear Bee.png|100px|link= ]] \n|style=\"padding: 0.25em 0.5em;\"|This event ends in '''<span data-end=\"stop\" class=\"countdown\" style=\"display:none;\"><!--\n--><span class=\"countdowndate\">October 28 2019 0:00 CST</span>'''<!--\n--></span>\n|}\n\n<includeonly>[[Category:In game Event]]</includeonly>\n<noinclude>\nThis is a basic one for Event articles, once the event is finished the Template will need to be removed. Also the time needs to be changed to the most current event end time.\n</noinclude>\n<noinclude>\n[[Category:Templates]]\n[[Category:Notice Templates]]\n</noinclude>"
+    },
+    {
+      "id": 84332,
+      "title": "Template:Field/testcases",
+      "redirect": false,
+      "revision": 128399,
+      "updated": "2019-03-20T19:57:38Z",
+      "source": "<infobox>\n  <title source=\"title1\">\n    <default>{{PAGENAME}}</default>\n  </title>\n  <image source=\"image1\">\n    <caption source=\"caption1\"/>\n  </image>\n  <data source=\"row4\">\n    <label>Label</label>\n  </data>\n</infobox>\n<noinclude>\nExample usage:<pre>\n{{Field/testcases\n|title1=Example\n|image1=Example\n|caption1=Example\n|row4=Example\n}}\n</pre>\n</noinclude>"
+    },
+    {
+      "id": 159981,
+      "title": "Template:Fan made stuff",
+      "redirect": false,
+      "revision": 249239,
+      "updated": "2020-04-22T22:22:18Z",
+      "source": "<infobox>\n  <title source=\"title1\">\n    <default>{{PAGENAME}}</default>\n  </title>\n  <image source=\"image1\">\n    <caption source=\"caption1\"/>\n  </image>\n  <data source=\"what_that_fan_item_is_from_(ie:_shop_item\">\n    <label>What that fan item is from (ie: Shop Item</label>\n  </data>\n  <data source=\"how_much_honey_and/or_what_crafting_matrial_(optional)\">\n    <label>How much honey and/or what crafting matrial (Optional)</label>\n  </data>\n  <data source=\"boosts_they_will_give_(optional)\">\n    <label>Boosts they will give (Optional)</label>\n  </data>\n</infobox>\n<noinclude>\nExample usage:<pre>\n{{Fan made stuff\n|title1=Example\n|image1=Example\n|caption1=Example\n|what_that_fan_item_is_from_(ie:_shop_item=Example\n|how_much_honey_and/or_what_crafting_matrial_(optional)=Example\n|boosts_they_will_give_(optional)=Example\n}}\n</pre>\n</noinclude>"
+    },
+    {
+      "id": 159983,
+      "title": "Template:Fanmade bee",
+      "redirect": false,
+      "revision": 249241,
+      "updated": "2020-04-22T22:26:08Z",
+      "source": "<infobox>\n  <title source=\"title1\">\n    <default>{{PAGENAME}}</default>\n  </title>\n  <image source=\"image1\">\n    <caption source=\"caption1\"/>\n  </image>\n  <data source=\"rarity\">\n    <label>Rarity</label>\n  </data>\n  <data source=\"color\">\n    <label>Color</label>\n  </data>\n  <data source=\"tokens\">\n    <label>Tokens</label>\n  </data>\n  <data source=\"description\">\n    <label>Description</label>\n  </data>\n  <group>\n    <header>Gifted</header>\n    <data source=\"gifted_boost_to_hive\">\n      <label>Gifted Boost to Hive</label>\n    </data>\n    <data source=\"gifted_boost_token\">\n      <label>Gifted boost token</label>\n    </data>\n  </group>\n</infobox>\n<noinclude>\nExample usage:<pre>\n{{Fanmade bee\n|title1=Example\n|image1=Example\n|caption1=Example\n|rarity=Example\n|color=Example\n|tokens=Example\n|description=Example\n|gifted_boost_to_hive=Example\n|gifted_boost_token=Example\n}}\n</pre>\n</noinclude>"
+    },
+    {
+      "id": 172916,
+      "title": "Template:FanmadeBeeCreeper",
+      "redirect": false,
+      "revision": 267769,
+      "updated": "2020-05-30T16:24:26Z",
+      "source": "<infobox>\n  <title source=\"title1\"/>\n  <data source=\"damage\">\n    <label>Damage</label>\n  </data>\n  <data source=\"ability_tokens\">\n    <label>Ability tokens</label>\n  </data>\n  <data source=\"energy\">\n    <label>Energy</label>\n  </data>\n  <data source=\"honey_making_rate\">\n    <label>Honey making rate</label>\n  </data>\n  <data source=\"pollen_collecting_rate\">\n    <label>Pollen collecting rate</label>\n  </data>\n  <data source=\"gifted_bonus\">\n    <label>Gifted bonus</label>\n  </data>\n  <data source=\"gifted_hive_bonus\">\n    <label>Gifted hive bonus</label>\n  </data>\n  <data source=\"color\">\n    <label>Color</label>\n  </data>\n  <data source=\"rarity\">\n    <label>Rarity</label>\n  </data>\n  <data source=\"gifted_ability_token_boosts\">\n    <label>Gifted ability token boosts</label>\n  </data>\n  <data source=\"gifted-exclusive_ability_tokens\">\n    <label>Gifted-exclusive ability tokens</label>\n  </data>\n  <data source=\"how_to_obtain\">\n    <label>How to obtain</label>\n  </data>\n</infobox>\n<noinclude>\nExample usage:<pre>\n{{FanmadeBeeCreeper\n|title1=Example\n|damage=Example\n|ability_tokens=Example\n|energy=Example\n|honey_making_rate=Example\n|pollen_collecting_rate=Example\n|gifted_bonus=Example\n|gifted_hive_bonus=Example\n|color=Example\n|rarity=Example\n|gifted_ability_token_boosts=Example\n|gifted-exclusive_ability_tokens=Example\n|how_to_obtain=Example\n}}\n</pre>\n</noinclude>"
+    },
+    {
+      "id": 183927,
+      "title": "Template:Fan made template",
+      "redirect": false,
+      "revision": 284847,
+      "updated": "2020-07-07T12:03:10Z",
+      "source": "<infobox>\n  <title source=\"title1\">\n    <default>{{PAGENAME}}</default>\n  </title>\n  <image source=\"image1\">\n    <caption source=\"caption1\"/>\n  </image>\n  <group>\n    <header>Obtaining</header>\n    <data source=\"row1\">\n      <label>Price</label>\n    </data>\n    <data source=\"row2\">\n      <label>Shop</label>\n    </data>\n  </group>\n  <group>\n    <header>Collection</header>\n    <data source=\"range\">\n      <label>Range</label>\n    </data>\n    <image source=\"image2\">\n      <caption source=\"caption2\"/>\n    </image>\n  </group>\n</infobox>\n<noinclude>\nExample usage:<pre>\n{{Fan made template\n|title1=Example\n|image1=Example\n|caption1=Example\n|row1=Example\n|row2=Example\n|image2=Example\n|caption2=Example\n}}\n</pre>\n</noinclude>"
+    },
+    {
+      "id": 188257,
+      "title": "Template:EventInfobox",
+      "redirect": false,
+      "revision": 441715,
+      "updated": "2026-01-01T01:43:48Z",
+      "source": "<templatestyles src=\"Template:EventInfobox/styles.css\"/>\n{| class=\"infobox templateEventInfoboxDefault {{#switch:{{{type}}}|Beesmas=templateEventInfoboxBeesmasBorder|#default=}}\"\n|-\n| colspan=\"2\" class=\"templateEventInfoboxTitle {{#switch:{{{type}}}|Beesmas=templateEventInfoboxBeesmasTitle|#default=}}\" |'''{{{name|{{PAGENAME}}}}}'''\n|-\n| colspan=\"2\" class=\"templateEventInfoboxImageBox {{#switch:{{{type}}}|Beesmas=templateEventInfoboxBeesmasImageBox|#default=}}\" |<center><span class=\"templateEventInfoboxImg\">[[File:{{{image}}}|{{{px|300}}}px]]</span></center>''{{{description| }}}''\n|-\n| colspan=\"2\" class=\"templateEventInfoboxHeader {{#switch:{{{type}}}|Beesmas=templateEventInfoboxBeesmasHeader|#default=}}\" |'''Overview'''\n|-\n| class=\"templateEventInfoboxDefaultRow\"|'''Duration'''\n|{{{duration}}}\n|-\n| class=\"templateEventInfoboxDefaultRow\"|'''Special Quest Givers'''\n|{{{NPC}}}\n|-\n{{#if: {{{additions|}}} |\n{{!}} class=\"templateEventInfoboxDefaultRow\"{{!}}'''Special Additions'''\n{{!}} {{{additions}}}\n| }}\n|-\n|}\n<includeonly>{{#ifeq:{{NAMESPACE}}|{{ns:0}}|[[Category:Events]]<!--\n-->{{#ifeq:{{{type}}}|Beesmas|[[Category:Beesmas]]}}<!--\n-->}}</includeonly>\n<noinclude>\n{{Documentation}}\n[[Category:Templates]]\n[[Category:Templates_used_on_any_main_page]]\n</noinclude>"
+    },
+    {
+      "id": 202127,
+      "title": "Template:Ghosty's mate",
+      "redirect": false,
+      "revision": 311241,
+      "updated": "2020-09-29T16:46:23Z",
+      "source": "<div align=center; style=\"background: linear-gradient(45deg, white, lightorange, darkblue, blue); padding: 20px; border-radius: 10px; border: solid 10px Orange; color: blue; text-shadow: 0 0 10px Orange; font-weight: bold; font-size: 130%;\">\n\n<span style=\"font-size: 200%; font-family: 'Albertus';\"> Ghosty's mate! </span>\n\n[[File:Ghosty_.png|thumb|107px]]\nHello! If you have this badge then technically you are my friend! congrats! If you have this badge you are now part of the ghost squad!\n\n</div>"
+    },
+    {
+      "id": 204740,
+      "title": "Template:Hover",
+      "redirect": false,
+      "revision": 441822,
+      "updated": "2026-01-02T01:51:52Z",
+      "source": "<span title=\"{{{2}}}\" {{#if:{{{nodot|}}}||style=\"border-bottom:1px dotted;\"}}>{{{1}}}</span><noinclude>\n<templatedata>\n{\n\t\"params\": {\n\t\t\"1\": {\n\t\t\t\"label\": \"Display text\"\n\t\t},\n\t\t\"2\": {\n\t\t\t\"label\": \"Hover text\"\n\t\t},\n\t\t\"nodot\": {\n\t\t\t\"label\": \"No dot\",\n\t\t\t\"description\": \"Add any value to remove dots from beneath\"\n\t\t}\n\t}\n}\n</templatedata>\n[[Category:Templates]]\n[[Category:Templates_used_on_any_main_page]]\n</noinclude>"
+    },
+    {
+      "id": 205010,
+      "title": "Template:Fanmade Bear",
+      "redirect": false,
+      "revision": 319910,
+      "updated": "2020-12-23T19:05:13Z",
+      "source": "<infobox>\n  <title source=\"title1\">\n    <default>{{PAGENAME}}</default>\n  </title>\n  <image source=\"image1\">\n    <caption source=\"caption1\"/>\n  </image>\n  <data source=\"quest_number\">\n    <label>Quest number</label>\n  </data>\n  <data source=\"species\">\n    <label>Species</label>\n  </data>\n  <data source=\"location\">\n    <label>Location</label>\n  </data>\n</infobox>\n<noinclude>\nExample usage:\n<pre>\n{{Fanmade Bear\n\n  | title1=Example\n\n  | image1=Example\n\n  | caption1=Example\n\n  | quest_number=Example\n\n  | species=Example\n\n  | location=Example\n\n}}\n</pre>\n<templatedata>\n{\"params\":{\"title1\":{\"suggested\":true},\"image1\":{\"suggested\":true},\"caption1\":{\"suggested\":true},\"quest_number\":{\"suggested\":true},\"species\":{\"suggested\":true},\"location\":{\"suggested\":true}},\"sets\":[],\"maps\":{}}\n</templatedata>\n</noinclude>"
+    },
+    {
+      "id": 208363,
+      "title": "Template:HighTraffic",
+      "redirect": false,
+      "revision": 441721,
+      "updated": "2026-01-01T02:02:27Z",
+      "source": "{| style=\"font-size:1.5vh; color:#000; width:100%; background:#828282; padding: 15px 0; border:none; color:#FFF; border-left:15px solid #666666; margin-bottom:15px\"\n|-\n|style=\"padding-left:10px; width:100px\"|[[File:Vector Bee.png|100px|link= ]]\n|style=\"padding: 0.25em 0.5em;\"|'''''High Traffic Page.'''''\n\n<p style=\"padding-left:15px; color:rgba(255,255,255,0.9)\">{{{1|'''This page is high traffic and has been locked to protect it from constant misinformation being added. If you notice a mistake or have something to add, please contact [[Project:Staff|Wiki Staff]].'''}}}</p>\n|}\n<noinclude>\n[[Category:Templates]]\n[[Category:Notice Templates]]\n</noinclude>"
+    },
+    {
+      "id": 210012,
+      "title": "Template:HangmanKeyboard",
+      "redirect": false,
+      "revision": 354094,
+      "updated": "2021-08-18T14:52:18Z",
+      "source": "<div style=\"float:left\">\n<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-A\">\n<span class=\"mw-customtoggle-HM-A {{#switch:{{{A}}}|1=|0=mw-customtoggle-HM-F{{{Fail}}}|#Default=mw-customtoggle-HM-F{{{Fail}}}}}\" style=\"background:linear-gradient(green,green,green,darkgreen,darkgreen,darkgreen);color:white;border:solid 2px darkgreen;border-radius:6px;cursor:pointer;\">A</span>\n</span> <br>\n<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-F\">\n<span class=\"mw-customtoggle-HM-F {{#switch:{{{F}}}|1=|0=mw-customtoggle-HM-F{{{Fail}}}|#Default=mw-customtoggle-HM-F{{{Fail}}}}}\" style=\"background:linear-gradient(green,green,green,darkgreen,darkgreen,darkgreen);color:white;border:solid 2px darkgreen;border-radius:6px;cursor:pointer;\">F</span>\n</span> <br>\n<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-K\">\n<span class=\"mw-customtoggle-HM-K {{#switch:{{{K}}}|1=|0=mw-customtoggle-HM-F{{{Fail}}}|#Default=mw-customtoggle-HM-F{{{Fail}}}}}\" style=\"background:linear-gradient(green,green,green,darkgreen,darkgreen,darkgreen);color:white;border:solid 2px darkgreen;border-radius:6px;cursor:pointer;\">K</span>\n</span> <br>\n<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-P\">\n<span class=\"mw-customtoggle-HM-P {{#switch:{{{P}}}|1=|0=mw-customtoggle-HM-F{{{Fail}}}|#Default=mw-customtoggle-HM-F{{{Fail}}}}}\" style=\"background:linear-gradient(green,green,green,darkgreen,darkgreen,darkgreen);color:white;border:solid 2px darkgreen;border-radius:6px;cursor:pointer;\">P</span>\n</span> <br>\n<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-U\">\n<span class=\"mw-customtoggle-HM-U {{#switch:{{{U}}}|1=|0=mw-customtoggle-HM-F{{{Fail}}}|#Default=mw-customtoggle-HM-F{{{Fail}}}}}\" style=\"background:linear-gradient(green,green,green,darkgreen,darkgreen,darkgreen);color:white;border:solid 2px darkgreen;border-radius:6px;cursor:pointer;\">U</span>\n</span> <br>\n</div>\n<div style=\"float:left\">\n<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-B\">\n<span class=\"mw-customtoggle-HM-B {{#switch:{{{B}}}|1=|0=mw-customtoggle-HM-F{{{Fail}}}|#Default=mw-customtoggle-HM-F{{{Fail}}}}}\" style=\"background:linear-gradient(green,green,green,darkgreen,darkgreen,darkgreen);color:white;border:solid 2px darkgreen;border-radius:6px;cursor:pointer;\">B</span>\n</span> <br>\n<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-G\">\n<span class=\"mw-customtoggle-HM-G {{#switch:{{{G}}}|1=|0=mw-customtoggle-HM-F{{{Fail}}}|#Default=mw-customtoggle-HM-F{{{Fail}}}}}\" style=\"background:linear-gradient(green,green,green,darkgreen,darkgreen,darkgreen);color:white;border:solid 2px darkgreen;border-radius:6px;cursor:pointer;\">G</span>\n</span> <br>\n<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-L\">\n<span class=\"mw-customtoggle-HM-L {{#switch:{{{L}}}|1=|0=mw-customtoggle-HM-F{{{Fail}}}|#Default=mw-customtoggle-HM-F{{{Fail}}}}}\" style=\"background:linear-gradient(green,green,green,darkgreen,darkgreen,darkgreen);color:white;border:solid 2px darkgreen;border-radius:6px;cursor:pointer;\">L</span>\n</span> <br>\n<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-Q\">\n<span class=\"mw-customtoggle-HM-Q {{#switch:{{{Q}}}|1=|0=mw-customtoggle-HM-F{{{Fail}}}|#Default=mw-customtoggle-HM-F{{{Fail}}}}}\" style=\"background:linear-gradient(green,green,green,darkgreen,darkgreen,darkgreen);color:white;border:solid 2px darkgreen;border-radius:6px;cursor:pointer;\">Q</span>\n</span> <br>\n<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-V\">\n<span class=\"mw-customtoggle-HM-V {{#switch:{{{V}}}|1=|0=mw-customtoggle-HM-F{{{Fail}}}|#Default=mw-customtoggle-HM-F{{{Fail}}}}}\" style=\"background:linear-gradient(green,green,green,darkgreen,darkgreen,darkgreen);color:white;border:solid 2px darkgreen;border-radius:6px;cursor:pointer;\">V</span>\n</span> <br>\n</div> \n<div style=\"float:left\">\n<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-C\">\n<span class=\"mw-customtoggle-HM-C {{#switch:{{{C}}}|1=|0=mw-customtoggle-HM-F{{{Fail}}}|#Default=mw-customtoggle-HM-F{{{Fail}}}}}\" style=\"background:linear-gradient(green,green,green,darkgreen,darkgreen,darkgreen);color:white;border:solid 2px darkgreen;border-radius:6px;cursor:pointer;\">C</span>\n</span> <br>\n<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-H\">\n<span class=\"mw-customtoggle-HM-H {{#switch:{{{H}}}|1=|0=mw-customtoggle-HM-F{{{Fail}}}|#Default=mw-customtoggle-HM-F{{{Fail}}}}}\" style=\"background:linear-gradient(green,green,green,darkgreen,darkgreen,darkgreen);color:white;border:solid 2px darkgreen;border-radius:6px;cursor:pointer;\">H</span>\n</span> <br>\n<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-M\">\n<span class=\"mw-customtoggle-HM-M {{#switch:{{{M}}}|1=|0=mw-customtoggle-HM-F{{{Fail}}}|#Default=mw-customtoggle-HM-F{{{Fail}}}}}\" style=\"background:linear-gradient(green,green,green,darkgreen,darkgreen,darkgreen);color:white;border:solid 2px darkgreen;border-radius:6px;cursor:pointer;\">M</span>\n</span> <br>\n<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-R\">\n<span class=\"mw-customtoggle-HM-R {{#switch:{{{R}}}|1=|0=mw-customtoggle-HM-F{{{Fail}}}|#Default=mw-customtoggle-HM-F{{{Fail}}}}}\" style=\"background:linear-gradient(green,green,green,darkgreen,darkgreen,darkgreen);color:white;border:solid 2px darkgreen;border-radius:6px;cursor:pointer;\">R</span>\n</span> <br>\n<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-W\">\n<span class=\"mw-customtoggle-HM-W {{#switch:{{{W}}}|1=|0=mw-customtoggle-HM-F{{{Fail}}}|#Default=mw-customtoggle-HM-F{{{Fail}}}}}\" style=\"background:linear-gradient(green,green,green,darkgreen,darkgreen,darkgreen);color:white;border:solid 2px darkgreen;border-radius:6px;cursor:pointer;\">W</span>\n</span> <br>\n<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-Z\">\n<span class=\"mw-customtoggle-HM-Z {{#switch:{{{Z}}}|1=|0=mw-customtoggle-HM-F{{{Fail}}}|#Default=mw-customtoggle-HM-F{{{Fail}}}}}\" style=\"background:linear-gradient(green,green,green,darkgreen,darkgreen,darkgreen);color:white;border:solid 2px darkgreen;border-radius:6px;cursor:pointer;\">Z</span>\n</span> <br>\n</div>\n<div style=\"float:left\">\n<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-D\">\n<span class=\"mw-customtoggle-HM-D {{#switch:{{{D}}}|1=|0=mw-customtoggle-HM-F{{{Fail}}}|#Default=mw-customtoggle-HM-F{{{Fail}}}}}\" style=\"background:linear-gradient(green,green,green,darkgreen,darkgreen,darkgreen);color:white;border:solid 2px darkgreen;border-radius:6px;cursor:pointer;\">D</span>\n</span> <br>\n<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-I\">\n<span class=\"mw-customtoggle-HM-I {{#switch:{{{I}}}|1=|0=mw-customtoggle-HM-F{{{Fail}}}|#Default=mw-customtoggle-HM-F{{{Fail}}}}}\" style=\"background:linear-gradient(green,green,green,darkgreen,darkgreen,darkgreen);color:white;border:solid 2px darkgreen;border-radius:6px;cursor:pointer;\">I</span>\n</span> <br>\n<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-N\">\n<span class=\"mw-customtoggle-HM-N {{#switch:{{{N}}}|1=|0=mw-customtoggle-HM-F{{{Fail}}}|#Default=mw-customtoggle-HM-F{{{Fail}}}}}\" style=\"background:linear-gradient(green,green,green,darkgreen,darkgreen,darkgreen);color:white;border:solid 2px darkgreen;border-radius:6px;cursor:pointer;\">N</span>\n</span> <br>\n<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-S\">\n<span class=\"mw-customtoggle-HM-S {{#switch:{{{S}}}|1=|0=mw-customtoggle-HM-F{{{Fail}}}|#Default=mw-customtoggle-HM-F{{{Fail}}}}}\" style=\"background:linear-gradient(green,green,green,darkgreen,darkgreen,darkgreen);color:white;border:solid 2px darkgreen;border-radius:6px;cursor:pointer;\">S</span>\n</span> <br>\n<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-X\">\n<span class=\"mw-customtoggle-HM-X {{#switch:{{{X}}}|1=|0=mw-customtoggle-HM-F{{{Fail}}}|#Default=mw-customtoggle-HM-F{{{Fail}}}}}\" style=\"background:linear-gradient(green,green,green,darkgreen,darkgreen,darkgreen);color:white;border:solid 2px darkgreen;border-radius:6px;cursor:pointer;\">X</span>\n</span> <br>\n</div>\n<div style=\"float:left\">\n<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-E\">\n<span class=\"mw-customtoggle-HM-E {{#switch:{{{E}}}|1=|0=mw-customtoggle-HM-F{{{Fail}}}|#Default=mw-customtoggle-HM-F{{{Fail}}}}}\" style=\"background:linear-gradient(green,green,green,darkgreen,darkgreen,darkgreen);color:white;border:solid 2px darkgreen;border-radius:6px;cursor:pointer;\">E</span>\n</span> <br>\n<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-J\">\n<span class=\"mw-customtoggle-HM-J {{#switch:{{{J}}}|1=|0=mw-customtoggle-HM-F{{{Fail}}}|#Default=mw-customtoggle-HM-F{{{Fail}}}}}\" style=\"background:linear-gradient(green,green,green,darkgreen,darkgreen,darkgreen);color:white;border:solid 2px darkgreen;border-radius:6px;cursor:pointer;\">J</span>\n</span> <br>\n<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-O\">\n<span class=\"mw-customtoggle-HM-O {{#switch:{{{O}}}|1=|0=mw-customtoggle-HM-F{{{Fail}}}|#Default=mw-customtoggle-HM-F{{{Fail}}}}}\" style=\"background:linear-gradient(green,green,green,darkgreen,darkgreen,darkgreen);color:white;border:solid 2px darkgreen;border-radius:6px;cursor:pointer;\">O</span>\n</span> <br>\n<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-T\">\n<span class=\"mw-customtoggle-HM-T {{#switch:{{{T}}}|1=|0=mw-customtoggle-HM-F{{{Fail}}}|#Default=mw-customtoggle-HM-F{{{Fail}}}}}\" style=\"background:linear-gradient(green,green,green,darkgreen,darkgreen,darkgreen);color:white;border:solid 2px darkgreen;border-radius:6px;cursor:pointer;\">T</span>\n</span> <br>\n<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-Y\">\n<span class=\"mw-customtoggle-HM-Y {{#switch:{{{Y}}}|1=|0=mw-customtoggle-HM-F{{{Fail}}}|#Default=mw-customtoggle-HM-F{{{Fail}}}}}\" style=\"background:linear-gradient(green,green,green,darkgreen,darkgreen,darkgreen);color:white;border:solid 2px darkgreen;border-radius:6px;cursor:pointer;\">Y</span>\n</span> <br>\n</div>"
+    },
+    {
+      "id": 210017,
+      "title": "Template:Hangman",
+      "redirect": false,
+      "revision": 442290,
+      "updated": "2026-01-07T22:44:47Z",
+      "source": "{{{StartMessage|Hangman time!}}} <br>\n{{#if:{{#sub:{{{Word|hangman}}}|0|1}}|<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|0|1}}}}\">_</span><span class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|0|1}}}}\">{{#sub:{{{Word|hangman}}}|0|1}}</span>|}}{{#if:{{#sub:{{{Word|hangman}}}|1|1}}|<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|1|1}}}}\">_</span><span class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|1|1}}}}\">{{#sub:{{{Word|hangman}}}|1|1}}</span>|}}{{#if:{{#sub:{{{Word|hangman}}}|2|1}}|<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|2|1}}}}\">_</span><span class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|2|1}}}}\">{{#sub:{{{Word|hangman}}}|2|1}}</span>|}}{{#if:{{#sub:{{{Word|hangman}}}|3|1}}|<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|3|1}}}}\">_</span><span class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|3|1}}}}\">{{#sub:{{{Word|hangman}}}|3|1}}</span>|}}{{#if:{{#sub:{{{Word|hangman}}}|4|1}}|<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|4|1}}}}\">_</span><span class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|4|1}}}}\">{{#sub:{{{Word|hangman}}}|4|1}}</span>|}}{{#if:{{#sub:{{{Word|hangman}}}|5|1}}|<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|5|1}}}}\">_</span><span class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|5|1}}}}\">{{#sub:{{{Word|hangman}}}|5|1}}</span>|}}{{#if:{{#sub:{{{Word|hangman}}}|6|1}}|<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|6|1}}}}\">_</span><span class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|6|1}}}}\">{{#sub:{{{Word|hangman}}}|6|1}}</span>|}}{{#if:{{#sub:{{{Word|hangman}}}|7|1}}|<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|7|1}}}}\">_</span><span class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|7|1}}}}\">{{#sub:{{{Word|hangman}}}|7|1}}</span>|}}{{#if:{{#sub:{{{Word|hangman}}}|8|1}}|<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|8|1}}}}\">_</span><span class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|8|1}}}}\">{{#sub:{{{Word|hangman}}}|8|1}}</span>|}}{{#if:{{#sub:{{{Word|hangman}}}|9|1}}|<span class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|9|1}}}}\">_</span><span class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|9|1}}}}\">{{#sub:{{{Word|hangman}}}|9|1}}</span>|}} <br>\n\n<div class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-F1\">\n{{HangmanKeyboard|Fail=1|{{uc:{{#sub:{{{Word|hangman}}}|0|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|1|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|2|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|3|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|4|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|5|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|6|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|7|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|8|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|9|1}}}}=1}}\n</div>\n\n<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-F1\">\n<div class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-F2\">\n{{HangmanKeyboard|Fail=2|{{uc:{{#sub:{{{Word|hangman}}}|0|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|1|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|2|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|3|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|4|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|5|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|6|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|7|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|8|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|9|1}}}}=1}}\n</div>\n</div>\n\n<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-F2\">\n<div class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-F3\">\n{{HangmanKeyboard|Fail=3|{{uc:{{#sub:{{{Word|hangman}}}|0|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|1|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|2|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|3|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|4|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|5|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|6|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|7|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|8|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|9|1}}}}=1}}\n</div>\n</div>\n\n<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-F3\">\n<div class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-F4\">\n{{HangmanKeyboard|Fail=4|{{uc:{{#sub:{{{Word|hangman}}}|0|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|1|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|2|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|3|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|4|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|5|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|6|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|7|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|8|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|9|1}}}}=1}}\n</div>\n</div>\n\n<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-F4\">\n<div class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-F5\">\n{{HangmanKeyboard|Fail=5|{{uc:{{#sub:{{{Word|hangman}}}|0|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|1|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|2|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|3|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|4|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|5|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|6|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|7|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|8|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|9|1}}}}=1}}\n</div>\n</div>\n\n\n<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-F5\">\n<div class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-F6\">\n{{HangmanKeyboard|Fail=6|{{uc:{{#sub:{{{Word|hangman}}}|0|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|1|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|2|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|3|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|4|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|5|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|6|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|7|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|8|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|9|1}}}}=1}}\n</div>\n</div>\n\n<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-F6\">\n<div class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-F7\">\n{{HangmanKeyboard|Fail=7|{{uc:{{#sub:{{{Word|hangman}}}|0|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|1|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|2|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|3|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|4|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|5|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|6|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|7|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|8|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|9|1}}}}=1}}\n</div>\n</div>\n\n<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-F7\">\n<div class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-F8\">\n{{HangmanKeyboard|Fail=8|{{uc:{{#sub:{{{Word|hangman}}}|0|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|1|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|2|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|3|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|4|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|5|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|6|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|7|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|8|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|9|1}}}}=1}}\n</div>\n</div>\n\n<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-F8\">\n<div class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-F9\">\n{{HangmanKeyboard|Fail=9|{{uc:{{#sub:{{{Word|hangman}}}|0|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|1|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|2|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|3|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|4|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|5|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|6|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|7|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|8|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|9|1}}}}=1}}\n</div>\n</div>\n\n<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-F9\">\n<div class=\"mw-collapsible\" id=\"mw-customcollapsible-HM-F10\">\n{{HangmanKeyboard|Fail=10|{{uc:{{#sub:{{{Word|hangman}}}|0|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|1|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|2|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|3|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|4|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|5|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|6|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|7|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|8|1}}}}=1|{{uc:{{#sub:{{{Word|hangman}}}|9|1}}}}=1}}\n</div>\n</div>\n\n<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-F10\">\n{{{LoseMessage|You lost...}}}\n</div>\n\n<div style=\"float:right\">\n<span class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-F3>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;____&nbsp;&nbsp;</span> <br>\n<span class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-F2\">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|</span><!-- \n--><span class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-F4><!-- \n-->&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;</span> <br>\n<span class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-F2\">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|</span><!-- \n--><span class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-F5><!-- \n-->&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;o&nbsp;&nbsp; </span> <br>\n<span class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-F2\">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|</span><!-- \n--><span class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-F6><!-- \n-->&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/</span><span class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-F7>|</span><!--\n--><span class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-F8>\\&nbsp;</span><br>\n<span class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-F2\">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|</span><!-- \n--><span class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-F9><!-- \n-->&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/</span><span class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-F10><!--\n-->&nbsp;\\&nbsp; </span><br>\n<span class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-F2\"><!--\n-->&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </span> <br>\n<span class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-F2\">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|</span><!-- \n-->&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <br>\n<span class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-F1> =========== </span> <br>\n</div>\n<br> <br> <br> <br> <br> <br> \n{{#if:{{#sub:{{{Word|hangman}}}|0|1}}|<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|0|1}}}}\">|}}\n{{#if:{{#sub:{{{Word|hangman}}}|1|1}}|<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|1|1}}}}\">|}}\n{{#if:{{#sub:{{{Word|hangman}}}|2|1}}|<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|2|1}}}}\">|}}\n{{#if:{{#sub:{{{Word|hangman}}}|3|1}}|<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|3|1}}}}\">|}}\n{{#if:{{#sub:{{{Word|hangman}}}|4|1}}|<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|4|1}}}}\">|}}\n{{#if:{{#sub:{{{Word|hangman}}}|5|1}}|<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|5|1}}}}\">|}}\n{{#if:{{#sub:{{{Word|hangman}}}|6|1}}|<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|6|1}}}}\">|}}\n{{#if:{{#sub:{{{Word|hangman}}}|7|1}}|<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|7|1}}}}\">|}}\n{{#if:{{#sub:{{{Word|hangman}}}|8|1}}|<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|8|1}}}}\">|}}\n{{#if:{{#sub:{{{Word|hangman}}}|9|1}}|<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-HM-{{uc:{{#sub:{{{Word|hangman}}}|9|1}}}}\">|}}\n{{{WinMessage|You won!}}}\n{{#if:{{#sub:{{{Word|hangman}}}|0|1}}|</div>|}}\n{{#if:{{#sub:{{{Word|hangman}}}|1|1}}|</div>|}}\n{{#if:{{#sub:{{{Word|hangman}}}|2|1}}|</div>|}}\n{{#if:{{#sub:{{{Word|hangman}}}|3|1}}|</div>|}}\n{{#if:{{#sub:{{{Word|hangman}}}|4|1}}|</div>|}}\n{{#if:{{#sub:{{{Word|hangman}}}|5|1}}|</div>|}}\n{{#if:{{#sub:{{{Word|hangman}}}|6|1}}|</div>|}}\n{{#if:{{#sub:{{{Word|hangman}}}|7|1}}|</div>|}}\n{{#if:{{#sub:{{{Word|hangman}}}|8|1}}|</div>|}}\n{{#if:{{#sub:{{{Word|hangman}}}|9|1}}|</div>|}}"
+    },
+    {
+      "id": 212600,
+      "title": "Template:Hive infobox for profiles",
+      "redirect": false,
+      "revision": 372390,
+      "updated": "2022-02-10T06:25:29Z",
+      "source": "<infobox>\n  <image source=\"image1\">\n    <caption source=\"caption1\"/>\n  </image>\n  <group>\n    <header>Bees</header>\n    <data source=\"gifteds:\">\n      <label>Gifteds:</label>\n    </data>\n    <data source=\"best_gifted\">\n      <label>Best gifted</label>\n    </data>\n    <data source=\"bee_count\">\n      <label>Bee count</label>\n    </data>\n  </group>\n</infobox>\n<noinclude>\nExample usage:\n<pre>\n{{Hive infobox for profiles\n\n  | image1=Example\n\n  | caption1=Example\n\n  | gifteds:=Example\n\n  | best_gifted=Example\n\n  | bee_count=Example\n\n}}\n</pre>\n<templatedata>\n{\"params\":{\"image1\":{\"suggested\":true},\"caption1\":{\"suggested\":true},\"gifteds:\":{\"suggested\":true},\"best_gifted\":{\"suggested\":true},\"bee_count\":{\"suggested\":true}},\"sets\":[],\"maps\":{}}\n</templatedata>\n</noinclude>"
+    },
+    {
+      "id": 214160,
+      "title": "Template:Indent",
+      "redirect": false,
+      "revision": 384845,
+      "updated": "2022-06-18T02:00:28Z",
+      "source": "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<noinclude>\n{{documentation}}</noinclude>"
+    },
+    {
+      "id": 216461,
+      "title": "Template:Icon",
+      "redirect": false,
+      "revision": 441823,
+      "updated": "2026-01-02T01:53:44Z",
+      "source": "[[File:{{{1|Basic}}}Icon.png|link={{{1|Basic}}} Bee|32px]]<noinclude>\n<templatedata>\n{\n\t\"params\": {\n\t\t\"1\": {\n\t\t\t\"label\": \"Bee\",\n\t\t\t\"type\": \"string\"\n\t\t}\n\t}\n}\n</templatedata>\n[[Category:Templates]]\n[[Category:Templates_used_on_any_main_page]]\n</noinclude>"
+    },
+    {
+      "id": 218491,
+      "title": "Template:Inaccurate",
+      "redirect": false,
+      "revision": 447710,
+      "updated": "2026-06-07T08:34:19Z",
+      "source": "{{MessageBox\n|class = inaccurate\n|image = Hivesticker 4-pronged vector bee.png\n|header = This information might be inaccurate.\n|text = The information provided can often change and may become inaccurate.\n|comment = You can help {{SITENAME}} by [{{fullurl:{{FULLPAGENAME}}|action=edit}} updating] or improving existing text.\n|id = {{{id|inaccurate}}}\n}}<noinclude>{{Documentation}}[[Category:Notice Templates]]</noinclude>"
+    },
+    {
+      "id": 219120,
+      "title": "Template:Group",
+      "redirect": false,
+      "revision": 408690,
+      "updated": "2024-02-17T15:45:17Z",
+      "source": "<infobox layout=\"stacked\">\n  <title source=\"title1\">\n    <default>{{PAGENAME}}</default>\n  </title>\n  <image source=\"image1\">\n  </image>\n  <data source=\"owner\">\n    <label>Group Owner</label>\n    <format>{{{owner}}}</format>\n  </data>\n  <group layout=\"stacked\">\n    <data source=\"roles\">\n    <label>Roles</label>\n    <format>{{{roles}}}</format>\n  </data>\n    <data source=\"members\">\n    <label>Members</label>\n    <format>{{{members}}}</format>\n  </data>\n    <data source=\"games\">\n    <label>Games</label>\n    <format>{{{games}}}</format>\n  </data>\n</group>\n</infobox>\n<noinclude>\nExample usage:<pre>\n{{Group\n|title1=Example\n|image1=Example\n|owner=Example\n|roles=Example\n|members=Example\n|games=Example\n}}\n</pre>\n</noinclude>"
+    },
+    {
+      "id": 220075,
+      "title": "Template:ILink",
+      "redirect": false,
+      "revision": 446053,
+      "updated": "2026-03-25T22:33:43Z",
+      "source": "[[File:{{{1|Honey}}}.png|{{{px|25}}}px|link={{{link|{{{1|Honey}}}}}}]] [[{{#if:{{{link|}}}<!--\n-->|{{{link}}}{{!}}{{{2|{{{1|Honey}}}}}}<!--\n-->|{{{2|{{{1|Honey}}}}}}}}]]<noinclude>\n[[Category:Templates]]\n[[Category:Templates_used_on_any_main_page]]\n</noinclude>"
+    },
+    {
+      "id": 221177,
+      "title": "Template:IncludeCSS",
+      "redirect": false,
+      "revision": 427022,
+      "updated": "2025-01-17T01:37:56Z",
+      "source": "<includeonly>{{#switch:{{{1}}}\n|Color = Template:Color/styles.css\n|Beequip = Template:Beequip/styles.css\n|#default = Template:Sanitized/styles.css\n}}</includeonly><noinclude>\nThis template is an attempt to circumvent limitations to TemplateStyles not applying on mobile devices when placed directly in the page. It does this by using a template to insert the stylesheet in instead. Please add the stylesheet to the #switch command before using it.\n</noinclude>"
+    },
+    {
+      "id": 221181,
+      "title": "Template:EventInfobox/styles.css",
+      "redirect": false,
+      "revision": 433409,
+      "updated": "2025-05-26T21:54:16Z",
+      "source": ".templateEventInfoboxDefault {\n\tfont-size: 12px; \n\tmax-width: 50%;\n\twidth: 300px;\n\tpadding: 0;\n\tborder: 1px solid #6fc963;\n\tfloat: right;\n}\n\n.templateEventInfoboxBeesmasBorder {\n\tborder-color: #DC5C5C;\n}\n\n.templateEventInfoboxTitle {\n\t font-size:2vh; \n\t text-align: center; \n\t padding: 15px 0; \n\t color: #FFF;\n\t background-color: #439139;\n}\n\n.templateEventInfoboxBeesmasTitle {\n\tbackground-color: #841e2a;\n}\n\n.templateEventInfoboxHeader {\n\tfont-size: 1.6vh; \n\ttext-align: center; \n\tcolor: #FFF;\n\tbackground-color: #439139;\n}\n\n.templateEventInfoboxBeesmasHeader {\n\tbackground-color: #841e2a;\n}\n\n.templateEventInfoboxImageBox {\n\ttext-align: center;\n\tbackground-color: #6fc963;\n}\n\n.templateEventInfoboxBeesmasImageBox {\n\tbackground-color: #DC5C5C;\n}\n\n.templateEventInfoboxDefaultRow {\n\tpadding-left: 5px;\n}\n\n.templateEventInfoboxImg .img {\n\t/* placeholder */\n}"
+    },
+    {
+      "id": 221414,
+      "title": "Template:IBuff",
+      "redirect": false,
+      "revision": 441731,
+      "updated": "2026-01-01T02:10:02Z",
+      "source": "<templatestyles src=\"Template:IBuff/styles.css\"/>\n<!--NEW TEMPLATE-->\n<!--bg/container-->\n<includeonly>\n<div class=\"ibuffTemplateBase-bg ibuffTemplate-{{#invoke:Sanitize|main|{{lc:{{{2|color}}}}}}}\">\n<!--image-->\n<div class=\"ibuffTemplateBase-img\">\n[[File:{{{1}}}|40px]]\n</div>\n</div>\n</includeonly>\n<noinclude>\n{{IBuff|Retro Swarm Challenge Buff.png|retro}}\n[[Category:Templates]]\n</noinclude>"
+    },
+    {
+      "id": 221421,
+      "title": "Template:IBuff/styles.css",
+      "redirect": false,
+      "revision": 435667,
+      "updated": "2025-08-01T14:03:26Z",
+      "source": "/* Unfortunately, due to restraints on mobile, new colors must be added here as classes. There are a few basic preset colors for casual uses, but you must add new colors as a class. Contact [[User:TsunamiTheWindyBee]] if you have any issues.*/\n\n\n/* Container styles */\n.ibuffTemplateBase-bg {\n\tdisplay: inline-block;\n\tposition: relative;\n\theight: 40px;\n\twidth: 40px;\n}\n\n.ibuffTemplateBase-img {\n\ttop: 0;\n\tposition: absolute;\n\tdisplay: inline-block;\n\theight: 40px;\n\n}\n\n.ibuffTemplateBase-img img {\n\twidth: 100%;\n\tmax-width: 100%;\n}\n\n/* Custom Colors */\n\n.ibuffTemplate-retro {\n\tbackground-color: #BCB654;\n}\n\n\n\n\n\n\n\n/* BASE COLORS */\n\n.ibuffTemplate-red {\n\tbackground-color: red;\n}\n\n.ibuffTemplate-orange {\n\tbackground-color: orange;\n}\n\n.ibuffTemplate-yellow {\n\tbackground-color: yellow;\n}\n\n.ibuffTemplate-lime {\n\tbackground-color: lime;\n}\n\n.ibuffTemplate-chartreuse {\n\tbackground-color: chartreuse;\n}\n\n.ibuffTemplate-green {\n\tbackground-color: green;\n}\n\n.ibuffTemplate-cyan {\n\tbackground-color: cyan;\n}\n\n.ibuffTemplate-skyblue {\n\tbackground-color: skyblue;\n}\n\n.ibuffTemplate-blue {\n\tbackground-color: blue;\n}\n\n.ibuffTemplate-indigo {\n\tbackground-color: indigo;\n}\n\n.ibuffTemplate-purple {\n\tbackground-color: purple;\n}\n\n.ibuffTemplate-magenta {\n\tbackground-color: magenta;\n}\n\n.ibuffTemplate-pink {\n\tbackground-color: pink;\n}\n\n.ibuffTemplate-tan {\n\tbackground-color: tan;\n}\n\n.ibuffTemplate-brown {\n\tbackground-color: brown;\n}\n\n.ibuffTemplate-white {\n\tbackground-color: white;\n}\n/* grey/gray */\n\n.ibuffTemplate-lightgrey, .ibufftemplate-lightgray {\n\tbackground-color: lightgrey;\n}\n\n.ibuffTemplate-grey, .ibuffTemplate-gray {\n\tbackground-color: grey;\n}\n\n.ibuffTemplate-darkgrey, .ibufftemplate-darkgray {\n\tbackground-color: darkgrey;\n}\n\n.ibuffTemplate-black {\n\tbackground-color: black;\n}"
+    },
+    {
+      "id": 221725,
+      "title": "Template:GumdropBeequip",
+      "redirect": false,
+      "revision": 433110,
+      "updated": "2025-05-21T04:19:44Z",
+      "source": "<table class=\"infobox\" style=\"font-size:12px; color:white; width:300px; border:none; color:#000;\">\n<tr>\n<td colspan=\"2\" style=\"text-align:center; font-size:3vh;padding:7px;background:#D2E6F3;\">\n{{{name}}}\n</td>\n</tr>\n<tr style=\"background-color:#A8B8C2;\">\n<td style=\"padding:8px;\">\n<center>\n<table style=\"border-radius:10px;width:280px;background:#D2E6F3;padding:5px;\">\n<td style=\"width:50%;\">\n\n<table style=\"font-size:10px;\">\n<tr>\n<td style=\"border-radius:5px;background:#B4C5D0;width:50%;padding-left:3px;\">\nLevel: {{{level}}}\n</td>\n</tr>\n<tr>\n<td style=\"border-radius:5px;background:{{#switch:{{{color}}}|Red=\\#EF9A9A|Blue=\\#90CAF9|Any=\\#B4C5D0|#Default=\\#B4C5D0}};padding-left:3px;\">\nColor: {{{color}}}\n</td>\n</tr>\n<tr>\n<td style=\"border-radius:5px;background:#B4C5D0;padding-left:3px;\">\nLimit: {{{limit}}}\n</td>\n</tr>\n<!--\n<tr>\n<td style=\"border-radius:5px;background:gray;padding-left:3px;\">\nPotential: {{{potential}}}\n</td>\n</tr>\n-->\n</table>\n\n</td>\n</tr>\n<tr>\n<td style=\"font-style:italic;\" colspan=2>\"{{{description}}}\"</td>\n</tr>\n<tr>\n<td style=\"display:{{#switch:{{{beesmas}}}|yes=a|true=a|no=none|#Default=none}}\">\n<span style=\"border-radius:3px;background:#DC5C5C;padding:4px;color:#C5FFCA;font-weight:bold\">🎄Beesmas </span>\n</td>\n</tr>\n</table>\n</center>\n\n<div style=\"font-size:12px;background:#8F9DA5;width:270px;border-radius:8px;padding-left:7px;display:{{#if:{{{requirement|}}}|a|none}};margin-top:10px;\">\n{{{requirement}}}\n</div>\n<center>\n<table style=\"border-radius:10px;width:280px;background:#D2E6F3;padding:5px;font-size:15px;margin-top:10px;\">\n<tr>\n<td style=\"border-radius:5px;background:#96A5AD;padding-left:15px;\">\n<span style=\"color:#C5FFCA;\">{{{stats}}}<br/></span>\n<span style=\"display:{{#if:{{{hive|}}}|a|none}};color:#FFEC89;font-size:12px;\">{{{hive}}}<br/></span>\n<span style=\"display:{{#if:{{{bonusstats|}}}{{{bonushive|}}}|a|none}};\">Additional stats <br/>\n<span style=\"display:{{#if:{{{bonusstats|}}}|a|none}};color:#C5FFCA;\">{{{bonusstats}}}<br/></span>\n<span style=\"display:{{#if:{{{bonushive|}}}|a|none}};color:#FFEC89;font-size:12px;\">{{{bonushive}}}</span></span>\n</td>\n</tr>\n</table>\n</center>\n</td>\n</tr>\n</table>"
+    },
+    {
+      "id": 221810,
+      "title": "Template:FieldTable",
+      "redirect": false,
+      "revision": 445431,
+      "updated": "2026-03-14T22:14:41Z",
+      "source": "<includeonly>\n{| class=\"article-table\"\n!Flowers\n! colspan=\"2\"|{{Hover|White|Weight: {{{white|0}}}}}\n! colspan=\"2\"|{{Hover|Red|Weight: {{{red|0}}}}}\n! colspan=\"2\"|{{Hover|Blue|Weight: {{{blue|0}}}}}\n! colspan=\"2\"|Total\n|-\n!{{Hover|Single|Bias: {{{single|0}}}}}\n|{{#expr: ( {{{white|0}}} / ( {{{white|0}}} + {{{red|0}}} + {{{blue|0}}} )) * ( {{{single|0}}} / ( {{{single|0}}} + {{{double|0}}} + {{{triple|0}}} ))  * {{{flowers}}} round 0 }}\n|{{#expr: ( {{{white|0}}} / ( {{{white|0}}} + {{{red|0}}} + {{{blue|0}}} ) ) * ( {{{single|0}}} / ( {{{single|0}}} + {{{double|0}}} + {{{triple|0}}} ) ) * 100 round 2 }}%\n|{{#expr: ( {{{red|0}}} / ( {{{white|0}}} + {{{red|0}}} + {{{blue|0}}} ) ) * ( {{{single|0}}} / ( {{{single|0}}} + {{{double|0}}} + {{{triple|0}}} ) ) * {{{flowers}}} round 0 }}\n|{{#expr: ( {{{red|0}}} / ( {{{white|0}}} + {{{red|0}}} + {{{blue|0}}} ) ) * ( {{{single|0}}} / ( {{{single|0}}} + {{{double|0}}} + {{{triple|0}}} ) ) * 100 round 2 }}%\n|{{#expr: ( {{{blue|0}}} / ( {{{white|0}}} + {{{red|0}}} + {{{blue|0}}} ) ) * ( {{{single|0}}} / ( {{{single|0}}} + {{{double|0}}} + {{{triple|0}}} ) ) * {{{flowers}}} round 0 }}\n|{{#expr: ( {{{blue|0}}} / ( {{{white|0}}} + {{{red|0}}} + {{{blue|0}}} ) ) * ( {{{single|0}}} / ( {{{single|0}}} + {{{double|0}}} + {{{triple|0}}} ) ) * 100 round 2 }}%\n|'''{{#expr: ({{{single|0}}} / ( {{{single|0}}} + {{{double|0}}} + {{{triple|0}}} ) ) * {{{flowers}}} round 0 }}'''\n|'''{{#expr: ({{{single|0}}} / ( {{{single|0}}} + {{{double|0}}} + {{{triple|0}}} ) ) * 100 round 2 }}%'''\n|-\n!{{Hover|Double|Weight: {{{double|0}}}}}\n|{{#expr: ( {{{white|0}}} / ( {{{white|0}}} + {{{red|0}}} + {{{blue|0}}} )) * ( {{{double|0}}} / ( {{{single|0}}} + {{{double|0}}} + {{{triple|0}}} ))  * {{{flowers}}} round 0 }}\n|{{#expr: ( {{{white|0}}} / ( {{{white|0}}} + {{{red|0}}} + {{{blue|0}}} ) ) * ( {{{double|0}}} / ( {{{single|0}}} + {{{double|0}}} + {{{triple|0}}} ) ) * 100 round 2 }}%\n|{{#expr: ( {{{red|0}}} / ( {{{white|0}}} + {{{red|0}}} + {{{blue|0}}} ) ) * ( {{{double|0}}} / ( {{{single|0}}} + {{{double|0}}} + {{{triple|0}}} ) ) * {{{flowers}}} round 0 }}\n|{{#expr: ( {{{red|0}}} / ( {{{white|0}}} + {{{red|0}}} + {{{blue|0}}} ) ) * ( {{{double|0}}} / ( {{{single|0}}} + {{{double|0}}} + {{{triple|0}}} ) ) * 100 round 2 }}%\n|{{#expr: ( {{{blue|0}}} / ( {{{white|0}}} + {{{red|0}}} + {{{blue|0}}} ) ) * ( {{{double|0}}} / ( {{{single|0}}} + {{{double|0}}} + {{{triple|0}}} ) ) * {{{flowers}}} round 0 }}\n|{{#expr: ( {{{blue|0}}} / ( {{{white|0}}} + {{{red|0}}} + {{{blue|0}}} ) ) * ( {{{double|0}}} / ( {{{single|0}}} + {{{double|0}}} + {{{triple|0}}} ) ) * 100 round 2 }}%\n|'''{{#expr: ({{{double|0}}} / ( {{{single|0}}} + {{{double|0}}} + {{{triple|0}}} ) ) * {{{flowers}}} round 0 }}'''\n|'''{{#expr: ({{{double|0}}} / ( {{{single|0}}} + {{{double|0}}} + {{{triple|0}}} ) ) * 100 round 2 }}%'''\n|-\n!{{Hover|Triple|Weight: {{{triple|0}}}}}\n|{{#expr: ( {{{white|0}}} / ( {{{white|0}}} + {{{red|0}}} + {{{blue|0}}} )) * ( {{{triple|0}}} / ( {{{single|0}}} + {{{double|0}}} + {{{triple|0}}} ))  * {{{flowers}}} round 0 }}\n|{{#expr: ( {{{white|0}}} / ( {{{white|0}}} + {{{red|0}}} + {{{blue|0}}} ) ) * ( {{{triple|0}}} / ( {{{single|0}}} + {{{double|0}}} + {{{triple|0}}} ) ) * 100 round 2 }}%\n|{{#expr: ( {{{red|0}}} / ( {{{white|0}}} + {{{red|0}}} + {{{blue|0}}} ) ) * ( {{{triple|0}}} / ( {{{single|0}}} + {{{double|0}}} + {{{triple|0}}} ) ) * {{{flowers}}} round 0 }}\n|{{#expr: ( {{{red|0}}} / ( {{{white|0}}} + {{{red|0}}} + {{{blue|0}}} ) ) * ( {{{triple|0}}} / ( {{{single|0}}} + {{{double|0}}} + {{{triple|0}}} ) ) * 100 round 2 }}%\n|{{#expr: ( {{{blue|0}}} / ( {{{white|0}}} + {{{red|0}}} + {{{blue|0}}} ) ) * ( {{{triple|0}}} / ( {{{single|0}}} + {{{double|0}}} + {{{triple|0}}} ) ) * {{{flowers}}} round 0 }}\n|{{#expr: ( {{{blue|0}}} / ( {{{white|0}}} + {{{red|0}}} + {{{blue|0}}} ) ) * ( {{{triple|0}}} / ( {{{single|0}}} + {{{double|0}}} + {{{triple|0}}} ) ) * 100 round 2 }}%\n|'''{{#expr: ({{{triple|0}}} / ( {{{single|0}}} + {{{double|0}}} + {{{triple|0}}} ) ) * {{{flowers}}} round 0 }}'''\n|'''{{#expr: ({{{triple|0}}} / ( {{{single|0}}} + {{{double|0}}} + {{{triple|0}}} ) ) * 100 round 2 }}%'''\n|-\n!Total\n|'''{{#expr: ( {{{white|0}}} / ( {{{white|0}}} + {{{red|0}}} + {{{blue|0}}} ))  * {{{flowers}}} round 0 }}'''\n|'''{{#expr: ( {{{white|0}}} / ( {{{white|0}}} + {{{red|0}}} + {{{blue|0}}} ))  * 100 round 2 }}%'''\n|'''{{#expr: ( {{{red|0}}} / ( {{{white|0}}} + {{{red|0}}} + {{{blue|0}}} ))  * {{{flowers}}} round 0 }}'''\n|'''{{#expr: ( {{{red|0}}} / ( {{{white|0}}} + {{{red|0}}} + {{{blue|0}}} ))  * 100 round 2 }}%'''\n|'''{{#expr: ( {{{blue|0}}} / ( {{{white|0}}} + {{{red|0}}} + {{{blue|0}}} ))  * {{{flowers}}} round 0 }}'''\n|'''{{#expr: ( {{{blue|0}}} / ( {{{white|0}}} + {{{red|0}}} + {{{blue|0}}} ))  * 100 round 2 }}%'''\n|'''{{{flowers}}}'''\n|'''100%'''\n|}\n'''<u>Note:</u> flower counts within the table may vary due to rounding. Additionally, in game, all flowers are randomly generated and may not precisely align with the percentages.'''</includeonly><noinclude>\n\nThis template automatically calculates field flower percentages and totals. The sum does not have to add up to 1.\n\nExample (Cactus Field for reference):<br>\n<code><nowiki>{{ FieldTable | flowers =  594 | white = 0.05 | red = 0.333 | blue = 0.333 | single = 0 | double = 0.5 | triple = 0.5 }}</nowiki></code>\n\nOutput:\n{{ FieldTable | flowers =  594 | white = 0.05 | red = 0.333 | blue = 0.333 | double = 0.5 | triple = 0.5 }}\n\nYou can also skip parameters if their value is 0.\n[[Category:Templates]]\n[[Category:Templates used on any main page]]\n</noinclude>"
+    },
+    {
+      "id": 221836,
+      "title": "Template:Emoji/styles.css",
+      "redirect": false,
+      "revision": 434026,
+      "updated": "2025-06-18T21:02:43Z",
+      "source": ".emojiTemplate-base {\n\tbottom: 1px;\n\tdisplay: inline-block;\n\tposition: relative\n}"
+    },
+    {
+      "id": 221922,
+      "title": "Template:IDisplay",
+      "redirect": false,
+      "revision": 434713,
+      "updated": "2025-07-10T17:35:40Z",
+      "source": "<includeonly>[[File:{{{1}}}.png|center|60px]]<div style=\"text-align: center;\">{{Color|{{{1}}}}}</div></includeonly>\n<noinclude>{{IDisplay|Red Extract}}</noinclude>"
+    },
+    {
+      "id": 221939,
+      "title": "Template:Infobox/styles.css",
+      "redirect": false,
+      "revision": 444580,
+      "updated": "2026-02-23T18:35:15Z",
+      "source": "/* This stylesheet houses styles for Infoboxes.\nTo add a color, please add a new color class for the template.\nExample:\n\n.infobox-(template)-template-bg-1 {\n\tbackground-color: #8affa9;\n}\n\n.infobox-(template)-template-bg-2 {\n\tbackground-color: rgba(121, 145, 127, 0.1);\n}\n\n.infobox-(template)-template-border {\n\t border-color: #35aa54;\n}\n\nUSE RGBA FORMATTING FOR COLOR 2 AND SET THE ALPHA (A) VALUE TO 0.1\n\nThe following classes require the color bg-1:\n· infobox-template-title\n· infobox-template-header\n\nThe following classes require the color bg-2:\n· infobox-template-container\n\nThe following class requires a border color:\n· infobox-template-container\n*/\n\n.infobox-template-container {\n\tfloat: right;\n\tborder-radius: 20px;\n\tborder: 1px solid;\n\toverflow: hidden;\n\t/* Default */\n\tborder-color: #35aa54;\n\tbackground-color: rgba(121, 145, 127, 0.1);\n\tmargin: 0 0 10px 10px;\n\twidth: 300px;\n}\n\n@media (max-width: 600px) {\n  .infobox-template-container {\n    width: 100% !important;\n  }\n}\n\n.infobox-template-title{\n\tcolor: rgba(255, 255, 255, 1);\n\tfont-size: 20px;\n\theight: 50px;\n\tline-height: 50px;\n\ttext-align: center;\n\ttext-shadow:\n\t\t#000 1px 0,\n\t\t#000 -1px 0,\n\t\t#000 0 1px,\n\t\t#000 0 -1px,\n\t\t#000 1px 1px,\n\t\t#000 1px -1px,\n\t\t#000 -1px 1px,\n\t\t#000 -1px -1px;\n\t/* Default */\n\tfont-weight: bold;\n\tbackground-color: #4bc46b;\n}\n\n.infobox-template-img {\n\t/* Default padding – remove top padding if using a tabber!!! */\n\tpadding: 25px 0 25px;\n\t/* Ideal image size: 200px */\n}\n\n.infobox-template-header {\n\tcolor: rgba(0, 0, 0, 0.8);\n\theight: 28px;\n\tline-height: 28px;\n\tfont-size: 13px;\n\ttext-align: center;\n\tfont-weight: bold;\n\t/* Default */\n\tbackground-color: #4bc46b;\n}\n\n.infobox-template-row {\n\tline-height: 18px;\n\tfont-size: 12px;\n\tpadding: 4px;\n\ttext-align: center;\n\tdisplay: table-cell;\n\tvertical-align: middle;\n\twidth: 100vh;\n}\n\n.infobox-template-row > p {\n  margin-bottom: 0;\n}\n\n.infobox-template-row ul,  .infobox-template-row ol{\n\tdisplay: inline-block;\n\tmargin: 0;\n}\n.infobox-template-row ul li, .infobox-template-row ol li {\n\ttext-align: left;\n\tmargin: 0;\n}\n\n.infobox-template-cell-container {/* Contains columns of cells*/\n\tdisplay: flex;\n}\n\n.infobox-template-half-cell { /* Goes inside cell-container; put headers and rows inside */\n\twidth: 50%;\n}\n\n.infobox-template-third-cell { /* Goes inside cell-container; put headers and rows inside */\n\twidth: calc(100%/3);\n}\n\n/* Add per-template rules below here – ADDING STYLES ABOVE THIS LINE MAY RISK BEING OVERRIDDEN BY DEFAULT STYLES */\n\n/* Template:Consumables */\n\n.infobox-consumables-template-bg-1 {\n\tbackground-color: #69aaff;\n}\n\n.infobox-consumables-template-bg-2 {\n\tbackground-color: rgba(69, 114, 173, 0.1);\n}\n\n.infobox-consumables-template-border {\n\t border-color: rgba(69, 114, 173, 1);\n}\n\n.infobox-field-template-bg-1 {\n\tbackground-color: #4A8D47;\n}\n\n.infobox-field-template-bg-2 {\n\tbackground-color: rgba(74, 141, 71, 0.1);\n}\n\n.infobox-field-template-border {\n\tborder-color: #377335;\n}"
+    },
+    {
+      "id": 223030,
+      "title": "Template:FanofCharacter",
+      "redirect": false,
+      "revision": 447675,
+      "updated": "2026-06-07T07:18:44Z",
+      "source": "{{MessageBox\n|bgcolor = {{{Color|}}}\n|image   = {{{Icon|}}}\n|header  = ''<includeonly>{{PAGENAME}}</includeonly><noinclude>This user</noinclude> is a fan of {{{Character|Unknown}}}''\n}}<noinclude>{{Documentation}}</noinclude>"
+    },
+    {
+      "id": 223031,
+      "title": "Template:FanofCharacter/doc",
+      "redirect": false,
+      "revision": 445224,
+      "updated": "2026-03-09T21:41:18Z",
+      "source": "== How to use the Template ==\n=== About ===\nIf you're an fan of any character in [[Bee Swarm Simulator]] you can insert the template in your page\nInsert <nowiki>{{FanofCharacter}}</nowiki> to generate the template\n=== About This Template ===\n<tabber>\n|-|Use of Template=\nThe template is used when you're an fan of a [[Bee Swarm Simulator]] character such as a bee or a bear.\n|-|Template Rules=\nThe Template needs to have an image, color and character name\n|-|Description=\nThis template is used to tell people which character (bee, enemy, bear, etc.) you are a fan of. Keep in mind that this template should only be used on User Pages.\n|-|Example=\n{{MessageBox\n|bgcolor = #ffd900\n|image   = Basic Bee.png\n|header  = \n|type    = fan of basic bee\n|text    = ''This User is a fan of [[Basic Bee]]\n|comment = \n|class   = notice hidden plainlinks\n|id      = fan of basic bee\n}}\n</tabber>"
+    },
+    {
+      "id": 223541,
+      "title": "Template:Inaccurate/doc",
+      "redirect": false,
+      "revision": 447711,
+      "updated": "2026-06-07T08:35:07Z",
+      "source": "<noinclude>{{Documentation/notice}}</noinclude>\n\n\n; Usage\n: Type {{T|Inaccurate}} onto a page to add the notice.\n\n\n{{T|Inaccurate}} results in \n{{Inaccurate}}\n<includeonly><templatedata>\n{\n\t\"params\": {\n\t\t\"ID\": {\n\t\t\t\"label\": \"MessageBox collapse ID\",\n\t\t\t\"description\": \"Usually this doesn't need to be changed unless the template is used twice in the same page\",\n\t\t\t\"default\": \"inaccurate\",\n\t\t\t\"type\": \"string\"\n\t\t}\n\t},\n\t\"paramOrder\": [\n\t\t\"ID\"\n\t],\n\t\"format\": \"inline\"\n}\n</templatedata></includeonly>\n\n<!-- Insert any TemplateData, categories, interlanguage links, or other data here -->\n<noinclude>[[Category:Template documentation]]</noinclude>"
+    },
+    {
+      "id": 224087,
+      "title": "Template:Home/EventArt",
+      "redirect": false,
+      "revision": 450735,
+      "updated": "2026-12-11T23:59:43Z",
+      "source": "<center><h3>Featured art from Day 10 — Equipments / Dapper Bear / Dashing</h3></center>\n<gallery type=\"slider\">\nABC26 Day 10 - Pouchster.png|[[User:Pouchster|Pouchster]] - [https://bee-swarm-simulator.fandom.com/f/p/4400000000000805153 Dapper Bear]\nABC26 Day 10 - Mel0dy4life.png|[[User:Mel0dy4life|Mel0dy4life]] - [https://bee-swarm-simulator.fandom.com/f/p/4400000000000805159 Focus, Equipments]\nABC26 Day 10 - 10shinobi.png|[[User:10shinobi|10shinobi]] - [https://bee-swarm-simulator.fandom.com/f/p/4400000000000805162 Dapper Bear]\n</gallery>"
+    },
+    {
+      "id": 224126,
+      "title": "Template:ImageCredit",
+      "redirect": false,
+      "revision": 450610,
+      "updated": "2026-12-06T17:23:16Z",
+      "source": "Image created by {{{User}}}. Taken from {{{Link}}}, and used with permission from the owner {{{Reason|for use by the wiki}}}.\n\nIf the owner wishes for the image to be taken down, [[Project:Staff|please file a request to any active staff member]]."
+    }
+  ]
+}

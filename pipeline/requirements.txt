@@ -1,0 +1,8 @@
+requests>=2.32.3,<3
+beautifulsoup4>=4.13.4,<5
+numpy>=1.23
+scipy>=1.9
+# Only for the screenshot scanner (hive_vision.py, train_detector.py, export_static_model.py)
+torch
+opencv-python
+onnx

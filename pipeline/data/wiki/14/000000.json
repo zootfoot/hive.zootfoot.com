@@ -1,0 +1,457 @@
+{
+  "ids": [
+    127443,
+    183545,
+    144679,
+    212029,
+    220279,
+    157204,
+    16415,
+    125871,
+    977,
+    1753,
+    215057,
+    1476,
+    189179,
+    189177,
+    205148,
+    4132,
+    166933,
+    211862,
+    1799,
+    222317,
+    70,
+    1474,
+    29558,
+    126133,
+    67,
+    223207,
+    189198,
+    1471,
+    1363,
+    189176,
+    222398,
+    157205,
+    44381,
+    924,
+    211408,
+    68,
+    157210,
+    202647,
+    154878,
+    155803,
+    208069,
+    1800,
+    1369,
+    1362,
+    189180,
+    206100,
+    212559,
+    1742,
+    17645,
+    1740
+  ],
+  "fetched": "2026-12-13T00:56:37.208303+00:00",
+  "pages": [
+    {
+      "id": 67,
+      "title": "Category:Candidates for deletion",
+      "redirect": false,
+      "revision": 293023,
+      "updated": "2020-07-31T19:46:00Z",
+      "source": "Pages in this category have been labelled for deletion. To add a page to this category, type {{t|delete}} on the page.\n[[Category:{{SITENAME}}]]"
+    },
+    {
+      "id": 68,
+      "title": "Category:Disambiguations",
+      "redirect": false,
+      "revision": 448485,
+      "updated": "2026-07-12T17:53:09Z",
+      "source": "This category contains [[w:c:community:Help:Glossary#Disambiguation|disambiguation]] pages — navigational aids which list other pages that might otherwise share the same title. If an internal link referred you to one of these pages, you might want to go back and fix it to point directly to the intended page.\n\n'''Pages may be included in this category by the addition of the template {{t|disambig}} just before the list of similarly named pages.'''\n[[Category:{{SITENAME}}]]"
+    },
+    {
+      "id": 70,
+      "title": "Category:Blog posts",
+      "redirect": false,
+      "revision": 448292,
+      "updated": "2026-07-12T16:11:08Z",
+      "source": "[[Category:Community]]"
+    },
+    {
+      "id": 924,
+      "title": "Category:Currency",
+      "redirect": false,
+      "revision": 427159,
+      "updated": "2025-01-18T21:54:13Z",
+      "source": "This category contains all currencies."
+    },
+    {
+      "id": 977,
+      "title": "Category:Article stubs",
+      "redirect": false,
+      "revision": 318985,
+      "updated": "2020-12-10T03:17:01Z",
+      "source": "This category houses all '''article stubs''', or simply '''stubs'''. These pages usually consist of new content released recently, and therefore has limited research/information about them. All pages within this category have [[Template:Stub|this]] template at the top. You can help out the wiki by pushing out new information, either in the comments, or editing the page itself.\n\nNOTE: This category does not house existing pages that received major changes. Those pages don't have their own category, but they use [[Template:Update|this]] template instead, rather than the Stub.\n[[Category:{{SITENAME}}]]"
+    },
+    {
+      "id": 1362,
+      "title": "Category:Event",
+      "redirect": false,
+      "revision": 448177,
+      "updated": "2026-07-09T17:23:24Z",
+      "source": "{{Main|Bees/Event}}"
+    },
+    {
+      "id": 1363,
+      "title": "Category:Common",
+      "redirect": false,
+      "revision": 428737,
+      "updated": "2025-02-20T14:43:13Z",
+      "source": "__NOGALLERY__\n[[Category:Bees]]"
+    },
+    {
+      "id": 1369,
+      "title": "Category:Epic",
+      "redirect": false,
+      "revision": 415884,
+      "updated": "2024-07-01T08:37:43Z",
+      "source": "__NOCATEGORYGALLERY__<gallery>\nCommander Bee.png\nShocked Bee.png\nHoney Bee.png\nRiley Bee.png\nExhausted Bee.png\nBucko Bee.png\nRage Bee.png\nFrosty Bee.png\nBubble Bee.png\nDemo Bee.png\nFire Bee.png\n</gallery>\n[[Category:Bees]]"
+    },
+    {
+      "id": 1471,
+      "title": "Category:Colorless",
+      "redirect": false,
+      "revision": 374567,
+      "updated": "2022-02-26T22:48:57Z",
+      "source": "This category houses specifically pages that have direct correlation with '''colorless''', or '''white'''. This includes [[fields]] and [[bees]], but not [[items]] nor [[mobs]].\n[[Category:Bee Swarm Simulator]]"
+    },
+    {
+      "id": 1474,
+      "title": "Category:Blue",
+      "redirect": false,
+      "revision": 374565,
+      "updated": "2022-02-26T22:46:48Z",
+      "source": "This category houses specifically all pages that have direct correlation with '''blue'''. This includes [[fields]], [[bees]], and certain [[items]]. This page does not include colour-specific [[mobs]].\n[[Category:Bee Swarm Simulator]]"
+    },
+    {
+      "id": 1476,
+      "title": "Category:Bears",
+      "redirect": false,
+      "revision": 448483,
+      "updated": "2026-07-12T17:52:49Z",
+      "source": "[[File:Category-Bears.png|thumb|210px|An exclamation point that appears if an '''NPC''' has an available quest, or a quest has been completed for the respective NPC.]] In [[Bee Swarm Simulator]], there are '''bears''' located throughout the map. Bears are in-game characters that players can interact with and some have no function at all. '''18''' bears have made an appearance so far, currently you can find them all in game.\n\nMost bears can give [[quests]] for various rewards such as [[Royal Jelly|royal jelly]], [[ticket]]s, [[treats]], or an [[egg]] for players to use and more. Other bears give players a special multiplier like Science Bear's ''Science Enhancement'' or Polar Bear's ''Polar Power''. Quest bears are a major element in the game as they give tips, challenges, and sometimes even secret codes that can be redeemed for rewards to players.\n\n== Quest Bears ==\nQuest bears are bears found in places around the whole map. Unlike traveling bears, these bears are permanent and will stay in the game unless they are removed by Onett. They can all interact with the player and give [[quests]] for a reward and have dialogue for the player to read. There are currently nine quest bears in the game. [[Onett]], [[Gifted Bucko Bee]], [[Gifted Riley Bee]], [[Digital Bee (NPC)]], and [[Honey Bee (NPC)]] are also [[Quest Givers|quest givers]]. However, they are not bears. Onett is a robloxian NPC, and the others are bees. Digital Bee does not talk to the player, nor does it have quest meters, making it unique from other quest NPCs.\n{| class=\"hoverimg\" align=\"center\" style=\"text-align:center\"\n|[[File:Blackcloseup.png|120px|link=Black Bear]]\n|[[File:Mothercloseup.png|120px|link=Mother Bear]]\n|[[File:Browncloseup.png|120px|link=Brown Bear]]\n|[[File:Pandacloseup.png|120px|link=Panda Bear]]\n|[[File:RoboBearFace.png|150px|link=Robo Bear]]\n|-\n|Black Bear\n|Mother Bear\n|Brown Bear\n|Panda Bear\n|Robo Bear\n|-\n|[[File:Sciencecloseup.png|120px|link=Science Bear]]\n|[[File:Dapperbearface.png|120px|link=Dapper Bear]]\n|[[File:Polarcloseup.png|120px|link=Polar Bear]]\n|[[File:Spiritcloseup.png|120px|link=Spirit Bear]]\n|-\n|Science Bear\n|Dapper Bear\n|Polar Bear\n|Spirit Bear\n|}\n\n== Traveling Bears ==\nThese bears can interact and give quests just like the quest bears. However, they appear and give quests for a limited time. Their last quest reward is usually a unique item that was previously not available in the game.\n\nCurrently, there are three traveling bears in the game: [[Sun Bear]] appeared numerous times from 2018 to 2023, most recently in front of the Sunflower Field as part of the Games event. [[Bee Bear]] can be seen in the current 2026 Beesmas Event in front of the [[Dandelion Field]], and also appeared in every previous Beesmas. [[Gummy Bear]] gave out quests from May 26 to June 24, 2018, which awarded a {{Cost|Gummy Bee Egg|4=0}} at the end of the questline. He later returned in his current location — [[Gummy Bear's Lair|his lair]] — but he currently does not give quests (except during Beesmas), placing him in this category. \n{| class=\"hoverimg\" align=\"center\" style=\"text-align:center\"\n|[[File:Suncloseup.png|120px|link=Sun Bear]]\n|[[File:Gummycloseup.png|120px|link=Gummy Bear]]\n|[[File:Beecloseup.png|120px|link=Bee Bear]]\n|-\n|Sun Bear\n|Gummy Bear\n|Bee Bear\n|}\n\n== Shop Bears ==\nThese bears are located inside the eponymous shops. Unlike Quest Bears or Traveling Bears, they cannot interact with dialogues nor give quests to the player, rather they idle in the same place. All of these bears have the Noob Skin color and use the [https://www.roblox.com/catalog/144075659/Smile \"Smile\" Roblox face].\n{| class=\"hoverimg\" align=\"center\" style=\"text-align:center\"\n|[[File:Smilecloseup.png|120px|link=Noob Bear]]\n|[[File:Smilecloseup.png|120px|link=Pro Bear]]\n|[[File:Smilecloseup.png|120px|link=Top Bear]]\n|-\n|Noob Bear\n|Pro Bear\n|Top Bear\n|}\n\n== Other Bears ==\nThere are only three bears that are not currently beneficial to the player. Unlike other bears, they don't give quests or run shops, but instead attack the player, or in the case of Shadow Bear, has no current function. The Tunnel Bear and Shadow Bear are hidden in brushed-off locations, while the Snowbear requires [[Panda Bear]]'s Beesmas quest to be completed before being summoned. If they are found (or summoned), the player may be rewarded with loot. Likewise, if the player finds Shadow Bear under the platform past the [[Bear Gate]], they can attempt to collect the [[Eggs#Diamond Egg|Diamond Egg]] near him. During Beesmas you could also summon a Snowbear and try to defeat it to get snowflakes.\n{| class=\"hoverimg\" align=\"center\" style=\"text-align:center\"\n|[[File:Nonfacecloseup.png|120px|link=Tunnel Bear]]\n|[[File:Nonfacecloseup.png|120px|link=Shadow Bear]]\n|[[File:Unnamedbruh.jpg|120px|link=Snowbear]]\n|-\n|Tunnel Bear\n|Shadow Bear\n|Snowbear\n|}\n\n== Trivia ==\n*[[Mother Bear]], [[Spirit Bear]], [[Dapper Bear]], and Robo Bear, are the only permanent quest bears added in an [[Updates|update]]. All the other permanent bears were already there when the game was first released.\n*Mother Bear and Spirit Bear are the only female bears in the game.\n*[[Top Bear]] and [[Dapper Bear]] are the only shop-keeping bears added in updates.\n*It was possible to kill Top Bear if a [[Rogue Vicious Bee]] spawned in the [[Mountain Top Field]]. However, this was patched by giving Top Bear infinite HP.\n*[[Black Bear]], [[Brown Bear]], [[Panda Bear]], [[Polar Bear]], [[Gummy Bear]], [[Sun Bear]], and [[Spirit Bear]] are the only bears who are based on specific real-world counterparts.\n\n{{BearNav}}\n[[fr:Catégorie:Ours]]\n[[Category:NPC]]\nCategory:Bears\n[[Category:Bee Swarm Simulator]]"
+    },
+    {
+      "id": 1740,
+      "title": "Category:Gates",
+      "redirect": false,
+      "revision": 434282,
+      "updated": "2025-06-27T12:45:43Z",
+      "source": "This category houses all pages focused on '''gates '''found in BSS. Gates are barriers that prevent the player from progressing to certain areas before fulfilling the requirement to pass it (number of bees). All gates currently require the player to have a certain number of [[bees]] to pass through. The gate that requires the least amount of the bees is the [[Basic Bee Gate]] (5), while the [[Windy Bee Gate]] requires the most (35).\n\nIf the player somehow bypasses a gate into an area they're not eligible to be in (using the [[Parachute]]/[[Glider]], etc.), they will be teleported back to spawn immediately.\n[[Category:Locations]]\n[[Category:Mechanics]]"
+    },
+    {
+      "id": 1742,
+      "title": "Category:Fields",
+      "redirect": false,
+      "revision": 450473,
+      "updated": "2026-11-29T18:24:20Z",
+      "source": "{{Main|Fields}}\n[[Category:Locations]]"
+    },
+    {
+      "id": 1753,
+      "title": "Category:Bags",
+      "redirect": false,
+      "revision": 448173,
+      "updated": "2026-07-09T17:22:33Z",
+      "source": "{{Main|Bags}}\n[[Category:Items]]"
+    },
+    {
+      "id": 1799,
+      "title": "Category:Belts",
+      "redirect": false,
+      "revision": 450263,
+      "updated": "2026-11-07T00:48:39Z",
+      "source": "This category houses all pages about '''belts, a''' sub-category of [[:category:accessories|accessories]] which are worn on the waist. Each belt can be crafted with honey and various other materials and provide a variety of boosts that cannot be attained otherwise. There are currently 6 belts in the game.\n[[Category:Items]]\n[[Category:Accessories]]"
+    },
+    {
+      "id": 1800,
+      "title": "Category:Eggs",
+      "redirect": false,
+      "revision": 347448,
+      "updated": "2021-05-14T02:02:53Z",
+      "source": ""
+    },
+    {
+      "id": 4132,
+      "title": "Category:Bees",
+      "redirect": false,
+      "revision": 448176,
+      "updated": "2026-07-09T17:23:21Z",
+      "source": "{{Main|Bees}}\n[[Category:Bee Swarm Simulator]]"
+    },
+    {
+      "id": 16415,
+      "title": "Category:Amulet",
+      "redirect": false,
+      "revision": 448172,
+      "updated": "2026-07-09T17:22:29Z",
+      "source": "{{Main|Amulet}}\n[[Category:Accessories]]"
+    },
+    {
+      "id": 17645,
+      "title": "Category:Gameplay",
+      "redirect": false,
+      "revision": 445446,
+      "updated": "2026-03-15T06:55:57Z",
+      "source": "[[Category:Bee Swarm Simulator]]"
+    },
+    {
+      "id": 29558,
+      "title": "Category:Boots",
+      "redirect": false,
+      "revision": 448293,
+      "updated": "2026-07-12T16:11:10Z",
+      "source": "'''Boots''' are accessories that were added in the [[Updates#2018.09.10|9/10/2018 update]]. Boots were introduced along with a new series of [[Sun Bear]] quests. There are currently 5 pairs of boots in the game.\n[[Category:Items]]\n[[Category:Accessories]]\nCategory:Boots\n[[zh-tw:分類:靴子]]"
+    },
+    {
+      "id": 44381,
+      "title": "Category:Crafted",
+      "redirect": false,
+      "revision": 433155,
+      "updated": "2025-05-22T21:40:03Z",
+      "source": "This category houses all pages that can be '''crafted''', i.e. any [[Items|item]]/[[:Category:Accessories|accessory]] that can be crafted in the [[Blender]] or requires crafting materials to make it."
+    },
+    {
+      "id": 125871,
+      "title": "Category:Ant Challenge",
+      "redirect": false,
+      "revision": 448289,
+      "updated": "2026-07-12T16:10:57Z",
+      "source": "[[Category:Challenges]]"
+    },
+    {
+      "id": 126133,
+      "title": "Category:Bosses",
+      "redirect": false,
+      "revision": 340423,
+      "updated": "2021-03-22T19:14:17Z",
+      "source": "'''Bosses''' are a sub-category of [[mobs]]. They exhibit special properties that makes them unique and more powerful compared to normal mobs.\n[[Category:Mobs]]"
+    },
+    {
+      "id": 127443,
+      "title": "Category:2019AE",
+      "redirect": false,
+      "revision": 293032,
+      "updated": "2020-07-31T19:54:02Z",
+      "source": "The art event for 2019!\n[[Category:Wiki Event]]"
+    },
+    {
+      "id": 144679,
+      "title": "Category:2020SE",
+      "redirect": false,
+      "revision": 448288,
+      "updated": "2026-07-12T16:10:53Z",
+      "source": "This is the category for the 2020 Story Event! Users are to submit a story in a blog post under this category by February 29.\n[[Category:Wiki Event]]"
+    },
+    {
+      "id": 154878,
+      "title": "Category:Egg Hunt 2019",
+      "redirect": false,
+      "revision": 448486,
+      "updated": "2026-07-12T17:53:15Z",
+      "source": "This category houses all pages related to [[Egg Hunt 2019]], a Roblox event that took place from April 17, 2019, to May 13, 2019. \n[[Category:Egg Hunt Event]]\n[[Category:Events]]"
+    },
+    {
+      "id": 155803,
+      "title": "Category:Egg Hunt 2020",
+      "redirect": false,
+      "revision": 448487,
+      "updated": "2026-07-12T17:53:17Z",
+      "source": "This category houses all pages related to the [[Egg Hunt 2020]], a Roblox event that started on April 6, 2020, and has since ended.\n\n[[Category:Egg Hunt Event]]\n[[Category:Events]]"
+    },
+    {
+      "id": 157204,
+      "title": "Category:Accessories",
+      "redirect": false,
+      "revision": 386263,
+      "updated": "2022-08-17T17:55:51Z",
+      "source": "This page houses all topics about '''accessories'''. Accessories are in-game [[items]] that the player can wear on their avatar. They give the player various boosts to help progress through the game. Almost all accessories require [[honey]] to craft them, and some also need additional item(s). Non-[[Bags|bag]] accessories have their stats, listed in an icon, to the right of the hotbar (or with the [[Buffs & Debuffs]] on certain devices).\n[[Category:Items]]"
+    },
+    {
+      "id": 157205,
+      "title": "Category:Consumables",
+      "redirect": false,
+      "revision": 448484,
+      "updated": "2026-07-12T17:53:02Z",
+      "source": "The page houses all topics about '''consumables'''. Consumables are one-time use [[items]]. They can also be used for secondary purposes, such as crafting different [[:Category:Accessories|accessories]] or [[tools]], donations to the [[Wind Shrine]], or in the special cases for [[Ant Pass|ant pass]] and [[gumdrops]], access to the [[Ant Challenge]] or [[Gummy Bear's Lair|Gummy Bear's Lair]] respectively.\n[[Category:Items]]"
+    },
+    {
+      "id": 157210,
+      "title": "Category:Dispenser",
+      "redirect": false,
+      "revision": 293047,
+      "updated": "2020-07-31T20:02:04Z",
+      "source": "This sub-category houses all topics about the '''dispensers''' in the game. Dispensers are [[:Category:Machines|machines]] in which their main purpose is to dispense various [[items]] or boosts to the player under a cooldown.\n[[Category:Machines]]"
+    },
+    {
+      "id": 166933,
+      "title": "Category:Beesmas",
+      "redirect": false,
+      "revision": 450469,
+      "updated": "2026-11-29T00:13:16Z",
+      "source": "This category houses all pages related to '''Beesmas'''. Beesmas is an annual event that occurs around late December through late March, and is based on Christmas.\nBeesmas was first introduced in the [[Updates#2018-12-19|2018-12-19 update]] and can be seen in the [[Updates#2019-12-23|2019-12-23]], [[Updates#2020-12-25|2020-12-25]], [[Updates#2021-12-26|2021-12-26]], [[Updates#2022-12-26|2022-12-26]], [[Updates#2024-07-17|2024-07-17]], [[Updates#2024-12-17|2024-12-17]], and [[Updates#12-25-25|2025-12-25]] updates.\n\nContents tagged with this category aren't always removed once the event ends, as in the case of {{Cost|Festive Bean}}, {{Cost|Gingerbread Bear}}, along with many other items.\n\n[[Category:Events]]"
+    },
+    {
+      "id": 183545,
+      "title": "Category:2020IE",
+      "redirect": false,
+      "revision": 293035,
+      "updated": "2020-07-31T19:54:33Z",
+      "source": "This category houses all submissions for the '''2020IE''', or, the '''2020 Ideas Event'''. You can view [[User blog:Tahaym/The 2020 Idea Event info|this blog]] for more details.\n[[Category:Wiki Event]]"
+    },
+    {
+      "id": 189176,
+      "title": "Category:Community",
+      "redirect": false,
+      "revision": 293020,
+      "updated": "2020-07-31T19:41:53Z",
+      "source": "[[Category:{{SITENAME}}]]"
+    },
+    {
+      "id": 189177,
+      "title": "Category:Bee Swarm Simulator Wiki",
+      "redirect": false,
+      "revision": 293021,
+      "updated": "2020-07-31T19:43:27Z",
+      "source": "This is a \"master category\" for all content related to '''[[Bee Swarm Simulator Wiki]]''' and all of the wiki's other categories."
+    },
+    {
+      "id": 189179,
+      "title": "Category:Bee Swarm Simulator",
+      "redirect": false,
+      "revision": 342565,
+      "updated": "2021-04-04T01:49:19Z",
+      "source": "This is a \"master category\" for all content related to '''[[Bee Swarm Simulator]]'''.\n[[Category:{{SITENAME}}]]"
+    },
+    {
+      "id": 189180,
+      "title": "Category:Events",
+      "redirect": false,
+      "revision": 435850,
+      "updated": "2025-08-06T13:52:42Z",
+      "source": "<sup>''This category contains **limited-time in-game events**. For the category containing Event bees, see [[:Category:Event]].''</sup>\n\nThis category houses content related to seasonal events taking place for a limited time.\n\n\n[[Category:Bee Swarm Simulator]]"
+    },
+    {
+      "id": 189198,
+      "title": "Category:Challenges",
+      "redirect": false,
+      "revision": 293087,
+      "updated": "2020-07-31T20:26:57Z",
+      "source": "[[Category:Bee Swarm Simulator]]"
+    },
+    {
+      "id": 202647,
+      "title": "Category:Egg Claims",
+      "redirect": false,
+      "revision": 432819,
+      "updated": "2025-05-16T07:43:03Z",
+      "source": "[[Category:Locations]]\n[[Category:Gameplay]]"
+    },
+    {
+      "id": 205148,
+      "title": "Category:Beequips",
+      "redirect": false,
+      "revision": 449405,
+      "updated": "2026-09-08T22:32:18Z",
+      "source": "{{Main|Beequip}}\n[[Category:Items]]\n[[Category:Inventory]]"
+    },
+    {
+      "id": 206100,
+      "title": "Category:Fan Content",
+      "redirect": false,
+      "revision": 327615,
+      "updated": "2021-01-27T11:51:51Z",
+      "source": "All fan content will be stored in this page"
+    },
+    {
+      "id": 208069,
+      "title": "Category:Egg Hunt Event",
+      "redirect": false,
+      "revision": 432067,
+      "updated": "2025-04-23T22:39:57Z",
+      "source": "'''Egg Hunt''' was an event that took place in [[Updates#2019.04.17|April 18th, 2019 update]] and the [[Updates#2020.04.06|April 7th, 2020 update]]. It brought the [[Egg Hunt Info]], [[Chicks]], and [[Flight of the Bumble Egg]] into the game.\n[[Category:Events]]"
+    },
+    {
+      "id": 211408,
+      "title": "Category:Dice",
+      "redirect": false,
+      "revision": 435097,
+      "updated": "2025-07-22T05:01:51Z",
+      "source": "This category houses all pages that have to do with '''dice'''. Dice are items that are used to randomly generate a [[Field Boost|field boost]]. There are currently 3 types of dice, being the Field Dice, Smooth Dice, and Loaded Dice.\n[[Category:Consumables]]\n[[Category:Items]]"
+    },
+    {
+      "id": 211862,
+      "title": "Category:Beesmas Decorations",
+      "redirect": false,
+      "revision": 429469,
+      "updated": "2025-03-14T10:20:01Z",
+      "source": "'''[[Beesmas]] decorations''' are functional [[:Category:Machines|machines]] exclusive to the Beesmas season. They are unlocked by completing unique quests given by certain [[Quest Givers]].\n\n[[Category:Beesmas]]\n[[Category:Machines]]"
+    },
+    {
+      "id": 212029,
+      "title": "Category:2022BE",
+      "redirect": false,
+      "revision": 438010,
+      "updated": "2025-09-24T01:51:24Z",
+      "source": "This event has ended! See the winners [https://bee-swarm-simulator.fandom.com/wiki/User_blog:Ethanthegreat1305/2022_BE_Final_Results here]!\n[[Category:Wiki Event]]"
+    },
+    {
+      "id": 212559,
+      "title": "Category:Field Boosters",
+      "redirect": false,
+      "revision": 383548,
+      "updated": "2022-05-23T17:34:36Z",
+      "source": "This category houses all pages that are '''Field Boosters''', specifically [[items]] that grant [[Field Boost]]s."
+    },
+    {
+      "id": 215057,
+      "title": "Category:Balloons",
+      "redirect": false,
+      "revision": 448174,
+      "updated": "2026-07-09T17:23:14Z",
+      "source": "{{Main|Balloon}}"
+    },
+    {
+      "id": 220279,
+      "title": "Category:2024WBAC",
+      "redirect": false,
+      "revision": 438011,
+      "updated": "2025-09-24T01:51:40Z",
+      "source": "This category houses all submissions for the 2024WBAC, or the 2024 Wiki Background Art Contest. You can view [https://bee-swarm-simulator.fandom.com/f/p/4400000000000776833 this post] for more details, and [https://bee-swarm-simulator.fandom.com/f/p/4400000000000781071 this post] for the results.\n[[Category:Wiki Event]]"
+    },
+    {
+      "id": 222317,
+      "title": "Category:BlogListingPage",
+      "redirect": false,
+      "revision": 438149,
+      "updated": "2025-10-03T22:22:18Z",
+      "source": "[[Category:Bee Swarm Simulator Wiki]]"
+    },
+    {
+      "id": 222398,
+      "title": "Category:Completed",
+      "redirect": false,
+      "revision": 438632,
+      "updated": "2025-11-04T01:50:37Z",
+      "source": "This category shall not be used in any official pages"
+    },
+    {
+      "id": 223207,
+      "title": "Category:Candidates for protection",
+      "redirect": false,
+      "revision": 446825,
+      "updated": "2026-04-12T20:18:21Z",
+      "source": "This category shows a list of pages that may get protected to prevent editing, commenting, moving, or creating."
+    }
+  ]
+}

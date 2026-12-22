@@ -1,0 +1,457 @@
+{
+  "ids": [
+    219066,
+    219226,
+    219816,
+    219078,
+    221804,
+    219822,
+    219074,
+    174945,
+    219094,
+    219095,
+    219081,
+    219075,
+    219088,
+    219089,
+    219069,
+    219072,
+    219091,
+    219102,
+    219061,
+    219098,
+    219100,
+    43838,
+    219085,
+    219092,
+    219101,
+    221806,
+    219086,
+    219073,
+    219093,
+    219063,
+    219087,
+    219083,
+    219079,
+    219082,
+    219090,
+    221803,
+    219828,
+    174941,
+    219814,
+    219068,
+    219084,
+    219077,
+    219099,
+    219067,
+    219076,
+    219080,
+    219071,
+    221805,
+    219834,
+    174959
+  ],
+  "fetched": "2026-12-13T00:56:14.672535+00:00",
+  "pages": [
+    {
+      "id": 43838,
+      "title": "Daily Top Honeymakers",
+      "redirect": false,
+      "revision": 432453,
+      "updated": "2025-05-03T11:09:49Z",
+      "source": "The '''Daily Top Honeymakers''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game. This leaderboard shows how much [[honey]] players have made each day. It shows 10 leaderboard positions at a time, with the scroll bar going all the way down to the 100th place. It resets every day at 12:00 AM, CST.\n\nIf the player steps on the white pad in front of it, the message, \"<span style=\"background-color:#3370CC; color:white;\">You've made ''(x)'' Honey today</span>\", will appear, with x being the number of honey you made since the last daily reset.\n\n==Location==\nIt is located close to the [[All-Time Top Honeymakers]] leaderboard, next to the [[Basic Egg Shop]] and in front of the [[Sunflower Field]].\n\n==Prizes==\nIf the player has reached the top 25 by the end of the day, they will be awarded with either the {{Cost|Right Gold Swirl Fleuron Sticker|4=0}} or the {{Cost|Left Gold Swirl Fleuron Sticker|4=0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|100}}.<gallery>\nFile:Hivesticker left gold swirl fleuron.png|Potential top 25 prize for Daily Top Honeymakers.\nFile:Hivesticker right gold swirl fleuron.png|Potential top 25 prize for Daily Top Honeymakers.\n</gallery>{{MapNav}}\n[[Category:Locations]]\n[[Category:Leaderboards]]\n[[Category:Starter Zone]]"
+    },
+    {
+      "id": 174941,
+      "title": "Daily Top Red Pollen Collectors",
+      "redirect": false,
+      "revision": 440129,
+      "updated": "2025-12-25T02:45:31Z",
+      "source": "The '''Daily Top Red Pollen Collectors''' is one of {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game. This leaderboard shows how much red [[pollen]] players have collected on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to 100th place. It resets every day at 12:00 AM, CST.\n\nIf the player steps on the white pad in front of it, the message <span style=\"background-color:#0090BF; color:white;\">\"You've collected \"X\" Red Pollen today (Resets in \"Y\")\"</span> will appear.\n\n==Location==\nIt is located inside the Red HQ, between the ladder and the [[Red Field Booster]].\n\n== Prizes ==\nIf the player has reached the top 25 by the end of the day, they will be awarded with either the '''Left Mythic Gem Fleuron [[Sticker]]''' or the '''Right Mythic Gem Fleuron Sticker'''.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|25}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hivesticker_left_mythic_gem_fleuron.png|Top 25 Prize for Daily Top Red Collectors.\nFile:Hivesticker_right_mythic_gem_fleuron.png|Top 25 Prize for Daily Top Red Collectors.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]\n[[Category:Locations]]\n[[Category:Red]]"
+    },
+    {
+      "id": 174945,
+      "title": "Daily Top Blue Pollen Collectors",
+      "redirect": false,
+      "revision": 440127,
+      "updated": "2025-12-25T02:41:54Z",
+      "source": "The '''Daily Top Blue Pollen Collectors''' is one of {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game. It is located inside of the Blue HQ, to the right of the [[All-Time Top Blue Collectors]] Leaderboard. This leaderboard shows much blue [[pollen]] players have collected on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to 100th place. It resets every day at 12:00 AM, CST.\n\nIf the player steps on the white pad in front of it, the message <span style=\"background-color:#0090BF; color:white;\">\"You've collected \"X\" Blue Pollen today (Resets in \"Y\")\"</span> will appear.\n\n== Location ==\nIt is located on the second floor of the [[Blue HQ]], to the right of [[Gifted Bucko Bee]].\n\n==Prizes==\nIf the player has reached the top 25 by the end of the day, they will be awarded with the '''Left Shining Diamond Fleuron [[Sticker]]''' or the '''Right Shining Diamond Fleuron Sticker'''.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|25}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hivesticker_left_shining_diamond_fleuron.png|Top 25 Prize for Daily Top Blue Collectors.\nFile:Hivesticker_right_shining_diamond_fleuron.png|Top 25 Prize for Daily Top Blue Collectors.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]\n[[Category:Locations]]\n[[Category:Blue]]"
+    },
+    {
+      "id": 174959,
+      "title": "Daily Top White Pollen Collectors",
+      "redirect": false,
+      "revision": 440130,
+      "updated": "2025-12-25T02:46:47Z",
+      "source": "The '''Daily Top White Pollen Collectors''' is one of {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game. This leaderboard shows how much white [[pollen]] players have collected on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to 100th place. It resets every day at 12:00 AM CST.\n\nIf the player steps on the white pad in front of it, the message <span style=\"background-color:#0090BF; color:white;\">\"You've collected \"X\" White Pollen today \"</span> will appear.\n\n==Location==\nIt is located inside of the [[Petal Shop]], to the right of the [[All-Time Top White Collectors]] Leaderboard.\n\n==Prizes==\nIf the player has reached the top 10 by the end of the day, they will be awarded with the '''Basic White [[Sticker|Hive Skin]].'''\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|25}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hive_model_basic_white.png|Top 10 Prize for Daily Top White Collectors.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]\n[[Category:Locations]]\n[[Category:Colorless]]"
+    },
+    {
+      "id": 219061,
+      "title": "Daily Top Gummy Soldiers",
+      "redirect": false,
+      "revision": 432450,
+      "updated": "2025-05-03T11:09:43Z",
+      "source": "The '''Daily Top Gummy Soldiers''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how much [[Goo]] players have collected on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 1 by the end of the day, they will be awarded with the {{Cost|Glowering Gummy Bear Sticker|4=0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|50}}.<gallery>\nFile:Hivesticker glowering gummy bear.png|#1 Prize for Daily Top Gummy Soldiers.\n</gallery>{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219063,
+      "title": "Daily Top Nectar Collectors",
+      "redirect": false,
+      "revision": 432460,
+      "updated": "2025-05-03T11:10:03Z",
+      "source": "The '''Daily Top Nectar Collectors''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how much [[Nectar]] players have collected on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 5 by the end of the day, they will be awarded with the {{Cost|Dapper From Above Sticker|4=0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|25}}.\n<gallery>\nHivesticker dapper from above.png|Top 5 prize for Daily Top Nectar Collectors.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219066,
+      "title": "Daily Top Ant Exterminators",
+      "redirect": false,
+      "revision": 447925,
+      "updated": "2026-06-13T03:03:32Z",
+      "source": "The '''Daily Top Ant Exterminators''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows the highest [[Ant Challenge]] scores players have reached on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 25 by the end of the day, they will be awarded with the {{Cost|Ant Field Stamp Sticker|4=0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with a {{Cost|Ticket Voucher|||0}}.\n\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hivesticker ant field stamp.png|Top 100 Prize for Daily Top Ant Exterminators.\n</gallery>\n==Trivia==\n*This leaderboard shared a reward with the [[Daily Top Ant Field Collectors]] leaderboard.\n**These are the only leaderboards to have shared a sticker reward.\n\n{{MapNav}}\n[[Category:Leaderboards]]\n[[Category:Ant Challenge]]"
+    },
+    {
+      "id": 219067,
+      "title": "Daily Top Stick Bug Fighters",
+      "redirect": false,
+      "revision": 447926,
+      "updated": "2026-06-13T03:04:28Z",
+      "source": "The '''Daily Top Stick Bug Fighters''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows the highest [[Stick Bug Challenge]] scores players have reached on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nFor being in the top 5 when the leaderboard resets, you will be awarded with the {{Cost|Stick Cub|4=0}}.\n<gallery>\nFile:Stick_cub_thumbnail.png|Top 5 Prize for Daily Top Stick Bug Fighters.\n</gallery>\nIf the player has reached the top 100 by the end of the day, they will be awarded with a {{Cost|Ticket Voucher|||0}}.\n==Trivia==\n* The [[Updates|2024-10-13 update]] temporarily changed the requirement for obtaining the {{Cost|Stick Cub|4=0}} skin, awarding it to the users with the top 50 highest scores. It was changed back to the top 5 scores after the 2024-10-29 update.\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219068,
+      "title": "Daily Top Robo Bear Challenge Scores",
+      "redirect": false,
+      "revision": 447927,
+      "updated": "2026-06-13T03:05:07Z",
+      "source": "The '''Daily Top Robo Bear Challenge Scores''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows the highest [[Robo Bear Challenge]] scores players have reached on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 5 by the end of the day, they will be awarded with the {{Cost|Robo Cub|4=0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with a {{Cost|Ticket Voucher|||0}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:RoboCub.png|Top 5 Prize for Daily Top Robo Bear Challenge Scores.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]\n[[Category:Robo Bear Challenge]]"
+    },
+    {
+      "id": 219069,
+      "title": "Daily Top Damage to A Single Puffshroom",
+      "redirect": false,
+      "revision": 447929,
+      "updated": "2026-06-13T03:09:51Z",
+      "source": "The '''Daily Top Damage to A Single Puffshroom''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows the highest damage players have dealt to a single [[Puffshroom]] on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 10 by the end of the day, they will be awarded with a [[File:Hivesticker_black_truffle_mushroom.png|25x25px]] '''[[Sticker|Black Truffle Mushroom Sticker]]'''.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with a {{Cost|Ticket Voucher|||0}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hivesticker_black_truffle_mushroom.png|Top 10 Prize for Daily Top Damage to A Single Puffshroom.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219071,
+      "title": "Daily Top Sunflower Field Collectors",
+      "redirect": false,
+      "revision": 432474,
+      "updated": "2025-05-03T11:10:31Z",
+      "source": "The '''Daily Top Sunflower Field Collectors''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how much [[pollen]] players have collected in the [[Sunflower Field]] on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 25 by the end of the day, they will be awarded with the {{Cost|Sunflower Field Stamp Sticker|4=0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|25}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hivesticker_sunflower_field_stamp.png|Top 25 Prize for Daily Top Sunflower Field Collectors.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219072,
+      "title": "Daily Top Dandelion Field Collectors",
+      "redirect": false,
+      "revision": 437922,
+      "updated": "2025-09-17T16:03:58Z",
+      "source": "The '''Daily Top Dandelion Field Collectors''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how much [[pollen]] players have collected in the [[Dandelion Field]] on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 25 by the end of the day, they will be awarded with the {{Cost|Dandelion Field Stamp Sticker|4=0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|25}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hivesticker_dandelion_field_stamp.png|Top 25 Prize for Daily Top Dandelion Field Collectors.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219073,
+      "title": "Daily Top Mushroom Field Collectors",
+      "redirect": false,
+      "revision": 432458,
+      "updated": "2025-05-03T11:09:59Z",
+      "source": "The '''Daily Top Mushroom Field Collectors''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how much [[pollen]] players have collected in the [[Mushroom Field]] on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see the rankings of other players, all the way down to the 100th place. It resets every day at 12:00 AM MST.\n\n==Prizes==\nIf the player has reached the top 25 by the end of the day, they will be awarded with the {{Cost|Mushroom Field Stamp Sticker|4=0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|25}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hivesticker_mushroom_field_stamp.png|Top 25 Prize for Daily Top Mushroom Field Collectors.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219074,
+      "title": "Daily Top Blue Flower Field Collectors",
+      "redirect": false,
+      "revision": 432440,
+      "updated": "2025-05-03T11:09:23Z",
+      "source": "The '''Daily Top Blue Flower Field Collectors''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how much [[Pollen]] players have collected in the [[Blue Flower Field]] on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 25 by the end of the day, they will be awarded with the {{Cost|Blue Flower Field Stamp Sticker|4=0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|25}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hivesticker_blue_flower_field_stamp.png|Top 25 Prize for Daily Top Blue Flower Field Collectors.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219075,
+      "title": "Daily Top Clover Field Collectors",
+      "redirect": false,
+      "revision": 432443,
+      "updated": "2025-05-03T11:09:29Z",
+      "source": "The '''Daily Top Clover Field Collectors''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how much [[pollen]] players have collected in the [[Clover Field]] on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 25 by the end of the day, they will be awarded with the {{Cost|Clover Field Stamp Sticker|4=0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|25}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hivesticker_clover_field_stamp.png|Top 25 Prize for Daily Top Clover Field Collectors.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219076,
+      "title": "Daily Top Strawberry Field Collectors",
+      "redirect": false,
+      "revision": 432472,
+      "updated": "2025-05-03T11:10:27Z",
+      "source": "The '''Daily Top Strawberry Field Collectors''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how much [[pollen]] players have collected in the [[Strawberry Field]] on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 25 by the end of the day, they will be awarded with the {{Cost|Strawberry Field Stamp Sticker|4=0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|25}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hivesticker_strawberry_field_stamp.png|Top 25 Prize for Daily Top Strawberry Field Collectors.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219077,
+      "title": "Daily Top Spider Field Collectors",
+      "redirect": false,
+      "revision": 432469,
+      "updated": "2025-05-03T11:10:21Z",
+      "source": "The '''Daily Top Spider Field Collectors''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how much [[pollen]] players have collected in the [[Spider Field]] on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nFor being in the Top 25 when the leaderboard resets, you will be awarded with the {{Cost|Spider Field Stamp Sticker|4=0}}.\n\nFor being in the Top 100 when the leaderboard resets, you will be awarded with {{Cost|Ticket|25}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hivesticker spider field stamp.png|Top 25 Prize for Daily Top Spider Field Collectors.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219078,
+      "title": "Daily Top Bamboo Field Collectors",
+      "redirect": false,
+      "revision": 432439,
+      "updated": "2025-05-03T11:09:21Z",
+      "source": "The '''Daily Top Bamboo Field Collectors''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how much [[pollen]] players have collected in the [[Bamboo Field]] on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 25 by the end of the day, they will be awarded with the {{Cost|Bamboo Field Stamp Sticker|4=0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|25}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hivesticker_bamboo_field_stamp.png|Top 25 Prize for Daily Top Bamboo Field Collectors.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219079,
+      "title": "Daily Top Pineapple Patch Collectors",
+      "redirect": false,
+      "revision": 440064,
+      "updated": "2025-12-23T16:11:53Z",
+      "source": "The '''Daily Top Pineapple Patch Collectors''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how much [[pollen]] players have collected in the [[Pineapple Patch]] on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 25 by the end of the day, they will be awarded with the {{Cost|Pineapple Patch Stamp Sticker|4=0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|25}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hivesticker_pineapple_patch_stamp.png|Top 25 Prize for Daily Top Pineapple Patch Collectors.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219080,
+      "title": "Daily Top Stump Field Collectors",
+      "redirect": false,
+      "revision": 432473,
+      "updated": "2025-05-03T11:10:29Z",
+      "source": "The '''Daily Top Stump Field Collectors''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how much [[pollen]] players have collected in the [[Stump Field]] on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 25 by the end of the day, they will be awarded with the {{Cost|Stump Field Stamp Sticker|4=0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|25}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hivesticker_stump_field_stamp.png|Top 25 Prize for Daily Top Stump Field Collectors.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219081,
+      "title": "Daily Top Cactus Field Collectors",
+      "redirect": false,
+      "revision": 432442,
+      "updated": "2025-05-03T11:09:27Z",
+      "source": "The '''Daily Top Cactus Field Collectors''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how much [[pollen]] players have collected in the [[Cactus Field]] on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 25 by the end of the day, they will be awarded with the {{Cost|Cactus Field Stamp Sticker|4=0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|25}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hivesticker_cactus_field_stamp.png|Top 25 Prize for Daily Top Cactus Field Collectors.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219082,
+      "title": "Daily Top Pumpkin Patch Collectors",
+      "redirect": false,
+      "revision": 432464,
+      "updated": "2025-05-03T11:10:11Z",
+      "source": "The '''Daily Top Pumpkin Patch Collectors''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how much [[pollen]] players have collected in the [[Pumpkin Patch]] on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 25 by the end of the day, they will be awarded with the {{Cost|Pumpkin Patch Stamp Sticker|4=0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|25}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hivesticker_pumpkin_patch_stamp.png|Top 25 Prize for Daily Top Pumpkin Patch Collectors.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219083,
+      "title": "Daily Top Pine Tree Forest Collectors",
+      "redirect": false,
+      "revision": 432462,
+      "updated": "2025-05-03T11:10:07Z",
+      "source": "The '''Daily Top Pine Tree Forest Collectors''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how much [[pollen]] players have collected in the [[Pine Tree Forest]] on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 25 by the end of the day, they will be awarded with the {{Cost|Pine Tree Forest Stamp Sticker|4=0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|25}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hivesticker_pine_tree_forest_stamp.png|Top 25 Prize for Daily Top Pine Tree Forest Collectors.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219084,
+      "title": "Daily Top Rose Field Collectors",
+      "redirect": false,
+      "revision": 437214,
+      "updated": "2025-08-20T19:45:56Z",
+      "source": "The '''Daily Top Rose Field Collectors''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how much [[pollen]] players have collected in the [[Rose Field]] on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nFor being in the top 25 when the leaderboard resets, you will be awarded with the {{Cost|Rose Field Stamp Sticker|4=0}}.\n\nFor being in the top 100 when the leaderboard resets, you will be awarded with {{Cost|Ticket|25}}.\n<gallery>\nFile:Hivesticker_rose_field_stamp.png|Top 100 Prize for Daily Top Rose Field Collectors.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219085,
+      "title": "Daily Top Hub Field Collectors",
+      "redirect": false,
+      "revision": 432454,
+      "updated": "2025-05-03T11:09:51Z",
+      "source": "The '''Daily Top Hub Field Collectors''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how much [[pollen]] players have collected in the [[Hub Field]] on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 25 by the end of the day, they will be awarded with the {{Cost|Hub Field Stamp Sticker|4=0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|25}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hivesticker_hub_field_stamp.png|Top 25 Prize for Daily Top Hub Field Collectors.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219086,
+      "title": "Daily Top Mountain Top Field Collectors",
+      "redirect": false,
+      "revision": 432457,
+      "updated": "2025-05-03T11:09:57Z",
+      "source": "The '''Daily Top Mountain Top Field Collectors''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how much [[pollen]] players have collected in the [[Mountain Top Field]] on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 25 by the end of the day, they will be awarded with the {{Cost|Mountain Top Field Stamp Sticker|4=0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|25}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hivesticker_mountain_top_field_stamp.png|Top 25 Prize for Daily Top Mountain Top Field Collectors.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219087,
+      "title": "Daily Top Pepper Patch Collectors",
+      "redirect": false,
+      "revision": 432461,
+      "updated": "2025-05-03T11:10:05Z",
+      "source": "The '''Daily Top Pepper Patch Collectors''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how much [[pollen]] players have collected in the [[Pepper Patch]] on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 25 by the end of the day, they will be awarded with the {{Cost|Pepper Patch Stamp Sticker|4=0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|25}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hivesticker_pepper_patch_stamp.png|Top 25 Prize for Daily Top Pepper Patch Collectors.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219088,
+      "title": "Daily Top Coconut Field Collectors",
+      "redirect": false,
+      "revision": 432444,
+      "updated": "2025-05-03T11:09:31Z",
+      "source": "The '''Daily Top Coconut Field Collectors''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how much [[pollen]] players have collected in the [[Coconut Field]] on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 25 by the end of the day, they will be awarded with the {{Cost|Coconut Field Stamp Sticker|4=0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|25}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hivesticker_coconut_field_stamp.png|Top 25 Prize for Daily Top Coconut Field Collectors.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219089,
+      "title": "Daily Top Common Bee Pollen Collectors",
+      "redirect": false,
+      "revision": 432445,
+      "updated": "2025-05-03T11:09:33Z",
+      "source": "The '''Daily Top Common Bee Pollen Collectors''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how much [[pollen]] players have collected with only [[Bees/Common|Common Bees]] on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 5 by the end of the day, they will be awarded with the '''Round Basic Bee [[Sticker]]'''.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|50}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hivesticker_round_basic_bee.png|Top 5 Prize for Daily Top Common Bee Pollen Collectors.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219090,
+      "title": "Daily Top Rare Bee Pollen Collectors",
+      "redirect": false,
+      "revision": 432465,
+      "updated": "2025-05-03T11:10:13Z",
+      "source": "The '''Daily Top Rare Bee Pollen Collectors''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how much [[Pollen]] players have collected with only [[Bees/Rare|Rare Bees]] on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 25 by the end of the day, they will be awarded with a {{Cost|Gifted Mythic Egg|4=0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|25}}.\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219091,
+      "title": "Daily Top Epic Bee Pollen Collectors",
+      "redirect": false,
+      "revision": 432448,
+      "updated": "2025-05-03T11:09:39Z",
+      "source": "The '''Daily Top Epic Bee Pollen Collectors''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how much [[Pollen]] players have collected with only [[Bees/Epic|Epic Bees]] on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 25 by the end of the day, they will be awarded with a {{Cost|Gifted Gold Egg|4=0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|25}}.\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219092,
+      "title": "Daily Top Legendary Bee Pollen Collectors",
+      "redirect": false,
+      "revision": 432455,
+      "updated": "2025-05-03T11:09:53Z",
+      "source": "The '''Daily Top Legendary Bee Pollen Collectors''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how much [[Pollen]] players have collected with only [[Bees/Legendary|Legendary Bees]] on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 25 by the end of the day, they will be awarded with a {{Cost|Gifted Silver Egg|4=0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|25}}.\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219093,
+      "title": "Daily Top Mythic Bee Pollen Collectors",
+      "redirect": false,
+      "revision": 432459,
+      "updated": "2025-05-03T11:10:01Z",
+      "source": "The '''Daily Top Mythic Bee Pollen Collectors''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how much [[Pollen]] players have collected with only [[Bees/Mythic|Mythic Bees]] on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 5 by the end of the day, they will be awarded with the '''Mythic M [[Sticker]]'''.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|25}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hivesticker mythic m.png|Top 5 Prize for Daily Top Mythic Bee Pollen Collectors.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219094,
+      "title": "Daily Top Bomb Pollen Collectors",
+      "redirect": false,
+      "revision": 433651,
+      "updated": "2025-06-08T22:49:53Z",
+      "source": "{{RemovedContent}}\nThe '''Daily Top Bomb Pollen Collectors''' was, at the time, one of the 66 [[leaderboards]] in the game, and was only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard showed how much [[Pollen]] players had collected with only [[Ability Tokens#Bomb|Bomb Abilities]] on that day. It showed 10 leaderboard positions at a time. The player could scroll down the leaderboard to see more players, all the way to the 100th place. It reset every day at 12:00 AM CST.\n\n==Prizes==\nFor being in the Top 100 when the leaderboard reset, you would've been awarded with the '''Bomber Bee Bear [[Sticker]]'''.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hivesticker_bomber_bee_bear.png|Top 100 Prize for Daily Top Bomb Pollen Collectors.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219095,
+      "title": "Daily Top Buzz Bomb Pollen Collectors",
+      "redirect": false,
+      "revision": 432441,
+      "updated": "2025-05-03T11:09:25Z",
+      "source": "The '''Daily Top Buzz Bomb Pollen Collectors''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how much [[pollen]] players have collected with only [[Ability Tokens#Bomb|Buzz Bombs]] on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 10 by the end of the day, they will be awarded with the {{Cost|Basic Black Hive Skin|4=0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|25}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hive model basic black.png|Top 10 prize for Daily Top Buzz Bomb Pollen Collectors.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219098,
+      "title": "Daily Top Haste Token Collectors",
+      "redirect": false,
+      "revision": 432451,
+      "updated": "2025-05-03T11:09:45Z",
+      "source": "The '''Daily Top Haste Token Collectors''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how many [[Ability Tokens#Haste|Haste Tokens]] players have collected on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 25 by the end of the day, they will be awarded with the {{Cost|Basic Pink Hive Skin|4=1}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|50}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:hive_model_basic_pink.png|Top 25 Prize for Daily Top Haste Token Collectors.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219099,
+      "title": "Daily Top Sprout Token Collectors",
+      "redirect": false,
+      "revision": 432470,
+      "updated": "2025-05-03T11:10:23Z",
+      "source": "The '''Daily Top Sprout Token Collectors''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how many tokens players have collected from [[Sprout]]s on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 25 by the end of the day, they will be awarded with the {{Cost|Basic Green Hive Skin|4=1}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|50}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:hive_model_basic_green.png|Top 25 Prize for Daily Top Sprout Token Collectors.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219100,
+      "title": "Daily Top Honey Gift Receivers",
+      "redirect": false,
+      "revision": 432452,
+      "updated": "2025-05-03T11:09:47Z",
+      "source": "The '''Daily Top Honey Gift Receivers''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how many [[Ability Tokens#Honey Gift|Honey Gift Tokens]] players have collected on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 25 by the end of the day, they will be awarded with a {{Cost|Gifted Diamond Egg|4=0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|50}}.\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219101,
+      "title": "Daily Top Memory Matchers",
+      "redirect": false,
+      "revision": 432456,
+      "updated": "2025-05-03T11:09:55Z",
+      "source": "The '''Daily Top Memory Matchers''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how many successful matches players have made in the various [[Memory Match]]es on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 25 by the end of the day, they will be awarded with a {{Cost|Mythic Egg|4=0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|50}}.\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219102,
+      "title": "Daily Top Firefly Chasers",
+      "redirect": false,
+      "revision": 435019,
+      "updated": "2025-07-20T15:33:33Z",
+      "source": "The '''Daily Top Firefly Chasers''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows how many [[fireflies]] players bump into on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 25 by the end of the day, they will be awarded with the '''Glowing Smile [[Sticker]]'''.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|50}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hivesticker_glowing_smile.png|Top 25 Prize for Daily Top Firefly Chasers.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219226,
+      "title": "Daily Top Ant Field Collectors",
+      "redirect": false,
+      "revision": 433969,
+      "updated": "2025-06-18T03:54:25Z",
+      "source": "{{RemovedContent}}\nThe '''Daily Top Ant Field Collectors''' was, at the time, one of the 66 [[leaderboards]] in the game. Unlike other leaderboards, it did not appear in the [[System Page]], nor anywhere else in-game. This leaderboard measured how much [[pollen]] players had collected in the [[Ant Field]] that day. It reset every day at 12:00 AM CST.\n\n==Prizes==\nIf the player had reached the top 100 by the end of the day, they would be awarded with the {{Cost|Ant Field Stamp Sticker|4=0}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hivesticker ant field stamp.png|Top 100 Prize for Daily Top Ant Field Collectors.\n</gallery>\n\n==Trivia==\n* This and the Brick Field Leaderboards were the only leaderboards not to be displayed anywhere in the game.\n* This was the fourth leaderboard to be removed, the rest being the [[Most Commando Captures]], [[Highest Snowbear Level]] and [[Highest Robo Party Cake Rank]] leaderboard.\n* This leaderboard shares a reward with the [[Top Ant Exterminators]] leaderboard.\n** These are the only leaderboards to have shared rewards.\n\n[[Category:Leaderboards]]\n[[Category:Ant Challenge]]"
+    },
+    {
+      "id": 219814,
+      "title": "Daily Top Retro Swarm Hive Defenders",
+      "redirect": false,
+      "revision": 447928,
+      "updated": "2026-06-13T03:06:09Z",
+      "source": "The '''Daily Top Retro Swarm Hive Defenders''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows the highest [[Retro Swarm Challenge]] scores players have reached on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 25 by the end of the day, they will be awarded with a {{Cost|Turpentine|||0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with a {{Cost|Ticket Voucher|||0}}.\n\n{{MapNav}}\n[[Category:Leaderboards]]\n[[Category:Retro Swarm Challenge]]"
+    },
+    {
+      "id": 219816,
+      "title": "Daily Top Aphid Exterminators",
+      "redirect": false,
+      "revision": 448354,
+      "updated": "2026-07-12T16:34:23Z",
+      "source": "The '''Daily Top Aphid Exterminators''' is one of the {{WikiVariables|LeaderboardCount}} [[leaderboards]] in the game, and is only viewable via the Global Leaderboards menu in the [[System Page]]. This leaderboard shows the number of [[aphid]]s players have killed on that day. It shows 10 leaderboard positions at a time. The player can scroll down the leaderboard to see more players, all the way to the 100th place. It resets every day at 12:00 AM CST.\n\n==Prizes==\nIf the player has reached the top 5 by the end of the day, they will be awarded with the {{Cost|Wavy Cyan Hive Skin|4=0}}.\n\nIf the player has reached the top 100 by the end of the day, they will be awarded with {{Cost|Ticket|50}}.\n<gallery widths=\"185\" hideaddbutton=\"true\">\nFile:Hive model wavy cyan.png|Top 5 prize for Daily Top Apid Exterminators.\n</gallery>\n\n{{MapNav}}\n[[Category:Leaderboards]]"
+    },
+    {
+      "id": 219822,
+      "title": "Daily Top Blue Collectors",
+      "redirect": true,
+      "revision": 414844,
+      "updated": "2024-06-29T04:16:41Z",
+      "source": "#REDIRECT [[Daily Top Blue Pollen Collectors]]"
+    },
+    {
+      "id": 219828,
+      "title": "Daily Top Red Collectors",
+      "redirect": true,
+      "revision": 414856,
+      "updated": "2024-06-29T04:17:00Z",
+      "source": "#REDIRECT [[Daily Top Red Pollen Collectors]]"
+    },
+    {
+      "id": 219834,
+      "title": "Daily Top White Collectors",
+      "redirect": true,
+      "revision": 414868,
+      "updated": "2024-06-29T04:17:24Z",
+      "source": "#REDIRECT [[Daily Top White Pollen Collectors]]"
+    },
+    {
+      "id": 221803,
+      "title": "Daily Top Red Brick Field Collectors",
+      "redirect": false,
+      "revision": 442314,
+      "updated": "2026-01-08T03:22:48Z",
+      "source": "{{RemovedContent}}\nThe '''Daily Top Red Brick Field Collectors''' was, at the time, one of the 66 [[leaderboards]] in the game. Unlike other leaderboards, it did not appear in the [[System Page]], nor anywhere else in-game. This leaderboard measured how much [[pollen]] players had collected in the [[Red Brick Field]] that day. It reset every day at 12:00 AM CST.\n==Prizes==\nIf the player had reached the top 100 by the end of the day, they would be awarded with the {{Cost|Ticket|25}}<!--fact check potentially-->.\n==Trivia==\n* This, along with the other Brick Field collector leaderboards, and the [[Daily Top Ant Field Collectors]] were the only leaderboards not to be displayed anywhere in the game.\n* This was tied to be the fourth leaderboard to be removed, tied with the aforementioned leaderboards, and the rest being the [[Most Commando Captures]], [[Highest Snowbear Level]] and [[Highest Robo Party Cake Rank]] leaderboard.\n\n[[Category:Leaderboards]]\n[[Category:Removed Content]]\n[[Category:Retro Swarm Challenge]]"
+    },
+    {
+      "id": 221804,
+      "title": "Daily Top Blue Brick Field Collectors",
+      "redirect": false,
+      "revision": 442312,
+      "updated": "2026-01-08T03:22:23Z",
+      "source": "{{RemovedContent}}\nThe '''Daily Top Blue Brick Field Collectors''' was, at the time, one of the 66 [[leaderboards]] in the game. Unlike other leaderboards, it did not appear in the [[System Page]], nor anywhere else in-game. This leaderboard measured how much [[pollen]] players had collected in the [[Retro Swarm Challenge|Blue Brick Field]] that day. It reset every day at 12:00 AM CST.\n==Prizes==\nIf the player had reached the top 100 by the end of the day, they would be awarded with the {{Cost|Ticket|25}}<!--fact check potentially-->.\n==Trivia==\n* This, along with the other Brick Field collector leaderboards, and the [[Daily Top Ant Field Collectors]] was the only leaderboard not to be displayed anywhere in the game.\n* This was tied to be the fourth leaderboard to be removed, tied with the aforementioned leaderboards, and the rest being the [[Most Commando Captures]], [[Highest Snowbear Level]] and [[Highest Robo Party Cake Rank]] leaderboard.\n\n[[Category:Leaderboards]]\n[[Category:Removed Content]]\n[[Category:Retro Swarm Challenge]]"
+    },
+    {
+      "id": 221805,
+      "title": "Daily Top White Brick Field Collectors",
+      "redirect": false,
+      "revision": 442315,
+      "updated": "2026-01-08T03:22:58Z",
+      "source": "{{RemovedContent}}\nThe '''Daily Top White Brick Field Collectors''' was, at the time, one of the 66 [[leaderboards]] in the game. Unlike other leaderboards, it did not appear in the [[System Page]], nor anywhere else in-game. This leaderboard measured how much [[pollen]] players had collected in the [[White Brick Field]] that day. It reset every day at 12:00 AM CST.\n==Prizes==\nIf the player had reached the top 100 by the end of the day, they would be awarded with the {{Cost|Ticket|25}}<!--fact check potentially-->.\n==Trivia==\n* This, along with the other Brick Field collector leaderboards, and the [[Daily Top Ant Field Collectors]] were the only leaderboards not to be displayed anywhere in the game.\n* This was tied to be the fourth leaderboard to be removed, tied with the aforementioned leaderboards, and the rest being the [[Most Commando Captures]], [[Highest Snowbear Level]] and [[Highest Robo Party Cake Rank]] leaderboard.\n\n[[Category:Leaderboards]]\n[[Category:Removed Content]]\n[[Category:Retro Swarm Challenge]]"
+    },
+    {
+      "id": 221806,
+      "title": "Daily Top Mixed Brick Field Collectors",
+      "redirect": false,
+      "revision": 442313,
+      "updated": "2026-01-08T03:22:39Z",
+      "source": "{{RemovedContent}}\nThe '''Daily Top Mixed Brick Field Collectors''' was, at the time, one of the 66 [[leaderboards]] in the game. Unlike other leaderboards, it did not appear in the [[System Page]], nor anywhere else in-game. This leaderboard measured how much [[pollen]] players had collected in the [[Mixed Brick Field]] that day. It reset every day at 12:00 AM CST.\n==Prizes==\nIf the player had reached the top 100 by the end of the day, they would be awarded with the {{Cost|Ticket|25}}<!--fact check potentially-->.\n==Trivia==\n* This, along with the other Brick Field collector leaderboards, and the [[Daily Top Ant Field Collectors]] were the only leaderboards not to be displayed anywhere in the game.\n* This was tied to be the fourth leaderboard to be removed, tied with the aforementioned leaderboards, and the rest being the [[Most Commando Captures]], [[Highest Snowbear Level]] and [[Highest Robo Party Cake Rank]] leaderboard.\n\n[[Category:Leaderboards]]\n[[Category:Removed Content]]\n[[Category:Retro Swarm Challenge]]"
+    }
+  ]
+}

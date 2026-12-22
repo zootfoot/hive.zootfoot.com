@@ -1,0 +1,457 @@
+{
+  "ids": [
+    189182,
+    22485,
+    189189,
+    219131,
+    1409,
+    189190,
+    10144,
+    638,
+    69,
+    189191,
+    218447,
+    71,
+    223680,
+    223745,
+    223744,
+    223749,
+    223748,
+    223747,
+    223742,
+    223746,
+    189193,
+    216047,
+    181220,
+    1480,
+    143327,
+    1370,
+    64740,
+    1743,
+    18448,
+    126132,
+    1754,
+    189194,
+    136701,
+    83773,
+    223650,
+    222702,
+    221850,
+    221917,
+    223070,
+    221352,
+    219692,
+    221141,
+    189195,
+    222025,
+    219663,
+    221156,
+    215675,
+    207317,
+    211615,
+    64580
+  ],
+  "fetched": "2026-12-13T00:56:37.907046+00:00",
+  "pages": [
+    {
+      "id": 69,
+      "title": "Category:Help",
+      "redirect": false,
+      "revision": 448123,
+      "updated": "2026-06-29T07:13:16Z",
+      "source": "'''For a full list of help pages, see [[w:c:community:Help:Contents|Help:Contents]],''' which includes help pages shared across Fandom.\n[[Category:{{SITENAME}}]]"
+    },
+    {
+      "id": 71,
+      "title": "Category:Images",
+      "redirect": false,
+      "revision": 293026,
+      "updated": "2020-07-31T19:47:10Z",
+      "source": "'''Images''' on {{SITENAME}}.\n[[Category:{{SITENAME}}]]"
+    },
+    {
+      "id": 638,
+      "title": "Category:Hats",
+      "redirect": false,
+      "revision": 448296,
+      "updated": "2026-07-12T16:11:33Z",
+      "source": "This category houses all pages about '''hats''' (or in most cases, '''masks'''), which is a sub-category of [[:Category:Accessories|accessories]]. This type of accessory is worn on the player's head. Each hat/mask can be [[Crafting|crafted]] with [[honey]] and other various materials. Hats give out a variety of boosts that are unique to them.\n\nSome hats have [[Passive Abilities|passive abilities]]. For example, the [[Honey Mask]] has [[Passive Abilities#Coin Scatter|Coin Scatter]]. Some hats can have 2 passive abilities if one is unlocked from another hat. For example, the player can have the Ignite passive on the [[Demon Mask]] if they own the [[Fire Mask]].\n<!--\n{| class=\"fandom-table\"\n!'''Stat'''\n!'''{{I|Demon Mask}}[[Demon Mask]]'''\n!'''{{I|Diamond Mask}}[[Diamond Mask]]'''\n!'''{{I|Gummy Mask}}[[Gummy Mask]]'''\n!'''{{I|Fire Mask}}[[Fire Mask]]'''\n!'''{{I|Honey Mask}}[[Honey Mask]]'''\n!'''{{I|Bubble Mask}}[[Bubble Mask]]'''\n|-\n!Cost\n|{{Cost|Honey|5B}}<br>{{Cost|Stinger|500}}<br>{{Cost|Red Extract|250}}<br>{{Cost|Enzymes|150}}<br>{{Cost|Glue|100}}<br>{{Cost|Invigorating Vial|1}}\n|{{Cost|Honey|5B}}<br>{{Cost|Blue Extract|250}}<br>{{Cost|Oil|150}}<br>{{Cost|Glitter|100}}<br>{{Cost|Diamond Egg|5}}<br>{{Cost|Comforting Vial|1}}\n|{{Cost|Honey|5B}}<br>{{Cost|Glue|250}}<br>{{Cost|Enzymes|100}}<br>{{Cost|Oil|100}}<br>{{Cost|Glitter|100}}<br>{{Cost|Satisfying Vial|1}}\n|{{Cost|Honey|100M}}<br>{{Cost|Strawberry|500}}<br>{{Cost|Red Extract|50}}<br>{{Cost|Enzymes|25}}<br>{{Cost|Glue|15}}\n|{{Cost|Honey|100M}}<br>{{Cost|Treat|9999}}<br>{{Cost|Oil|50}}<br>{{Cost|Enzymes|25}}<br>{{Cost|Gold Egg|5}}\n|{{Cost|Honey|100M}}<br>{{Cost|Blueberry|500}}<br>{{Cost|Blue Extract|50}}<br>{{Cost|Oil|25}}<br>{{Cost|Glitter|15}}\n|-\n!Defense\n| +35%\n| +35%\n| +30%\n| +35%\n| +30%\n| +30%\n|-\n!Capacity\n|x1.5 \n|x3 \n|x1.5 \n|x1.5\n|x1.25\n|x1.5\n|-\n![[Instant Conversion]]\n| +20% Red\n| +15% Blue\n| +10% Goo\n| +15% Red\n|\n|\n|-\n!Pollen (Color)\n|x1.5 Red \n|x1.5 Blue \n|x1.25 White \n|x1.5 Red\n|\n|x1.5 Blue\n|-\n!Pollen\n| +25%\n| +25%\n| +25%\n|\n| +25%<br>+25% Bee Gather Pollen\n|\n|-\n!Field Capacity\n|x1.5 Red\n|\n|x1.5 White\n|\n|\n|x1.25 Blue\n|-\n![[Bee Attack]]\n| +25% \n|\n|\n| +15%\n|\n|\n|-\n!Bee Ability Rate\n| +20% \n| +20%\n| +20% \n| +15%\n| +15%\n| +15%\n|-\n!Ability bonus\n|x1.25 Flame Pollen<br>\n+50% Instant Flame Conversion\n|x1.5 Bubble Pollen\n|\n| +50% Instant Flame Conversion\n|\n|x1.25 Bubble Pollen\n|-\n![[Passive Abilities|Passives]]\n|Ignite (Needs Fire Mask)<br>X-Flame\n|Bubble Bombs (Needs Bubble Mask)<br>Diamond Drain\n|Coin Scatter (Needs Honey Mask)<br>Gummy Morph\n|Ignite\n|Coin Scatter\n|Bubble Bombs\n|-\n!Special\n|\n|\n| +75% Goo\n|\n| +80 Convert Amount<br>\n+50% Honey from Tokens\n|\n|}\n-->\n[[Category:Items]]\n[[Category:Accessories]]"
+    },
+    {
+      "id": 1370,
+      "title": "Category:Legendary",
+      "redirect": false,
+      "revision": 448297,
+      "updated": "2026-07-12T16:11:55Z",
+      "source": "[[Category:Bees]]"
+    },
+    {
+      "id": 1409,
+      "title": "Category:Guards",
+      "redirect": false,
+      "revision": 369111,
+      "updated": "2022-01-21T17:36:39Z",
+      "source": "This category houses all pages about '''guards'''. Guards are a type of [[:Category:Accessories|accessory]] worn on the player's shoulders. Some guards are worn on the left shoulder, while others are worn on the right shoulder. This allows the player to wear two types of guards at once.\n\nGuards gives the player numerous buffs like any other accessory. All guards grant extra [[System Page#Capacity Multiplier|capacity]] to the player. There are currently 12 guards in the game.\n\n[[Category:Items]]\n[[Category:Accessories]]"
+    },
+    {
+      "id": 1480,
+      "title": "Category:Items",
+      "redirect": false,
+      "revision": 448179,
+      "updated": "2026-07-09T17:23:32Z",
+      "source": "{{Main|Items}}\n[[Category:Bee Swarm Simulator]]"
+    },
+    {
+      "id": 1743,
+      "title": "Category:Machines",
+      "redirect": false,
+      "revision": 448298,
+      "updated": "2026-07-12T16:11:57Z",
+      "source": "This category houses all topics about the '''machines''' in the game. The main purpose for machines is to give the player various [[:Category:Consumables|consumables]], boosts, transport the player quickly to different parts of the map, summon events, or generate different types of [[amulet]]s. This also houses the sub-category of [[:Category:Dispenser|dispensers]].\n[[Category:Locations]]"
+    },
+    {
+      "id": 1754,
+      "title": "Category:Mobs",
+      "redirect": false,
+      "revision": 448181,
+      "updated": "2026-07-09T17:23:38Z",
+      "source": "{{Main|Mobs}}\n[[Category:Bee Swarm Simulator]]"
+    },
+    {
+      "id": 10144,
+      "title": "Category:Gummy Invasion",
+      "redirect": false,
+      "revision": 378281,
+      "updated": "2022-03-24T09:29:13Z",
+      "source": "'''Gummy Invasion''' was an event introduced in the [[Updates#5-26-2018|May 26th, 2018 update]]. It brought [[Goo]], [[Gumdrops]], and [[Gummy Bee]] into the game.  The event lasted approximately one month.\n[[Category:Events]]\n[[Category:Goo]]"
+    },
+    {
+      "id": 18448,
+      "title": "Category:Mechanics",
+      "redirect": false,
+      "revision": 448180,
+      "updated": "2026-07-09T17:23:35Z",
+      "source": "{{Main|Mechanics}}\n[[Category:Bee Swarm Simulator]]\n[[Category:Gameplay]]"
+    },
+    {
+      "id": 22485,
+      "title": "Category:Gliding Tools",
+      "redirect": false,
+      "revision": 421165,
+      "updated": "2024-09-19T10:54:42Z",
+      "source": "'''Gliding Tools''' are [[items]] that allow the player to glide through the air, which makes multiple [[royal jelly]] and [[ticket]] tokens that are scattered across the map obtainable. They also let the player get around the map easily, with the help of cannons.\n\nThere are currently two gliding tools in the game: the [[Parachute]] (which is sold at the [[Pro Shop]]), and the [[Glider]] (which is sold at the [[Mountain Top Shop]]).\n\n[[Category:Items]]\n[[Category:Accessories]]"
+    },
+    {
+      "id": 64580,
+      "title": "Category:Quest Bees",
+      "redirect": false,
+      "revision": 434286,
+      "updated": "2025-06-27T14:05:12Z",
+      "source": "'''Quest bees''' are similar to [[bears]] such as [[Black Bear]] and [[Mother Bear]], but they are [[bees]]. These bees consist of [[Gifted Riley Bee]], [[Gifted Bucko Bee]],  [[Honey Bee (NPC)|Honey Bee]], and [[Digital Bee (NPC)|Digital Bee]]. Currently, all quest bees are [[Bees/Epic|Epic bees]] except for Digital Bee.\n\nUnlike quest bears, quest bees can't talk to players without the help of a [[translator]]. The only exception to this is the Honey Bee NPC.\n\nQuest bees give an infinite number of [[quests]] that continuously ramp up in difficulty. (Except Digital Bee, who  only gives three quests.)\n[[Category:Bees]]\n[[Category:NPC]]\n[[Category:Quest Giver]]"
+    },
+    {
+      "id": 64740,
+      "title": "Category:Locations",
+      "redirect": false,
+      "revision": 450281,
+      "updated": "2026-11-08T14:53:49Z",
+      "source": "This category houses every single physical '''location''' that can be accessed in the game. This includes dispensers in HQs, [[fields]], shops, gates, and more.   \n[[Category:Bee Swarm Simulator]]"
+    },
+    {
+      "id": 83773,
+      "title": "Category:NPC",
+      "redirect": false,
+      "revision": 373238,
+      "updated": "2022-02-15T06:34:41Z",
+      "source": "This category houses all pages about '''NPCs'''. NPC is short for non-playable character. Most NPCs have dialogue and give out [[quests]], or in the case of [[Stick Bug]], can be used to activate the [[Stick Bug Challenge]]. A couple have no purpose, and are purely cosmetic.\nHostile creatures are not included, as they are considered [[mobs]].\n[[Category:Bee Swarm Simulator]]"
+    },
+    {
+      "id": 126132,
+      "title": "Category:Mini Bosses",
+      "redirect": false,
+      "revision": 448488,
+      "updated": "2026-07-12T17:53:38Z",
+      "source": "'''Mini Bosses''' is a sub-category of [[mobs]]. Mobs in this category don't necessarily fit the requirements of a [[:Category:Bosses|boss]] but they exhibit a special property that doesn't fit normal mob requirements either.\n[[Category:Mobs]]"
+    },
+    {
+      "id": 136701,
+      "title": "Category:Mythic",
+      "redirect": false,
+      "revision": 257339,
+      "updated": "2020-05-07T15:23:21Z",
+      "source": "[[Category:Bees]]"
+    },
+    {
+      "id": 143327,
+      "title": "Category:Leaderboards",
+      "redirect": false,
+      "revision": 434101,
+      "updated": "2025-06-19T20:37:08Z",
+      "source": "This category houses all the [[leaderboards]] that can be found within the game. Currently, there are {{WikiVariables|LeaderboardCount}} leaderboards and 7 currently removed leaderboards.\n[[Category:Locations]]\n[[Category:Community]]"
+    },
+    {
+      "id": 181220,
+      "title": "Category:Inventory",
+      "redirect": false,
+      "revision": 448194,
+      "updated": "2026-07-12T15:36:47Z",
+      "source": "This category houses all pages about '''inventory items''', which is a sub-category of [[items]]. This type of item is accessible through the inventory. There are currently 65 <!-- need better way to tally. For reference, this statistic ignored: individual eggs/drives/treats/jellies (inc. Star Jelly), beequip case and sprinkler builder, beequips, removed items (eviction and plastic egg). imo the individuals mentioned at the start should count per item --> inventory items that can be obtained. \n\n[[Category:Items]]"
+    },
+    {
+      "id": 189182,
+      "title": "Category:General wiki templates",
+      "redirect": false,
+      "revision": 448295,
+      "updated": "2026-07-12T16:11:28Z",
+      "source": "[[Category:Templates]]"
+    },
+    {
+      "id": 189189,
+      "title": "Category:Goo",
+      "redirect": false,
+      "revision": 293072,
+      "updated": "2020-07-31T20:20:48Z",
+      "source": "Content related to the '''[[Goo]]''' game mechanic.\n[[Category:Mechanics]]"
+    },
+    {
+      "id": 189190,
+      "title": "Category:Guides",
+      "redirect": false,
+      "revision": 293074,
+      "updated": "2020-07-31T20:21:31Z",
+      "source": "[[Category:Bee Swarm Simulator Wiki]]"
+    },
+    {
+      "id": 189191,
+      "title": "Category:Hidden categories",
+      "redirect": false,
+      "revision": 293075,
+      "updated": "2020-07-31T20:21:45Z",
+      "source": "[[Category:Bee Swarm Simulator Wiki]]"
+    },
+    {
+      "id": 189193,
+      "title": "Category:Indexed pages",
+      "redirect": false,
+      "revision": 293079,
+      "updated": "2020-07-31T20:22:51Z",
+      "source": "[[Category:Bee Swarm Simulator Wiki]]"
+    },
+    {
+      "id": 189194,
+      "title": "Category:Multiplayer Bosses",
+      "redirect": false,
+      "revision": 448299,
+      "updated": "2026-07-12T16:12:00Z",
+      "source": "[[Category:Bosses]]\nThis category includes [[:Category:Bosses|bosses]] and [[:Category:Mini Bosses|mini bosses]] that can be attacked by any player's [[bees]]."
+    },
+    {
+      "id": 189195,
+      "title": "Category:Pages with broken file links",
+      "redirect": false,
+      "revision": 342652,
+      "updated": "2021-04-05T13:00:31Z",
+      "source": "[[Category:Bee Swarm Simulator Wiki]]"
+    },
+    {
+      "id": 207317,
+      "title": "Category:Permanent Beequip",
+      "redirect": false,
+      "revision": 440480,
+      "updated": "2025-12-26T18:59:15Z",
+      "source": "This category houses items known as '''permanent beequips''' prior to their removal. Due to the addition of beequip trading, permanent beequips lost their function and had their unique function removed.\n[[Category:Beesmas]]\n[[Category:Beequips]]"
+    },
+    {
+      "id": 211615,
+      "title": "Category:Planter",
+      "redirect": false,
+      "revision": 448182,
+      "updated": "2026-07-09T17:23:42Z",
+      "source": "{{Main|Planter}}"
+    },
+    {
+      "id": 215675,
+      "title": "Category:Passive Mobs",
+      "redirect": false,
+      "revision": 403039,
+      "updated": "2023-10-05T02:25:09Z",
+      "source": "{{Stub}}\n'''Passive Mobs''' are mobs that can't be attacked, often summoned naturally or though events.\n[[Category:Mobs]]"
+    },
+    {
+      "id": 216047,
+      "title": "Category:Interactive Maps",
+      "redirect": false,
+      "revision": 396212,
+      "updated": "2023-03-19T19:44:30Z",
+      "source": ""
+    },
+    {
+      "id": 218447,
+      "title": "Category:Hive Hub",
+      "redirect": false,
+      "revision": 448178,
+      "updated": "2026-07-09T17:23:28Z",
+      "source": "{{Main|Hive Hub}}\n[[Category:Locations]]"
+    },
+    {
+      "id": 219131,
+      "title": "Category:Groups",
+      "redirect": false,
+      "revision": 408755,
+      "updated": "2024-02-18T20:48:00Z",
+      "source": "This category houses all '''groups''' related to Bee Swarm Simulator.\n[[Category:Bee Swarm Simulator]]"
+    },
+    {
+      "id": 219663,
+      "title": "Category:Pages with non-numeric formatnum arguments",
+      "redirect": false,
+      "revision": 412320,
+      "updated": "2024-06-12T03:35:20Z",
+      "source": "__HIDDENCAT__"
+    },
+    {
+      "id": 219692,
+      "title": "Category:Pages using duplicate arguments in template calls",
+      "redirect": false,
+      "revision": 412446,
+      "updated": "2024-06-12T06:37:08Z",
+      "source": "__HIDDENCAT__"
+    },
+    {
+      "id": 221141,
+      "title": "Category:Pages where the unstrip size limit is exceeded",
+      "redirect": false,
+      "revision": 434250,
+      "updated": "2025-06-25T15:15:13Z",
+      "source": "__HIDDENCAT__\n[[Category:Bee Swarm Simulator Wiki]]"
+    },
+    {
+      "id": 221156,
+      "title": "Category:Pages with script errors",
+      "redirect": false,
+      "revision": 431088,
+      "updated": "2025-04-04T15:49:28Z",
+      "source": "__HIDDENCAT__"
+    },
+    {
+      "id": 221352,
+      "title": "Category:Pages that uses original tabber",
+      "redirect": false,
+      "revision": 428957,
+      "updated": "2025-02-26T00:55:34Z",
+      "source": "__HIDDENCAT__"
+    },
+    {
+      "id": 221850,
+      "title": "Category:Pages that have unstrip size limit issues mitigated",
+      "redirect": false,
+      "revision": 434076,
+      "updated": "2025-06-19T03:35:27Z",
+      "source": "__HIDDENCAT__"
+    },
+    {
+      "id": 221917,
+      "title": "Category:Pages that use a deprecated format of the chem tags",
+      "redirect": false,
+      "revision": 434614,
+      "updated": "2025-07-08T18:59:11Z",
+      "source": "__HIDDENCAT__"
+    },
+    {
+      "id": 222025,
+      "title": "Category:Pages with missing information",
+      "redirect": false,
+      "revision": 435614,
+      "updated": "2025-07-31T13:26:32Z",
+      "source": "This is a full list of pages with missing information.\n\n__HIDDENCAT__"
+    },
+    {
+      "id": 222702,
+      "title": "Category:Notice Templates",
+      "redirect": false,
+      "revision": 448530,
+      "updated": "2026-07-22T03:50:41Z",
+      "source": "[[Category:Templates]]\n[[Category:Templates used on any main page]]"
+    },
+    {
+      "id": 223070,
+      "title": "Category:Pages that use a deprecated format of the math tags",
+      "redirect": false,
+      "revision": 445469,
+      "updated": "2026-03-16T12:21:14Z",
+      "source": "__HIDDENCAT__"
+    },
+    {
+      "id": 223650,
+      "title": "Category:Navigation Templates",
+      "redirect": false,
+      "revision": 448531,
+      "updated": "2026-07-22T03:52:20Z",
+      "source": "This template category contains any template used on main pages to find pages of a similar type. They're typically a box that's inserted at the bottom of a page"
+    },
+    {
+      "id": 223680,
+      "title": "Category:Images of bee models",
+      "redirect": false,
+      "revision": 449362,
+      "updated": "2026-09-07T22:35:00Z",
+      "source": "This category hosts the '''primary models used for bees''' within the game.\n[[Category:Images]]"
+    },
+    {
+      "id": 223742,
+      "title": "Category:Images of hivestickers",
+      "redirect": false,
+      "revision": 449361,
+      "updated": "2026-09-07T22:34:24Z",
+      "source": "This category hosts images of '''hivestickers'''. This does not include cub skins, hive skins, or vouchers.\n\n[[Category:Images]]"
+    },
+    {
+      "id": 223744,
+      "title": "Category:Images of cub skins",
+      "redirect": false,
+      "revision": 449366,
+      "updated": "2026-09-08T22:10:28Z",
+      "source": "This category hosts all images of '''cub skins'''.\n\n[[Category:Images]]"
+    },
+    {
+      "id": 223745,
+      "title": "Category:Images of beequips",
+      "redirect": false,
+      "revision": 449404,
+      "updated": "2026-09-08T22:27:59Z",
+      "source": "This category hosts all images of '''beequip''' decals.\n\n[[Category:Images]]"
+    },
+    {
+      "id": 223746,
+      "title": "Category:Images of vouchers",
+      "redirect": false,
+      "revision": 449414,
+      "updated": "2026-09-08T22:50:48Z",
+      "source": "This category hosts all images of '''vouchers'''.\n[[Category:Images]]"
+    },
+    {
+      "id": 223747,
+      "title": "Category:Images of hive skins",
+      "redirect": false,
+      "revision": 449417,
+      "updated": "2026-09-09T01:09:50Z",
+      "source": "This category hosts all images of '''hive skin''' decals.\n\n[[Category:Images]]"
+    },
+    {
+      "id": 223748,
+      "title": "Category:Images of game thumbnails",
+      "redirect": false,
+      "revision": 449431,
+      "updated": "2026-09-09T01:14:47Z",
+      "source": "This category hosts images of [[Bee Swarm Simulator]]'s thumbnails.\n[[Category:Images]]"
+    },
+    {
+      "id": 223749,
+      "title": "Category:Images of game icons",
+      "redirect": false,
+      "revision": 449441,
+      "updated": "2026-09-09T01:17:52Z",
+      "source": "This category hosts [[Bee Swarm Simulator]]'s '''icons'''.\n[[Category:Images]]"
+    }
+  ]
+}

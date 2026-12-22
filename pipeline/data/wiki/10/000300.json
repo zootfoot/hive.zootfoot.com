@@ -1,0 +1,457 @@
+{
+  "ids": [
+    104,
+    220435,
+    976,
+    223545,
+    36,
+    21,
+    37,
+    22,
+    216065,
+    221292,
+    210512,
+    1337,
+    213120,
+    51023,
+    51024,
+    992,
+    151,
+    9087,
+    220534,
+    40240,
+    222537,
+    222538,
+    109470,
+    159812,
+    210195,
+    102586,
+    223546,
+    91917,
+    221996,
+    221839,
+    209611,
+    204367,
+    204359,
+    204364,
+    204363,
+    213025,
+    204358,
+    204360,
+    204362,
+    204361,
+    221977,
+    213140,
+    51015,
+    51020,
+    51017,
+    213139,
+    159827,
+    5716,
+    209959,
+    87083
+  ],
+  "fetched": "2026-12-13T00:56:32.992265+00:00",
+  "pages": [
+    {
+      "id": 21,
+      "title": "Template:T/doc",
+      "redirect": false,
+      "revision": 21,
+      "updated": "2018-03-25T04:54:35Z",
+      "source": ";Description\n:A template link with a variable number of example parameters (0-20), which can be used to show example inputs.\n:Utilises [[Template:T/piece]].\n;Syntax\n:{{t|t|parameter1|parameter2|parameter3|parameter4|...|parameter20}}\n;Sample code\n:<code><nowiki>{{t|infobox}}</nowiki></code> gives...\n:{{t|Infobox character}}\n:<code><nowiki>{{t|Infobox character|Item1|Item2|Item3|Item4|Item5|...}}</nowiki></code> gives...\n:{{t|Infobox character|Item1|Item2|Item3|Item4|Item5|...}}\n;See also\n:[[w:c:wow:Template:T|Template:T]] on WoWWiki\n\n<includeonly>[[Category:Templates|{{PAGENAME}}]]</includeonly><noinclude>[[Category:Template documentation|{{PAGENAME}}]]</noinclude>"
+    },
+    {
+      "id": 22,
+      "title": "Template:T/piece/doc",
+      "redirect": false,
+      "revision": 22,
+      "updated": "2018-03-25T04:54:35Z",
+      "source": ";Description\n:Parameter piece for {{t|t}}, controls styling/showing of parameter fragments.\n;See also\n:[[w:c:wow:Template:T/piece|Template:T/piece]] on WoWWiki\n\n<includeonly>[[Category:Templates|{{PAGENAME}}]]</includeonly><noinclude>[[Category:Template documentation|{{PAGENAME}}]]</noinclude>"
+    },
+    {
+      "id": 36,
+      "title": "Template:T",
+      "redirect": false,
+      "revision": 248997,
+      "updated": "2020-04-22T14:26:24Z",
+      "source": "{{#if:{{{style|}}}|<code>}}<nowiki>{{</nowiki><span style=\"padding:0 0.1em;\">{{#if:{{{prefix|}}}|{{{prefix}}}:&nbsp;}}[[{{#ifeq:{{#sub:{{{1}}}|0|1}}| : ||{{#if:{{NAMESPACE:{{{1}}}}}||{{ns:10}}}}}}:{{{1}}}|{{#ifeq:{{#sub:{{{1}}}|0|1}}| : | : }}{{#ifeq:{{NAMESPACE:{{{1}}}}}|{{ns:10}}|{{PAGENAME:{{{1}}}}}|{{{1}}}}}]]</span>{{#if:{{{2|}}}\n  | &#124;<var style=\"padding: 0 0.2em; color: gray;\">{{{2}}}</var> }}{{ #if: {{{3|}}}\n  | &#124;<var style=\"padding: 0 0.2em; color: gray;\">{{{3}}}</var> }}{{ #if: {{{4|}}}\n  | &#124;<var style=\"padding: 0 0.2em; color: gray;\">{{{4}}}</var> }}{{ #if: {{{5|}}}\n  | &#124;<var style=\"padding: 0 0.2em; color: gray;\">{{{5}}}</var> }}{{ #if: {{{6|}}}\n  | &#124;<var style=\"padding: 0 0.2em; color: gray;\">{{{6}}}</var> }}{{ #if: {{{7|}}}\n  | &#124;<var style=\"padding: 0 0.2em; color: gray;\">{{{7}}}</var> }}{{ #if: {{{8|}}}\n  | &#124;<var style=\"padding: 0 0.2em; color: gray;\">{{{8}}}</var> }}{{ #if: {{{9|}}}\n  | &#124;<var style=\"padding: 0 0.2em; color: gray;\">{{{9}}}</var> }}{{ #if: {{{10|}}}\n  | &#124;<var style=\"padding: 0 0.2em; color: gray;\">{{{10}}}</var> }}{{ #if: {{{11|}}}\n  | &#124;<var style=\"padding: 0 0.2em; color: gray;\">{{{11}}}</var> }}{{ #if: {{{12|}}}\n  | &#124;<var style=\"padding: 0 0.2em; color: gray;\">{{{12}}}</var> }}{{ #if: {{{13|}}}\n  | &#124;<var style=\"padding: 0 0.2em; color: gray;\">{{{13}}}</var> }}{{ #if: {{{14|}}}\n  | &#124;<var style=\"padding: 0 0.2em; color: gray;\">{{{14}}}</var> }}{{ #if: {{{15|}}}\n  | &#124;<var style=\"padding: 0 0.2em; color: gray;\">{{{15}}}</var> }}{{ #if: {{{16|}}}\n  | &#124;<var style=\"padding: 0 0.2em; color: gray;\">{{{16}}}</var> }}{{ #if: {{{17|}}}\n  | &#124;<var style=\"padding: 0 0.2em; color: gray;\">{{{17}}}</var> }}{{ #if: {{{18|}}}\n  | &#124;<var style=\"padding: 0 0.2em; color: gray;\">{{{18}}}</var> }}{{ #if: {{{19|}}}\n  | &#124;<var style=\"padding: 0 0.2em; color: gray;\">{{{19}}}</var> }}{{ #if: {{{20|}}}\n  | &#124;<var style=\"padding: 0 0.2em; color: gray;\">{{{20}}}</var> }}{{ #if: {{{21|}}}\n  | &#124;<var style=\"padding: 0 0.2em; color: gray;\">{{{21}}}</var> }}<nowiki>}}</nowiki>{{ #if: {{{style|}}} | </code> }}<noinclude>{{documentation}}</noinclude>"
+    },
+    {
+      "id": 37,
+      "title": "Template:T/piece",
+      "redirect": false,
+      "revision": 37,
+      "updated": "2018-03-25T04:54:35Z",
+      "source": "{{#ifeq: {{{1|---}}}|---||&#124;<span style=\"color:gray;\">''&lt;{{{1}}}&gt;''</span>}}<noinclude>\n{{documentation}}</noinclude>"
+    },
+    {
+      "id": 104,
+      "title": "Template:Stores",
+      "redirect": false,
+      "revision": 441940,
+      "updated": "2026-01-03T08:13:08Z",
+      "source": "<infobox>\n  <title source=\"title1\">\n    <default>{{PAGENAME}}</default>\n  </title>\n  <image source=\"image1\">\n    <caption source=\"caption1\"/>\n  </image>\n  <data source=\"row1\">\n    <label>Location</label>\n  </data>\n</infobox>\n<noinclude>\nExample usage:<pre>\n{{Stores\n|title1=Example\n|image1=Example\n|caption1=Example\n|row1=Example\n|row2=Example\n}}\n</pre>\n</noinclude><noinclude>\n[[Category:Templates]]\n[[Category:Templates used on any main page]]\n</noinclude>"
+    },
+    {
+      "id": 151,
+      "title": "Template:Tool",
+      "redirect": false,
+      "revision": 450360,
+      "updated": "2026-11-19T12:59:40Z",
+      "source": "<templatestyles src=\"Template:Tool/styles.css\"/>\n{| class=\"infobox templateToolDefault\" \n|-\n| colspan=2 class=\"templateToolTitle\" |'''{{{ToolName|{{PAGENAME}}}}}'''\n|-\n| colspan=\"2\" |<center> [[File:{{{image}}}|150px]]</center>\n|-\n| colspan=2 class=\"templateToolHeader\" |Overview\n|-\n| class=\"templateToolDefaultCell\" |'''Price'''\n|{{{price}}} Honey\n|-\n| class=\"templateToolDefaultCell\" |'''{{texttip|Shop|Location where tool can be purchased.}}'''\n|[[{{{shop}}}]]\n|-\n| colspan=2 class=\"templateToolHeader\" |Pollen Collection\n|-\n| class=\"templateToolDefaultCell\" |'''{{texttip|No. flowers|Number of flowers collected per swing}}'''\n|{{{range}}} Flowers\n|-\n| class=\"templateToolDefaultCell\" |'''Collecting Pattern'''\n|{{{pattern}}}\n|-\n|<!--autofix-->\n|\n|-\n|colspan=2|<table border=\"0\" cellspacing=\"1\" cellpadding=\"1\" id=\"collector\" class=\"wikitable toolbackground templateToolFlowerField {{#switch:{{{ToolName|{{PAGENAME}}}}}\n|Scythe|Super-Scooper=toolTemplateScythe\n|Rake=toolTemplateRake\n|Scooper=toolTemplateScooper\n|Magnet|Electro-Magnet=toolTemplateNine-Base\n|Vacuum=toolTemplateNine-Base toolTemplateOne-Spike\n|Pulsar=toolTemplatePulsar\n|Honey Dipper=toolTemplatePorcelain\n|Porcelain Dipper=toolTemplatePorcelain\n|Bubble Wand=toolTemplateBubble\n|Scissors=toolTemplateScissors\n|Golden Rake=toolTemplateGoldenRake\n|Spark Staff=toolTemplateSpark\n|Petal Wand=toolTemplatePetal\n|Tide Popper=toolTemplateTide\n|Dark Scythe=toolTemplateDarkScythe\n|Gummyballer=toolTemplateGummyballer\n|Clippers=toolTemplateClippers\n|Sticker-Seeker=toolTemplateSticker-Seeker\n|Super-Scooper=toolTemplateSuper-Scooper\n|#default={{{ToolName|{{lc:{{PAGENAME}}}}}}}}}\" align=\"center\">\n<tr>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n</tr>\n<tr>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n</tr>\n<tr>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n</tr>\n<tr>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n</tr>\n<tr>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n</tr>\n<tr>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n</tr>\n<tr>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n</tr>\n<tr>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n</tr>\n<tr>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n</tr>\n<tr>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n</tr>\n<tr>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n<td> </td>\n</tr>\n</table>\n|-\n| style=\"templateToolDefaultCell\"|'''Collecting Time'''\n|{{{time}}}\n|-\n| style=\"templateToolDefaultCell\"|'''{{texttip|Base Collection|Number of pollen it can collect per flower}}'''\n|{{{collectbase}}}\n|-\n|colspan=2|<table border=\"0\" cellspacing=\"1\" cellpadding=\"1\" style=\"\" id=\"collector\" class=\"wikitable templateToolStatsTable\" align=center>\n   <tr>\n<th>{{texttip|Flowers|amount of pollen collected per flower}}</th>\n<td>Single</td>\n<td>Double</td>\n<td>Triple</td>\n<td>Large</td>\n<td>Star</td>\n</tr> \n   <tr>\n<td>White</td>\n<td>{{#expr:1*{{{collectbase|1}}}*{{{whitemultiplier|1}}}}}</td>\n<td>{{#expr:2*{{{collectbase|1}}}*{{{whitemultiplier|1}}}}}</td>\n<td>{{#expr:3*{{{collectbase|1}}}*{{{whitemultiplier|1}}}}}</td>\n<td>{{#expr:4*{{{collectbase|1}}}*{{{whitemultiplier|1}}}}}</td>\n<td>{{#expr:5*{{{collectbase|1}}}*{{{whitemultiplier|1}}}}}</td>\n</tr> \n   <tr>\n<td>Red</td>\n<td>{{#expr:1*{{{collectbase|1}}}*{{{redmultiplier|1}}}}}</td>\n<td>{{#expr:2*{{{collectbase|1}}}*{{{redmultiplier|1}}}}}</td>\n<td>{{#expr:3*{{{collectbase|1}}}*{{{redmultiplier|1}}}}}</td>\n<td>{{#expr:4*{{{collectbase|1}}}*{{{redmultiplier|1}}}}}</td>\n<td>{{#expr:5*{{{collectbase|1}}}*{{{redmultiplier|1}}}}}</td>\n</tr> \n   <tr>\n<td>Blue</td>\n<td>{{#expr:1*{{{collectbase|1}}}*{{{bluemultiplier|1}}}}}</td>\n<td>{{#expr:2*{{{collectbase|1}}}*{{{bluemultiplier|1}}}}}</td>\n<td>{{#expr:3*{{{collectbase|1}}}*{{{bluemultiplier|1}}}}}</td>\n<td>{{#expr:4*{{{collectbase|1}}}*{{{bluemultiplier|1}}}}}</td>\n<td>{{#expr:5*{{{collectbase|1}}}*{{{bluemultiplier|1}}}}}</td>\n</tr> \n<tr>\n<td colspan=7>''Special Multiplier(s): {{#switch:{{{specialmultiplier| }}}| =None|#Default={{{specialmultiplier}}}}}''</td>\n</tr>\n</table>\n|-\n|}\n<includeonly>{{#ifeq:{{NAMESPACE}}|{{ns:0}}|[[Category:Items]][[Category:Tools]]}}</includeonly>\n<noinclude>\n{{Documentation}}\n[[Category:Templates]]\n[[Category:Templates used on any main page]]\n</noinclude>"
+    },
+    {
+      "id": 976,
+      "title": "Template:Stub",
+      "redirect": false,
+      "revision": 447722,
+      "updated": "2026-06-07T09:06:44Z",
+      "source": "{{MessageBox\n|class = stub\n|image = Stubborn Bee.png\n|header = This article is a [[:Category:Article stubs|stub]].\n|text = You can help {{SITENAME}} by '''[{{fullurl:{{FULLPAGENAME}}|action=edit}} expanding or improving]''' existing text.\n|id = {{{id|stub}}}\n}}<noinclude>{{Documentation}}[[Category:Notice Templates]]</noinclude><includeonly>{{#ifeq:{{NAMESPACE}}|{{ns:0}}|[[Category:Article stubs]]}}</includeonly>"
+    },
+    {
+      "id": 992,
+      "title": "Template:Tocright",
+      "redirect": false,
+      "revision": 6816,
+      "updated": "2018-05-22T21:41:46Z",
+      "source": "<div style=\"float: right;\">__TOC__</div>"
+    },
+    {
+      "id": 1337,
+      "title": "Template:Texttip",
+      "redirect": false,
+      "revision": 441944,
+      "updated": "2026-01-03T08:14:50Z",
+      "source": "<span style=\"{{#ifeq:{{{noline|-}}}|||border-bottom:1px dotted gray; }}cursor:help;{{#if:{{{style|}}}| {{{style}}}}}\" title=\"{{{tiptext|{{{2|{{{1|Missing tip.}}}}}}}}}\">{{{text|{{{1|''Missing text.''}}}}}}</span><noinclude>\n[[Category:Templates]]\n[[Category:Templates used on any main page]]\n</noinclude>"
+    },
+    {
+      "id": 5716,
+      "title": "Template:Username/doc",
+      "redirect": false,
+      "revision": 11580,
+      "updated": "2018-06-06T13:46:38Z",
+      "source": ";Description\n: Adds the username of the registered Wikia user who is viewing the page. If no user is logged in, the supplied alt text is displayed instead.\n\n;Syntax\n: {{t|Username|alt text}}\n: Optional '''''alt text''''' is what is displayed when no user is logged in. If nothing is supplied as alt text, users will see \"<nowiki>guy</nowiki>\" when not logged in.\n\n;Examples\n: <pre>{{Username}} is the best.</pre>\n:: '''Gives…'''\n::: {{Username}} is the best.\n:: '''If not logged in, you see…'''\n::: <nowiki>guy</nowiki> is the best.\n\n: <pre>[[Special:Mypage|{{Username|Visitor}}'s userpage is good too]].</pre>\n:: '''Gives…'''\n::: [[Special:Mypage|{{Username|Visitor}}'s userpage is good too]].\n:: '''If not logged in, you see…'''\n::: [[Special:Mypage|Visitor's userpage is good too]].\n</syntaxhighlight>"
+    },
+    {
+      "id": 9087,
+      "title": "Template:Tool/doc",
+      "redirect": false,
+      "revision": 15855,
+      "updated": "2018-06-20T06:06:19Z",
+      "source": "==Usage==\n{|class=wikitable align=center width=100%\n!Parameter\n!Accepted Inputs\n!Description\n|-\n|style=\"font-family:monospace; text-align:center\"|image\n|style=\"font-family:monospace; text-align:center\"|image file\n|shows image profile of a pollen collector.\n|-\n|style=\"font-family:monospace; text-align:center\"|price\n|style=\"font-family:monospace; text-align:center\"|number\n|shows price required to buy a pollen collector.\n|-\n|style=\"font-family:monospace; text-align:center\"|store\n|style=\"font-family:monospace; text-align:center\"|name\n|shows location where the pollen collector is seen/bought.\n|-\n|style=\"font-family:monospace; text-align:center\"|range\n|style=\"font-family:monospace; text-align:center\"|number\n|shows the pollen collection covers the field. Range is counted by how many the pollen collector collects.\n|-\n|style=\"font-family:monospace; text-align:center\"|image\n|style=\"font-family:monospace; text-align:center\"|image file\n|shows image profile of a bear.\n|-\n|style=\"font-family:monospace; text-align:center\"|pattern\n|style=\"font-family:monospace; text-align:center\"|surround, line, single\n|shows the collecting pattern of the pollen collector.\n|-\n|style=\"font-family:monospace; text-align:center\"|time\n|style=\"font-family:monospace; text-align:center\"|number\n|shows the rate of collection.\n|-\n|style=\"font-family:monospace; text-align:center\"|collectbase\n|style=\"font-family:monospace; text-align:center\"|number\n|shows how many pollen it collects per flower tile.\n|-\n|style=\"font-family:monospace; text-align:center\"|whitemultiplier\n|style=\"font-family:monospace; text-align:center\"|number\n|white pollen multiplier\n|-\n|style=\"font-family:monospace; text-align:center\"|redmultiplier\n|style=\"font-family:monospace; text-align:center\"|number\n|red pollen multiplier\n|-\n|style=\"font-family:monospace; text-align:center\"|bluemultiplier\n|style=\"font-family:monospace; text-align:center\"|number\n|blue pollen multiplier\n|-\n|style=\"font-family:monospace; text-align:center\"|specialmultiplier\n|style=\"font-family:monospace; text-align:center\"|word\n|shows description of the pollen collector about color-based multipliers.\n|}"
+    },
+    {
+      "id": 40240,
+      "title": "Template:Tools",
+      "redirect": false,
+      "revision": 441920,
+      "updated": "2026-01-03T07:06:44Z",
+      "source": "{{clear}}\n<templatestyles src=\"Template:Items/styles.css\" />\n{| class=\"mw-collapsible mw-collapsed NavTable\" \n! colspan=\"2\" class=\"NavTitle\" | Tools\n|-\n\n<!--POLLEN COLLECTORS-->\n\n! class=\"NavCategory\" | Pollen<br>Collectors\n| class=\"NavLinks NavLinksBasicOdd\" | '''[[File:Hivesticker scooper.png|25px|link=Scooper]] [[Scooper]] • [[File:Hivesticker rake.png|25px|link=Rake]] [[Rake]] • [[File:Hivesticker clippers.png|25px|link=Clippers]] [[Clippers]] • [[File:Hivesticker magnet.png|25px|link=Magnet]] [[Magnet]] • [[File:Hivesticker vacuum.png|25px|link=Vacuum]] [[Vacuum]] • [[File:Hivesticker super-scooper.png|25px|link=Super-Scooper]] [[Super-Scooper]] • [[File:Hivesticker pulsar.png|25px|link=Pulsar]] [[Pulsar]] • [[File:Hivesticker electro-magnet.png|25px|link=Electro-Magnet]] [[Electro-Magnet]] • [[File:Hivesticker scissors.png|25px|link=Scissors]] [[Scissors]] • [[File:Hivesticker honey dipper.png|25px|link=Honey Dipper]] [[Honey Dipper]] • [[File:Hivesticker bubble wand.png|25px|link=Bubble Wand]] [[Bubble Wand]] • [[File:Hivesticker scythe.png|25px|link=Scythe]] [[Scythe]] • {{ILink|Sticker-Seeker}} • [[File:Hivesticker golden rake.png|25px|link=Golden Rake]] [[Golden Rake]] • [[File:Hivesticker spark staff.png|25px|link=Spark Staff]] [[Spark Staff]] • [[File:Hivesticker porcelain dipper.png|25px|link=Porcelain Dipper]] [[Porcelain Dipper]] • [[File:Hivesticker petal wand.png|25px|link=Petal Wand]] [[Petal Wand]] • [[File:Hivesticker dark scythe.png|25px|link=Dark Scythe]] [[Dark Scythe]] • [[File:Hivesticker tide popper.png|25px|link=Tide Popper]] [[Tide Popper]] • [[File:Hivesticker gummyballer.png|25px|link=Gummyballer]] [[Gummyballer]]'''\n|-\n\n<!--SPRINKLERS-->\n\n! class=\"NavCategory\" | Sprinklers\n| class=\"NavLinks NavLinksBasicEven\" | '''{{ILink|Basic Sprinkler}} • {{ILink|Silver Soakers}} • {{ILink|Golden Gushers}} • {{ILink|Diamond Drenchers}} • {{ILink|The Supreme Saturator}}'''\n|-\n\n<!--GLIDING TOOLS-->\n\n! class=\"NavCategory\" | Gliding<br>Tools\n| class=\"NavLinks NavLinksBasicOdd\" | '''{{ILink|Parachute}} • {{ILink|Glider}}'''\n|}<noinclude>[[Category:Templates]]\n[[Category:Templates used on any main page]]\n</noinclude>"
+    },
+    {
+      "id": 51015,
+      "title": "Template:Userbox",
+      "redirect": false,
+      "revision": 80185,
+      "updated": "2018-12-11T16:34:53Z",
+      "source": "<includeonly><onlyinclude>{| cellspacing=\"0\" cellpadding=\"0\" style=\"text-align:left; float:{{{float|left}}}; margin:0.2em; margin-top:0.1em; margin-bottom:0.1em; padding:0; border-style:solid; height:{{{height|45}}}px; width:{{{width|238}}}px; border-width:{{{bwidth|1}}}px; border-color:{{{bcolor|{{{border-c|{{{1|#aaa}}}}}}}}}; border-collapse:collapse; background:{{{2|{{{mainbg|{{{info-c|#f8f8f8}}}}}}}}}; font-size: 12px\"\n|-\n\t{{<!-- \n-->\t\t{{#if:{{{3|}}}{{{lcontent|}}}{{{id|}}}|Userbox/Section|Blk}}<!-- \n-->\t\t|style=text-align:center; vertical-align:middle; padding:0; style=height: {{{height|45}}}px; width: {{{lwidth|45}}}px; background: {{{1|{{{lbg|{{{id-c|#d8d8d8}}}}}}}}}; font-size: {{{5|{{{lsize|1.6em}}}}}}; color: {{{lcolor|black}}};<!-- \n-->\t\t|content={{{3|{{{lcontent|{{{id|}}}}}}}}}<!-- \n-->\t}}<!-- \n-->\t{{<!-- \n-->\t\t{{#if:{{{4|}}}{{{content|}}}{{{info|}}}|Userbox/Section|Blk}}<!-- \n-->\t\t|style=padding:0 4px; vertical-align:middle; line-height:125%; height: {{{height|45}}}px; font-size: {{#if:{{{info-s|}}}|{{{info-s}}}pt|{{{size|0.9em}}}}}; color: {{{color|black}}};<!--\n-->\t\t|content={{{4|{{{content|{{{info|}}}}}}}}}<!-- \n-->\t}}<!-- \n-->\t{{<!-- \n-->\t\t{{#if:{{{rcontent|}}}|Userbox/Section|Blk}}<!-- \n-->\t\t|style=text-align:center; vertical-align:middle; padding:0; height: {{{height|45}}}px; width: {{{rwidth|45}}}px; background: {{{rbg|#d8d8d8}}}; font-size: {{{rsize|1.6em}}}; color: {{{rcolor|black}}};<!-- \n-->\t\t|content={{{rcontent|}}}<!-- \n-->\t}}\n|}</onlyinclude></includeonly><noinclude><br style=\"clear:both;\" />\n{{documentation}}</noinclude>"
+    },
+    {
+      "id": 51017,
+      "title": "Template:Userbox/doc",
+      "redirect": false,
+      "revision": 80188,
+      "updated": "2018-12-11T16:35:40Z",
+      "source": "===Description===\n:This template is used to create user boxes.\n\n===Creating===\n[[User:A4OWikia Bot/Userbox/creator|Create your own userboxes]]\n\n{| class=\"wikitable\" style=\"float: right;\"\n|-\n!\n! scope=\"col\" | Description\n! scope=\"col\" | Left Inset\n! scope=\"col\" | Main Box\n! scope=\"col\" | Right Inset\n|-\n! scope=\"row\" | Content\n| Content wiki code\n| lcontent=\n| content=\n| rcontent=\n|-\n! scope=\"row\" | Background\n| color\n| lbg=\n| mainbg=\n| rbg=\n|-\n! scope=\"row\" | Text color\n| color\n| lcolor=\n| color=\n| rcolor=\n|-\n! scope=\"row\" | ''Width''\n| with units\n| lwidth=\n| width=<br/>(with insets)\n| rwidth=\n|-\n! scope=\"row\" | ''Font size''\n| with units\n| lsize=\n| size=\n| rsize=\n|-\n| colspan=\"5\"|\n* Italic parameters above default to sane values and should generally not be touched.\n* Sane defaults are provided for everything, only content has to be specified to display an infobox.\n* '''|bcolor=''' and '''|bwidth=''' specify the box border color and width respectively (both with units).\n|}\n<br style=\"clear:both;\" />\n\n: {{t|userbox|bcolor|mainbg|lcontent|content|lsize}}\n\n===Syntax===\n:Type <code>{{t|userbox|p1|p2|p3|etc}}</code> on user page.\n:The box is formatted with the help of [[MediaWiki:Common.css]] - allowing the template to be used both with and without additional formatting information.\n:The box consists of three parts - left and right inserts as well as the main (text) cell; the cells are rendered if the relevant content parameters are provided.\n:The available parameters are listed in the box to the right.\n\n===Sample output===\n:<code><nowiki>{{userbox}}</nowiki></code> gives...\n{{userbox}}\n\n<br style=\"clear:both;\" />\n: <code><nowiki>{{userbox|#aaa|#f8f8f8|id|info|1.6em}}</nowiki></code> gives...\n{{userbox|#aaa|#f8f8f8|id|info|1.6em}}\n\n<br style=\"clear:both;\" />\n:<code><nowiki>{{userbox|rcontent=R|content=Box with one inset and no provided styling.}}</nowiki></code> gives...\n{{userbox|rcontent=R|content=Box with one inset and no provided styling.}}\n\n<br style=\"clear:both;\" />\n:<code><nowiki>{{userbox|lcontent=L|rcontent=R|content=Box with both insets and no provided styling.}}</nowiki></code> gives...\n{{userbox|lcontent=L|rcontent=R|content=Box with both insets and no provided styling.}}\n\n<br style=\"clear:both;\" />\n:<code><nowiki>{{userbox|rcontent=[[File:Wiki.png|50px]]|content=Box with one inset with a photo and no provided styling.}}</nowiki></code> gives...\n{{userbox|rcontent=[[File:Wiki.png|50px]]|content=Box with one inset with a photo and no provided styling.}}\n\n<br style=\"clear:both;\" />\n:<code><nowiki>{{userbox|rcontent=BLU|content=Right inset, custom colors|mainbg=steelblue|rbg=lightsteelblue|rcolor=midnightblue|rsize=2em|color=#BBDDFF|bcolor=skyblue}}</nowiki></code> gives...\n{{userbox|rcontent=BLU|content=Right inset, custom colors|mainbg=steelblue|rbg=lightsteelblue|rcolor=midnightblue|rsize=2em|color=#BBDDFF|bcolor=skyblue}}\n<br style=\"clear:both;\" />\n\n===See also===\n* [[w:c:templates:Template:Userboxes]]\n* [[Template:Userboxtop]]\n* [[Template:Userboxbottom]]\n* [[Template:Userboxbreak]]\n\n:[[w:c:templates:Template:User edits|Template:User edits]] on Wikia Template, a userbox using this template.\n:[[w:c:wow:Template:Userbox|Template:Userbox]] on WoWWiki, upon which this template was based.\n\n__NOTOC__\n<noinclude>[[Category:Template documentation]]</noinclude>\n<includeonly>\n[[Category:Templates|{{PAGENAME}}]]\n\n[[ca:Plantilla:Userbox]]\n[[de:Vorlage:Userbox]]\n[[es:Plantilla:Userbox]]\n[[ja:テンプレート:Userbox]]\n[[pl:Szablon:Userbox]]\n[[zh:Template:Userbox]]\n</includeonly>"
+    },
+    {
+      "id": 51020,
+      "title": "Template:Userbox/Section",
+      "redirect": false,
+      "revision": 80193,
+      "updated": "2018-12-11T16:38:54Z",
+      "source": "| style=\"{{{style|}}}\" class=\"{{{class|}}}\" |{{{content|}}}\n<noinclude>\n{{documentation}}\n[[Category:Templates|{{PAGENAME}}]]</noinclude>"
+    },
+    {
+      "id": 51023,
+      "title": "Template:Tlx",
+      "redirect": false,
+      "revision": 80197,
+      "updated": "2018-12-11T16:41:15Z",
+      "source": "{{[[{{#if:{{{SISTER|}}}|{{{SISTER}}}Template|{{ns:Template}}}}:{{{1|Tlx}}}|{{{1|Tlx}}}]]<!--\n-->{{#if:{{{2|}}}|&#124;{{{2}}}}}<!--\n-->{{#if:{{{3|}}}|&#124;{{{3}}}}}<!--\n-->{{#if:{{{4|}}}|&#124;{{{4}}}}}<!--\n-->{{#if:{{{5|}}}|&#124;{{{5}}}}}<!--\n-->{{#if:{{{6|}}}|&#124;{{{6}}}}}<!--\n-->{{#if:{{{7|}}}|&#124;{{{7}}}}}<!--\n-->{{#if:{{{8|}}}|&#124;''...''}}}}<noinclude>{{documentation}}</noinclude>"
+    },
+    {
+      "id": 51024,
+      "title": "Template:Tlx/doc",
+      "redirect": false,
+      "revision": 447593,
+      "updated": "2026-06-01T02:03:15Z",
+      "source": "{{Documentation/notice}}\nThis template creates example usage syntax for a template, and links the name to the template page. The name is derived from \"'''T'''emplate '''l'''ist e'''x'''panded\". \n\nUp to 7 pass parameters (numbered) for the specified template are displayed as 'placeholders', and more parameters are shown as \"<tt>|</tt>''...''\". An optional <tt>SISTER</tt> parameter can specify an interwiki prefix to link to another wiki. Examples:\n\n{| border=\"1\" cellpadding=\"4\" class=\"wikitable\"\n! Code\n! Result\n! Remark\n|-\n|{{Tlx|SISTER=m:|Tlx|x0}}\n|{{Tlx|SISTER=m:|x0}}\n||&#160;\n|-\n|{{Tlx|SISTER=m:|Tlx|x1|one}}\n|{{Tlx|SISTER=m:|x1|one}}\n||&#160;\n|-\n|{{Tlx|SISTER=m:|Tlx|x2|one|two}}\n|{{Tlx|SISTER=m:|x2|one|two}}\n||&#160;\n|-\n|{{Tlx|SISTER=m:|Tlx|x3|1<tt>&#124;</tt>2<tt>&#124;</tt>3}}\n|{{Tlx|SISTER=m:|x3|1|2|3}}\n||&#160;\n|-\n|{{Tlx|SISTER=m:|Tlx|x4|1<tt>&#124;</tt>2<tt>&#124;</tt>3|4}}\n|{{Tlx|SISTER=m:|x4|1|2|3|4}}\n|up to 7 parameters, then ...\n|-\n|{{Tlx|SISTER=m:|Tlx|x4|1<tt>&#124;</tt>2<tt>&#124;</tt>3&amp;#124;4}}\n|{{Tlx|SISTER=m:|x4|1|2|3&#124;4}}\n|align=\"right\"|<tt>&amp;#124;</tt> for more\n|-\n|{{Tlx|SISTER=m:|Tlx|x1|x&#61;u}}\n|{{Tlx|SISTER=m:|x1|x=u}}\n|'''=''' won't work\n|-\n|{{Tlx|SISTER=m:|Tlx|x1|x&amp;#61;u}}\n|{{Tlx|SISTER=m:|x1|x&#61;u}}\n|align=\"right\"|<tt>&amp;#61;</tt> is okay\n|-\n|{{Tlx|SISTER=m:|Tlx|x1|&lt;nowiki&gt;x&#61;u&lt;/nowiki&gt;}}\n|{{Tlx|SISTER=m:|x1|<nowiki>x=u</nowiki>}}\n|align=\"right\"|sticky nowiki is okay\n|-\n|{{Tlx|SISTER=m:|Tlx|x2|&#160;|two}}\n|{{Tlx|SISTER=m:|x2| |two}}\n|empty won't work\n|-\n|{{Tlx|SISTER=m:|Tlx|x2|&amp;#32;|two}}\n|{{Tlx|SISTER=m:|x2|&#32;|two}}\n|align=\"right\"|<tt>&amp;#32;</tt> is okay\n|-\n|{{Tlx|SISTER=m:|Tlx|x2|&amp;nbsp;|two}}\n|{{Tlx|SISTER=m:|x2|&nbsp;|two}}\n|align=\"right\"|<tt>&amp;nbsp;</tt> is okay\n|-\n|{{Tlx|SISTER=m:|Tlx|x2| &amp;#124; two}}\n|{{Tlx|SISTER=m:|x2| &#124; two}}\n|align=\"right\"|<tt>&amp;#124;</tt> is okay\n|-\n|| {{Tlx|SISTER=m:|Tlx|x2| {&#123;!&#125;} two}}\n|| {{Tlx|SISTER=m:|x2| {{!}} two}}\n|align=\"right\"|{{Tlx|SISTER=W:|!}} is dubious\n|-\n|| {{Tlx|SISTER=m:|Tlx|x2|<nowiki>2=</nowiki>|<nowiki>3=two</nowiki>}}\n|| {{Tlx|SISTER=m:|x2|2=|3=two}}\n|empty really doesn't work\n|-\n|| {{Tlx|SISTER=m:|Tlx|x2|<nowiki>3=two</nowiki>|<nowiki>2=one</nowiki>}}\n|| {{Tlx|SISTER=m:|x2|3=two|2=one}}\n|align=\"right\"|right to left okay\n|}<includeonly>[[Category:Templates|Tlx]]\n----\n<!-- templatedata>\n{\t\"description\": \"Template list expanded\",\n\t\"params\": {\n\t\t\"1\": {\n\t\t\t\"label\": \"Template\",\n\t\t\t\"description\": \"Linked template name\",\n\t\t\t\"type\": \"string/wiki-page-name\"\n\t\t},\n\t\t\"2\": {\n\t\t\t\"label\": \"Parameter\",\n\t\t\t\"description\": \"Optional parameter\",\n\t\t\t\"type\": \"string\"\n\t\t},\n\t\t\"3\": {\n\t\t\t\"description\": \"For 2 parameters\",\n\t\t\t\"type\": \"string\"\n\t\t},\n\t\t\"4\": {\n\t\t\t\"description\": \"For 3 parameters\",\n\t\t\t\"type\": \"string\"\n\t\t},\n\t\t\"5\": {\n\t\t\t\"description\": \"For 4 parameters\",\n\t\t\t\"type\": \"string\"\n\t\t},\n\t\t\"6\": {\n\t\t\t\"description\": \"For 5 parameters\",\n\t\t\t\"type\": \"string\"\n\t\t},\n\t\t\"7\": {\n\t\t\t\"description\": \"For 6 parameters\",\n\t\t\t\"type\": \"string\"\n\t\t},\n\t\t\"8\": {\n\t\t\t\"label\": \"Overflow\",\n\t\t\t\"description\": \"Overflow shown as ...\",\n\t\t\t\"type\": \"string\"\n\t\t},\n\t\t\"SISTER\": {\n\t\t\t\"label\": \"Interwiki\",\n\t\t\t\"description\": \"Optional InterWiki link prefix\",\n\t\t\t\"type\": \"string\"\n}\t}\t}</templatedata --></includeonly>"
+    },
+    {
+      "id": 87083,
+      "title": "Template:Warning",
+      "redirect": false,
+      "revision": 133336,
+      "updated": "2019-04-07T05:55:35Z",
+      "source": "{| style=\"font-size:1.5vh; color:#000; width:100%; background:#9B412F; padding: 15px 0; border:none; color:#FFF; border-left:15px solid #F85833; margin-bottom:15px\"\n|-\n|style=\"padding-left:10px; width:100px\"|[[File:Rage Bee.png|100px|link= ]] \n|style=\"padding: 0.25em 0.5em;\"|'''''Bees like you belong in the spider cave.'''''\n\n<p style=\"padding-left:15px; color:rgba(240,200,160,0.9)\">{{{1|You have been causing problems on our wiki by either not following our '''[[Editing Guidelines|<span style=\"color:rgba(255,255,255,0.9)\">Editing Guidelines</span>]]''', not following our '''[[Codes#Notes_about_Comments|<span style=\"color:rgba(255,255,255,0.9)\">code posting rules</span>]]''', being a disruptive user, or vandalizing pages. This is to warn you about your actions, and for you to make sure to not to do them again.}}}</p>\n|}"
+    },
+    {
+      "id": 91917,
+      "title": "Template:User",
+      "redirect": false,
+      "revision": 140564,
+      "updated": "2019-04-27T15:59:43Z",
+      "source": "<infobox>\n  <title source=\"title1\">\n    <default>{{PAGENAME}}</default>\n  </title>\n  <image source=\"image1\">\n    <caption source=\"caption1\"/>\n  </image>\n  <group collapse=\"open\">\n    <header>Section Header</header>\n    <data source=\"row3\">\n      <label>Label</label>\n    </data>\n    <data source=\"row4\">\n      <label>Label</label>\n    </data>\n    <data source=\"row5\">\n      <label>Label</label>\n    </data>\n    <data source=\"row6\">\n      <label>Label</label>\n    </data>\n    <data source=\"row7\">\n      <label>Label</label>\n    </data>\n    <data source=\"row8\">\n      <label>Label</label>\n    </data>\n    <data source=\"row9\">\n      <label>Label</label>\n    </data>\n  </group>\n</infobox>\n<noinclude>\nExample usage:<pre>\n{{User\n|title1=Example\n|image1=Example\n|caption1=Example\n|row3=Example\n|row4=Example\n|row5=Example\n|row6=Example\n|row7=Example\n|row8=Example\n|row9=Example\n}}\n</pre>\n</noinclude>"
+    },
+    {
+      "id": 102586,
+      "title": "Template:Update",
+      "redirect": false,
+      "revision": 447725,
+      "updated": "2026-06-07T09:10:46Z",
+      "source": "{{MessageBox\n|class = update\n|image = Carpenter Bee.png\n|header = This piece of content recently got an update.\n|text = {{{1|We are in the process of catching up to the game. Please feel free to help us by '''[{{fullurl:{{FULLPAGENAME}}|action=edit}} updating this information]'''.}}}\n|id = {{{id|update}}}\n}}<noinclude>{{Documentation}}[[Category:Notice Templates]]</noinclude><includeonly>{{#ifeq:{{NAMESPACE}}|{{ns:0}}|[[Category:Recent Update]]}}</includeonly>"
+    },
+    {
+      "id": 109470,
+      "title": "Template:USERNAME",
+      "redirect": false,
+      "revision": 249015,
+      "updated": "2020-04-22T14:39:23Z",
+      "source": "<span class=\"insertusername\">{{{1|you}}}</span>"
+    },
+    {
+      "id": 159812,
+      "title": "Template:USERNAME/doc",
+      "redirect": false,
+      "revision": 248985,
+      "updated": "2020-04-22T14:26:24Z",
+      "source": ";Description\n: Adds the username of the registered Fandom user who is viewing the page. If no user is logged in, the supplied alt text is displayed instead.\n;Syntax\n: {{t|USERNAME|alt text}}\n: Optional '''''alt text''''' is what is displayed when no user is logged in. If nothing is supplied as alt text, users will see \"<nowiki><insert name here></nowiki>\" when not logged in.\n;Examples\n: \"{{USERNAME|style=code}} is the best.\" will show \"{{USERNAME}} is the best.\"\n: '''If not logged in, you see…''' will show \"<nowiki><insert name here></nowiki> is the best.\"\n: <code><nowiki>[[Special:Mypage|{{USERNAME|Visitor}}'s userpage is good too]].</nowiki></code> will show \"[[Special:Mypage|{{USERNAME|Visitor}}'s userpage is good too]].\"\n: '''If not logged in, you see…''' \"[[Special:Mypage|Visitor's userpage is good too]].\"\n;Dependencies\n: Add the following to the wiki's [[MediaWiki:ImportJS|ImportJS]] file. This is preferred.\n<syntaxhighlight lang=\"javascript\" style=\"margin-left:48px;\">\ndev:InputUsername/code.js \n</syntaxhighlight>\n: Or add the following to the wiki's [[MediaWiki:Common.js|common js]] page.\n<syntaxhighlight lang=\"javascript\" style=\"margin-left:48px;\">\nimportArticles({\n    type: \"script\",\n    articles: [\n        \"u:dev:MediaWiki:InputUsername/code.js\"\n    ]\n});\n</syntaxhighlight>\n:See [[w:c:dev:InputUsername|InputUsername]] on [[w:c:dev|FANDOM Open Source Library]] for more information.\n<includeonly>[[Category:User templates]]</includeonly>\n<noinclude>[[Category:Template documentation]]</noinclude>"
+    },
+    {
+      "id": 159827,
+      "title": "Template:Username",
+      "redirect": false,
+      "revision": 324631,
+      "updated": "2021-01-14T23:14:13Z",
+      "source": "<span class=\"insertusername\">{{{1|user}}}</span>"
+    },
+    {
+      "id": 204358,
+      "title": "Template:UserRedBees",
+      "redirect": false,
+      "revision": 445047,
+      "updated": "2026-03-07T01:30:05Z",
+      "source": "{| class=\"userboxitem\" style=\"border: 1px solid black;background: white; {{#switch:{{{moz|yes}}}|yes={{roundy|20px}}|no=}}\" cellspacing=\"0\" cellpadding=\"0\"\n! style=\"background: green;{{#switch:{{{moz|yes}}}|yes={{roundy|60px}}|no=}}\" | [[File:DemoBee_Gifted.png|40px]]\n| style=\" color: black;\" |  This user is a fan of '''''[[Bees/Epic|Epic Bees]]'''''.\n|}\n<noinclude>[[Category:Templates]][[Category:Userboxes]]</noinclude>"
+    },
+    {
+      "id": 204359,
+      "title": "Template:UserFuzzyBee",
+      "redirect": false,
+      "revision": 445044,
+      "updated": "2026-03-07T01:28:56Z",
+      "source": "{| class=\"userboxitem\" style=\"border: 1px solid black;background: White; {{#switch:{{{moz|yes}}}|yes={{roundy|20px}}|no=}}\" cellspacing=\"0\" cellpadding=\"0\"\n! style=\"background: green;{{#switch:{{{moz|yes}}}|yes={{roundy|60px}}|no=}}\" | [[File:Gifted_Fuzzy_Bee.png|40px]]\n| style=\" color: black;\" |  This user is a fan of '''''[[Fuzzy Bee]]'''''.\n|}\n<noinclude>[[Category:Templates]][[Category:Userboxes]]</noinclude>"
+    },
+    {
+      "id": 204360,
+      "title": "Template:UserSpicyBee",
+      "redirect": false,
+      "revision": 445053,
+      "updated": "2026-03-07T01:32:44Z",
+      "source": "{| class=\"userboxitem\" style=\"border: 1px solid black;background: red; {{#switch:{{{moz|yes}}}|yes={{roundy|20px}}|no=}}\" cellspacing=\"0\" cellpadding=\"0\"\n! style=\"background: green;{{#switch:{{{moz|yes}}}|yes={{roundy|60px}}|no=}}\" | [[File:Spicy_Bee_Gifted.png|40px]]\n| style=\" color: black;\" |  This user is a fan of '''''[[Spicy Bee]]'''''.\n|}\n<noinclude>[[Category:Templates]][[Category:Userboxes]]</noinclude>"
+    },
+    {
+      "id": 204361,
+      "title": "Template:UserVectorBee",
+      "redirect": false,
+      "revision": 445052,
+      "updated": "2026-03-07T01:32:37Z",
+      "source": "{| class=\"userboxitem\" style=\"border: 1px solid black;background: gray; {{#switch:{{{moz|yes}}}|yes={{roundy|20px}}|no=}}\" cellspacing=\"0\" cellpadding=\"0\"\n! style=\"background: green;{{#switch:{{{moz|yes}}}|yes={{roundy|60px}}|no=}}\" | [[File:VectorBee_Gifted.png|40px]]\n| style=\" color: black;\" |  This user is a fan of '''''[[Vector Bee]]'''''.\n|}\n<noinclude>[[Category:Templates]][[Category:Userboxes]]</noinclude>"
+    },
+    {
+      "id": 204362,
+      "title": "Template:UserTadpoleBee",
+      "redirect": false,
+      "revision": 445054,
+      "updated": "2026-03-07T01:32:52Z",
+      "source": "{| class=\"userboxitem\" style=\"border: 1px solid black;background: green; {{#switch:{{{moz|yes}}}|yes={{roundy|20px}}|no=}}\" cellspacing=\"0\" cellpadding=\"0\"\n! style=\"background: green;{{#switch:{{{moz|yes}}}|yes={{roundy|60px}}|no=}}\" | [[File:Tadpole_Bee_Gifted.png|40px]]\n| style=\" color: black;\" |  This user is a fan of '''''[[Tadpole Bee]]'''''.\n|}\n<noinclude>[[Category:Templates]][[Category:Userboxes]]</noinclude>"
+    },
+    {
+      "id": 204363,
+      "title": "Template:UserMeteorShower",
+      "redirect": false,
+      "revision": 315264,
+      "updated": "2020-10-19T13:26:37Z",
+      "source": "{| class=\"userboxitem\" style=\"border: 1px solid black;background: purple; {{#switch:{{{moz|yes}}}|yes={{roundy|20px}}|no=}}\" cellspacing=\"0\" cellpadding=\"0\"\n! style=\"background: green;{{#switch:{{{moz|yes}}}|yes={{roundy|60px}}|no=}}\" | [[File:MythicMeteorSummoner.png|40px]]\n| style=\" color: black;\" |  This user can summon a '''''[[Mythic Meteor Shower]]'''''.\n|}\n<noinclude>[[Category:Templates]][[Category:Userboxes]]</noinclude>"
+    },
+    {
+      "id": 204364,
+      "title": "Template:UserHoneystorm",
+      "redirect": false,
+      "revision": 315265,
+      "updated": "2020-10-19T13:27:56Z",
+      "source": "{| class=\"userboxitem\" style=\"border: 1px solid black;background: yellow; {{#switch:{{{moz|yes}}}|yes={{roundy|20px}}|no=}}\" cellspacing=\"0\" cellpadding=\"0\"\n! style=\"background: green;{{#switch:{{{moz|yes}}}|yes={{roundy|60px}}|no=}}\" | [[File:Honeypad.png|40px]]\n| style=\" color: black;\" |  This user can summon a '''''[[Honeystorm]]'''''.\n|}\n<noinclude>[[Category:Templates]][[Category:Userboxes]]</noinclude>"
+    },
+    {
+      "id": 204367,
+      "title": "Template:UserEventBees",
+      "redirect": false,
+      "revision": 445045,
+      "updated": "2026-03-07T01:29:37Z",
+      "source": "{| class=\"userboxitem\" style=\"border: 1px solid black;background: yellow; {{#switch:{{{moz|yes}}}|yes={{roundy|20px}}|no=}}\" cellspacing=\"0\" cellpadding=\"0\"\n! style=\"background: green;{{#switch:{{{moz|yes}}}|yes={{roundy|60px}}|no=}}\" | [[File:PhotonBee_Gifted.png|40px]]\n| style=\" color: black;\" |  This user is a fan of '''''[[Bees/Event|Event Bees]]'''''.\n|}\n<noinclude>[[Category:Templates]][[Category:Userboxes]]</noinclude>"
+    },
+    {
+      "id": 209611,
+      "title": "Template:UserDiamondBee",
+      "redirect": false,
+      "revision": 445051,
+      "updated": "2026-03-07T01:32:30Z",
+      "source": "{| class=\"userboxitem\" style=\"border: 1px solid black;background: White; {{#switch:{{{moz|yes}}}|yes={{roundy|20px}}|no=}}\" cellspacing=\"0\" cellpadding=\"0\"\n! style=\"background: green;{{#switch:{{{moz|yes}}}|yes={{roundy|60px}}|no=}}\" | [[File:DiamondBee Gifted.png|40px]]\n| style=\" color: black;\" |  This user is a fan of '''''[[Diamond Bee]]'''''.\n|}\n<noinclude>[[Category:Templates]][[Category:Userboxes]]</noinclude>"
+    },
+    {
+      "id": 209959,
+      "title": "Template:UsernameCheck",
+      "redirect": false,
+      "revision": 353757,
+      "updated": "2021-08-13T06:07:31Z",
+      "source": "{{#ifeq:{{{1|}}}|{{{2|}}}|Yes|No}}"
+    },
+    {
+      "id": 210195,
+      "title": "Template:Unobtainable",
+      "redirect": false,
+      "revision": 441948,
+      "updated": "2026-01-03T08:17:13Z",
+      "source": "{| style=\"color: #fff; background-color:#1c68355c; margin: 10px auto; border: 2px solid #ffffffd9; border-left: 15px solid #ffffffd9; border-radius: 5px\"\n|-\n| style=\"padding-left: 10px; width: 100px; font-size: 2vh; vertical-align: middle;\" | [[File:7-Pronged Cog.png|100px|link= ]]\n| style=\"padding: 0.25em 0.5em;\" | <div style=\"display: flex; flex-direction: column; height: 100%; padding-right: 15px; \">'''This piece of content is unobtainable or inaccessible.'''<p style=\"margin: 0; color: #dbdbdb; font-size:1.5vh;\">{{{1|This content can no longer be obtained or accessed but still exists in the game. This content may still be subject to updates, so feel free to edit below.}}}</p></div>\n|}\n<includeonly>[[Category:Unobtainable]]</includeonly><noinclude>\n[[Category:Templates]]\n[[Category:Notice Templates]]\n</noinclude>"
+    },
+    {
+      "id": 210512,
+      "title": "Template:Textbox for notices, extra info and others",
+      "redirect": false,
+      "revision": 357238,
+      "updated": "2021-10-06T00:20:13Z",
+      "source": "<infobox>\n  <title source=\"title2\"/>\n  <data source=\"row3\">\n    <label>Label</label>\n  </data>\n</infobox>\n<noinclude>\nExample usage:\n<pre>\n{{Textbox for notices, extra info and others\n\n  | title2=Example\n\n  | row3=Example\n\n}}\n</pre>\n<templatedata>\n{\"params\":{\"title2\":{\"suggested\":true},\"row3\":{\"suggested\":true}},\"sets\":[],\"maps\":{}}\n</templatedata>\n</noinclude>"
+    },
+    {
+      "id": 213025,
+      "title": "Template:UserMicroconverters",
+      "redirect": false,
+      "revision": 376301,
+      "updated": "2022-03-07T05:12:56Z",
+      "source": "<infobox>\n  <title source=\"title1\"/>\n  <image source=\"image1\">\n    <caption source=\"caption1\"/>\n  </image>\n</infobox>\n<noinclude>\nExample usage:\n<pre>\n{{UserMicroconverters\n\n  | title1=Example\n\n  | image1=Example\n\n  | caption1=Example\n\n}}\n</pre>\n<templatedata>\n{\"params\":{\"title1\":{\"suggested\":true},\"image1\":{\"suggested\":true},\"caption1\":{\"suggested\":true}},\"sets\":[],\"maps\":{}}\n</templatedata>\n</noinclude>"
+    },
+    {
+      "id": 213120,
+      "title": "Template:Title Only",
+      "redirect": false,
+      "revision": 377056,
+      "updated": "2022-03-12T22:45:25Z",
+      "source": "<infobox>\n  <title source=\"title1\"/>\n</infobox>\n<noinclude>\nExample usage:\n<pre>\n{{Title Only\n\n  | title1=Example\n\n}}\n</pre>\n<templatedata>\n{\"params\":{\"title1\":{\"suggested\":true}},\"sets\":[],\"maps\":{}}\n</templatedata>\n</noinclude>"
+    },
+    {
+      "id": 213139,
+      "title": "Template:Userbox1",
+      "redirect": false,
+      "revision": 377222,
+      "updated": "2022-03-14T17:35:40Z",
+      "source": "<div id=\"ruserboxx\" style=\"float:{{{float|left}}}; border:{{{border-width|{{{border-s|1}}}}}}px solid {{{border-color|{{{1|{{{border-c|{{{id-c|#999}}}}}}}}}}}}; margin:1px;\">\n{| cellspacing=\"0\" style=\"width:238px; background:{{{info-background|{{{2|{{{info-c|#EEE}}}}}}}}};\"\n| style=\"width:45px; height:45px; background:{{{logo-background|{{{1|{{{id-c|#DDD}}}}}}}}}; text-align:center; font-size:{{{logo-size|{{{5|{{{id-s|14}}}}}}}}}pt; color:{{{logo-color|{{{id-fc|black}}}}}};\" | '''{{{logo|{{{3|{{{id|id}}}}}}}}}'''\n| style=\"font-size:{{{info-size|{{{info-s|8}}}}}}pt; padding:4pt; line-height:1.25em; color:{{{info-color|{{{info-fc|black}}}}}};\" | {{{info|{{{4|{{{info|''info''}}}}}}}}}\n|}</div><noinclude>\n<br clear=\"all\">\n==Usage==\n<pre>\n{{Userbox\n  |id       = id text or image\n  |id-c     = id background color\n  |id-fc    = id font color\n  |id-s     = id text size\n  |info     = info text\n  |info-c   = info background color\n  |info-fc  = info font color\n  |info-s   = info text size\n  |border-c = box color\n  |border-s = border width in pixels\n}}\n</pre>\n*It is suggested that you limit the size of any images in the id box to 40 pixels.\n*For a list of colors and the Hex triplet (eg., 007BA7) codes for them, see [[wikipedia:List of colors|this Wikipedia page]].\n*This page is to active userboxes.\n\n\n</pre>\nWhich will give:\n{{Clear}}\n{{Userbox\n|id= [[File:Admin.png|48px]]\n|id-c= #accfef\n|info= This user loves ROBLOX!\n|info-c= #cbdeef\n|border-c= #000000\n}}\n</noinclude>"
+    },
+    {
+      "id": 213140,
+      "title": "Template:User timezone",
+      "redirect": false,
+      "revision": 377224,
+      "updated": "2022-03-14T17:40:57Z",
+      "source": "<includeonly><span id=\"TimezoneUserbox\">{{Userbox\n|bordercolor=#2475cd\n|textbg=#e2f2ff\n|fontcolor=#000\n|image=[[File:Clock.png|40px]]\n|text=It is '''{{#time:g:i A|{{#invoke:Timezones|find_offset|{{{timezone|UTC}}}}} hours}}''' in this user's timezone. <small>({{#invoke:Timezones|find_name|{{{timezone|UTC}}}}})</small> [[File:CDL-Refresher.png|10px|link={{fullurl:{{FULLPAGENAME}}#TimezoneUserbox|action=purge}}|Refresh the time]]\n}}</span></includeonly>\n<noinclude>{{documentation}} [[Category:Userboxes]]</noinclude>"
+    },
+    {
+      "id": 216065,
+      "title": "Template:TBQParticipant",
+      "redirect": false,
+      "revision": 396064,
+      "updated": "2023-03-15T16:47:29Z",
+      "source": "{| style = \"background-color:{{{Color|Black}}}; font-size:12px; color:white; margin:auto; border:2px solid white; border-collapse:collapse; border-radius:5px; width:100%;\"\n| colspan = \"2\" style=\"font-size:2vh; text-align:center; padding:15px 0; background:{{{MainColor|Orange}}}; border:2px solid white; border-collapse:collapse;\" |'''{{{Username|Qrupafjzvm}}}'''\n|-\n| style=\"table-layout:fixed; font-size:16px; text-align:center; border:2px solid white; border-collapse:collapse; width:20%; height:25px\" |\n<div class=\"mw-collapsible\" id=\"mw-customcollapsible-BSSPR-HIVE-START\">\n<span class=\"mw-customtoggle-BSSPR-HIVE-START mw-customtoggle-BSSPR-GEARS-START mw-customtoggle-BSSPR-AMU-START mw-customtoggle-BSSPR-ACH-START mw-customtoggle-BSSPR-HIVE\" style=\"background:linear-gradient(green, green, green, darkgreen, darkgreen, darkgreen); color:white; border:solid 2px darkgreen;border-radius:6px;\">Character</span>\n</div>\n<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-BSSPR-GEARS\">\n<span class=\"mw-customtoggle-BSSPR-GEARS mw-customtoggle-BSSPR-HIVE\" style=\"background:linear-gradient(green, green, green, darkgreen, darkgreen, darkgreen); color:white; border:solid 2px darkgreen;border-radius:6px;\">Character</span>\n</div>\n<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-BSSPR-AMU\">\n<span class=\"mw-customtoggle-BSSPR-AMU mw-customtoggle-BSSPR-HIVE\" style=\"background:linear-gradient(green, green, green, darkgreen, darkgreen, darkgreen); color:white; border:solid 2px darkgreen;border-radius:6px;\">Character</span>\n</div>\n<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-BSSPR-ACH\">\n<span class=\"mw-customtoggle-BSSPR-ACH mw-customtoggle-BSSPR-HIVE\" style=\"background:linear-gradient(green, green, green, darkgreen, darkgreen, darkgreen); color:white; border:solid 2px darkgreen;border-radius:6px;\">Character</span>\n</div>\n| rowspan = \"4\" style=\"font-size:16px; text-align:center; border:2px solid white; border-collapse:collapse; width:80%; height:100px\" |\n<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-BSSPR-HIVE\"> \nCharacter\n</div>\n<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-BSSPR-GEARS\"> \nScores\n</div>\n<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-BSSPR-AMU\"> \nItems\n</div>\n<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-BSSPR-ACH\"> \nGallery\n</div>\n|-\n| style=\"table-layout:fixed; font-size:16px; text-align:center; border:2px solid white; border-collapse:collapse; width:20%; height:25px\" |\n<div class=\"mw-collapsible\" id=\"mw-customcollapsible-BSSPR-GEARS-START\">\n<span class=\"mw-customtoggle-BSSPR-HIVE-START mw-customtoggle-BSSPR-GEARS-START mw-customtoggle-BSSPR-AMU-START mw-customtoggle-BSSPR-ACH-START mw-customtoggle-BSSPR-GEARS\" style=\"background:linear-gradient(green, green, green, darkgreen, darkgreen, darkgreen); color:white; border:solid 2px darkgreen;border-radius:6px;\">Scores</span>\n</div>\n<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-BSSPR-HIVE\">\n<span class=\"mw-customtoggle-BSSPR-HIVE mw-customtoggle-BSSPR-GEARS\" style=\"background:linear-gradient(green, green, green, darkgreen, darkgreen, darkgreen); color:white; border:solid 2px darkgreen;border-radius:6px;\">Scores</span>\n</div>\n<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-BSSPR-AMU\">\n<span class=\"mw-customtoggle-BSSPR-AMU mw-customtoggle-BSSPR-GEARS\" style=\"background:linear-gradient(green, green, green, darkgreen, darkgreen, darkgreen); color:white; border:solid 2px darkgreen;border-radius:6px;\">Scores</span>\n</div>\n<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-BSSPR-ACH\">\n<span class=\"mw-customtoggle-BSSPR-ACH mw-customtoggle-BSSPR-GEARS\" style=\"background:linear-gradient(green, green, green, darkgreen, darkgreen, darkgreen); color:white; border:solid 2px darkgreen;border-radius:6px;\">Scores</span>\n</div>\n|-\n| style=\"table-layout:fixed; font-size:16px; text-align:center; border:2px solid white; border-collapse:collapse; width:20%; height:25px\" |\n<div class=\"mw-collapsible\" id=\"mw-customcollapsible-BSSPR-AMU-START\">\n<span class=\"mw-customtoggle-BSSPR-HIVE-START mw-customtoggle-BSSPR-GEARS-START mw-customtoggle-BSSPR-AMU-START mw-customtoggle-BSSPR-ACH-START mw-customtoggle-BSSPR-AMU\" style=\"background:linear-gradient(green, green, green, darkgreen, darkgreen, darkgreen); color:white; border:solid 2px darkgreen;border-radius:6px;\">Items</span>\n</div>\n<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-BSSPR-HIVE\">\n<span class=\"mw-customtoggle-BSSPR-HIVE mw-customtoggle-BSSPR-AMU\" style=\"background:linear-gradient(green, green, green, darkgreen, darkgreen, darkgreen); color:white; border:solid 2px darkgreen;border-radius:6px;\">Items</span>\n</div>\n<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-BSSPR-GEARS\">\n<span class=\"mw-customtoggle-BSSPR-GEARS mw-customtoggle-BSSPR-AMU\" style=\"background:linear-gradient(green, green, green, darkgreen, darkgreen, darkgreen); color:white; border:solid 2px darkgreen;border-radius:6px;\">Items</span>\n</div>\n<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-BSSPR-ACH\">\n<span class=\"mw-customtoggle-BSSPR-ACH mw-customtoggle-BSSPR-AMU\" style=\"background:linear-gradient(green, green, green, darkgreen, darkgreen, darkgreen); color:white; border:solid 2px darkgreen;border-radius:6px;\">Items</span>\n</div>\n|-\n| style=\"table-layout:fixed; font-size:16px; text-align:center; border:2px solid white; border-collapse:collapse; width:20%; height:25px\" |\n<div class=\"mw-collapsible\" id=\"mw-customcollapsible-BSSPR-ACH-START\">\n<span class=\"mw-customtoggle-BSSPR-HIVE-START mw-customtoggle-BSSPR-GEARS-START mw-customtoggle-BSSPR-AMU-START mw-customtoggle-BSSPR-ACH-START mw-customtoggle-BSSPR-ACH\" style=\"background:linear-gradient(green, green, green, darkgreen, darkgreen, darkgreen); color:white; border:solid 2px darkgreen;border-radius:6px;\">Gallery</span>\n</div>\n<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-BSSPR-HIVE\"> \n<span class=\"mw-customtoggle-BSSPR-HIVE mw-customtoggle-BSSPR-ACH\" style=\"background:linear-gradient(green, green, green, darkgreen, darkgreen, darkgreen); color:white; border:solid 2px darkgreen;border-radius:6px;\">Gallery</span>\n</div>\n<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-BSSPR-GEARS\"> \n<span class=\"mw-customtoggle-BSSPR-GEARS mw-customtoggle-BSSPR-ACH\" style=\"background:linear-gradient(green, green, green, darkgreen, darkgreen, darkgreen); color:white; border:solid 2px darkgreen;border-radius:6px;\">Gallery</span></div>\n<div class=\"mw-collapsible mw-collapsed\" id=\"mw-customcollapsible-BSSPR-AMU\"> \n<span class=\"mw-customtoggle-BSSPR-AMU mw-customtoggle-BSSPR-ACH\" style=\"background:linear-gradient(green, green, green, darkgreen, darkgreen, darkgreen); color:white; border:solid 2px darkgreen;border-radius:6px;\">Gallery</span>\n</div>\n|}"
+    },
+    {
+      "id": 220435,
+      "title": "Template:StructuredQuote",
+      "redirect": false,
+      "revision": 423429,
+      "updated": "2024-11-15T10:34:41Z",
+      "source": "<blockquote class=\"pull-quote\">\n\t<div class=\"pull-quote__text\">{{{text|Text...}}}</div>\n\t<p style=\"text-align: right\"><cite>—{{{speaker|speaker}}}{{#if:{{{receiver|}}}|, to {{{receiver|}}}}}{{#if:{{{attribution|}}}|, {{{attribution|}}}}}{{#if:{{{source|}}}|, {{{source|}}}}}</cite></p>\n</blockquote>\n<noinclude>\n==Description==\nA template used for displaying Structured Quotes ( ''<nowiki>{{#SQuote:}}</nowiki>'' ). If you want to unlock the full potential of Structured Quotes, please avoid using this template directly, and consider ''<nowiki>{{#SQuote:}}</nowiki>'' markup instead.\nSee https://community.fandom.com/wiki/Help:Structured_Quotes for extra information about Structured Quotes.\n\n==Syntax==\n<pre>\n{{StructuredQuote\n| text   =\n| speaker =\n| receiver =\n| attribution =\n| source  =\n}}\n</pre>\n\n==Samples==\n{{StructuredQuote\n|text=Size matters not. Look at me. Judge me by my size, do you? Hmm? Hmm. And well you should not. (...)\n|speaker=[[w:c:en.starwars:Yoda|Yoda]]\n|receiver=[[w:c:en.starwars:Luke_Skywalker|Luke Skywalker]]\n|source=[[w:c:en.starwars:Star_Wars:_Episode_V_The_Empire_Strikes_Back|Star Wars: Episode V The Empire Strikes Back]]\n}}\n<pre>\n{{StructuredQuote\n|text=Size matters not. Look at me. Judge me by my size, do you? Hmm? Hmm. And well you should not. (...)\n|speaker=[[Yoda]]\n|receiver=[[Luke Skywalker]]\n|source=[[Star Wars: Episode V The Empire Strikes Back]]\n}}\n</pre>\n\n== TemplateData ==\n\n<templatedata>\n\t{\n\t\t\"params\": {\n\t\t\t\"text\": {\n\t\t\t\t\"label\": \"Quote text\",\n\t\t\t\t\"description\": \"quote text\",\n\t\t\t\t\"type\": \"content\",\n\t\t\t\t\"required\": true\n\t\t\t},\n\t\t\t\"speaker\": {\n\t\t\t\t\"label\": \"Person(s) quoted\",\n\t\t\t\t\"description\": \"individual(s) who uttered or wrote the quoted words (wikitext links, comma-separated)\",\n\t\t\t\t\"type\": \"content\",\n\t\t\t\t\"required\": true\n\t\t\t},\n\t\t\t\"receiver\": {\n\t\t\t\t\"label\": \"Person(s) to whom the quote was spoken\",\n\t\t\t\t\"description\": \"person the quote was spoken to (wikitext links, comma-separated)\",\n\t\t\t\t\"type\": \"content\",\n\t\t\t\t\"suggested\": true\n\t\t\t},\n\t\t\t\"attribution\": {\n\t\t\t\t\"label\": \"Attribution(s)\",\n\t\t\t\t\"description\": \"attribution (wikitext links, comma-separated)\",\n\t\t\t\t\"type\": \"content\",\n\t\t\t\t\"suggested\": true\n\t\t\t},\n\t\t\t\"source\": {\n\t\t\t\t\"label\": \"Quote source\",\n\t\t\t\t\"description\": \"place where it was spoken (wikitext link)\",\n\t\t\t\t\"type\": \"content\",\n\t\t\t\t\"suggested\": true\n\t\t\t}\n\t\t},\n\t\t\"format\": \"block\"\n\t}\n</templatedata>\n</noinclude>"
+    },
+    {
+      "id": 220534,
+      "title": "Template:Tool/styles.css",
+      "redirect": false,
+      "revision": 433955,
+      "updated": "2025-06-17T23:42:53Z",
+      "source": "/*The actual CSS*/\n.templateToolDefault {\n\tfont-size: 13px; \n\twidth: 300px; \n\tbackground: #e3dab0;\n\tpadding: 0; \n\tborder: none !important; \n\tcolor: #000;\n}\n\n.templateToolDefault td,\n.templateToolDefault th,\n.templateToolDefault tr {\n    border: none !important; \n}\n\n\n.templateToolDefault a {\n\tcolor: #0099cc;\n}\n\n.templateToolDefault a:hover {\n\tcolor: #00ccff;\n}\n\n.templateToolTitle {\n\tbackground-color: #337800; \n\tfont-size: 2vh; \n\ttext-align: center; \n\tpadding: 15px 0; \n\tcolor: #FFF;\n}\n\n.templateToolHeader {\n\tfont-size: 1.75vh;\n\ttext-align: center; \n\tbackground-color: #337800; \n\tcolor: #FFF;\n}\n\n.templateToolDefaultCell {\n    vertical-align: middle;\n\tpadding-left: 5px;\n}\n\n.templateToolFlowerField { \n\theight: 300px;\n\twidth: 300px; \n\ttext-align: center; \n\ttable-layout: fixed;\n}\n\n.templateToolStatsTable {\n\twidth:250px; \n\ttext-align:center; \n\tbackground-color: #CCC49E;\n\tbackground-color: rgba(0, 0, 0, 0.1);\n\tmargin-left: auto;\n\tmargin-right: auto;\n}\n\n.templateToolStatsTable td,\n.templateToolStatsTable th,\n.templateToolStatsTable tr {\n\tbackground-color: inherit !important;\n    border: 1px solid black !important;\n}\n\n/*Showing the collecting pattern*/\n.toolbackground tr:nth-child(n+1):nth-child(-n+11) td:nth-child(n+1):nth-child(-n+11) {\n    background:url(https://vignette.wikia.nocookie.net/bss-test-realm/images/d/d1/Flowerbright.png/revision/latest?cb=20200601214010) center;\n    background-repeat:no-repeat !important;\n    background-size:30px 30px !important;\n    border:none !important;\n}\n\n/*Line Collectors*/\n.toolTemplateScythe tr:nth-child(n):nth-child(-n+7) td:nth-child(6),\n.toolTemplateRake tr:nth-child(5) td:nth-child(6),\n.toolTemplateRake tr:nth-child(4) td:nth-child(6),\n.toolTemplateRake tr:nth-child(3) td:nth-child(6),\n.toolTemplateScooper tr:nth-child(5) td:nth-child(6),\n.toolTemplateScooper tr:nth-child(4) td:nth-child(6),\n/*Surround Fields*/\n.toolTemplateNine-Base tr:nth-child(n+5):nth-child(-n+7) td:nth-child(n+5):nth-child(-n+7),\n/*4-spike after nine-base*/\n.toolTemplateOne-Spike tr:nth-child(6) td:nth-child(4n),\n.toolTemplateOne-Spike tr:nth-child(4n) td:nth-child(6),\n/*Pulsar*/\n.toolTemplatePulsar tr:nth-child(n+4):nth-child(-n+8) td:nth-child(n+4):nth-child(-n+8),\n.toolTemplatePulsar tr:nth-child(n+3):nth-child(-n+9) td:nth-child(6),\n.toolTemplatePulsar tr:nth-child(6) td:nth-child(n+3):nth-child(-n+9),\n/*Honey and Porcelain*/\n.toolTemplatePorcelain tr:nth-child(n+3):nth-child(-n+9) td:nth-child(n+4):nth-child(-n+8),\n.toolTemplatePorcelain tr:nth-child(n+4):nth-child(-n+8) td:nth-child(n+3):nth-child(-n+9),\n.toolTemplatePorcelain tr:nth-child(6) td:nth-child(n+2):nth-child(-n+10),\n.toolTemplatePorcelain tr:nth-child(n+2):nth-child(-n+10) td:nth-child(6),\n/*Bubble Wand*/\n.toolTemplateBubble tr:nth-child(3n):nth-child(odd) td:nth-child(n+5):nth-child(-n+7),\n.toolTemplateBubble tr:nth-child(n+5):nth-child(-n+7) td:nth-child(3n):nth-child(odd),\n.toolTemplateBubble tr:nth-child(4n) td:nth-child(4n),\n/*Sticker-Seeker*/\n.toolTemplateSticker-Seeker tr:nth-child(n+3):nth-child(-n+5) td:nth-child(n+5):nth-child(-n+7),\n.toolTemplateSticker-Seeker tr:nth-child(4) td:nth-child(4n),\n.toolTemplateSticker-Seeker tr:nth-child(2) td:nth-child(6),\n.toolTemplateSticker-Seeker tr:nth-child(6) td:nth-child(6),\n/*Golden Rake*/\n.toolTemplateGoldenRake tr:nth-child(n+2):nth-child(-n+5) td:nth-child(3),\n.toolTemplateGoldenRake tr:nth-child(n+2):nth-child(-n+5) td:nth-child(5),\n.toolTemplateGoldenRake tr:nth-child(n+2):nth-child(-n+5) td:nth-child(7),\n.toolTemplateGoldenRake tr:nth-child(n+2):nth-child(-n+5) td:nth-child(9),\n/*Clippers*/\n.toolTemplateClippers tr:nth-child(5) td:nth-child(6),\n/*Petal Wand*/\n.toolTemplatePetal tr:nth-child(n+1):nth-child(-n+11) td:nth-child(6),\n.toolTemplatePetal tr:nth-child(6) td:nth-child(n+1):nth-child(-n+11),\n.toolTemplatePetal tr:nth-child(n+2):nth-child(-n+3) td:nth-child(n+5):nth-child(-n+7),\n.toolTemplatePetal tr:nth-child(n+9):nth-child(-n+10) td:nth-child(n+5):nth-child(-n+7),\n.toolTemplatePetal tr:nth-child(n+5):nth-child(-n+7) td:nth-child(n+2):nth-child(-n+3),\n.toolTemplatePetal tr:nth-child(n+5):nth-child(-n+7) td:nth-child(n+9):nth-child(-n+10),\n/*Tide Popper*/\n.toolTemplateTide tr:nth-child(n+4):nth-child(-n+10) td:nth-child(6),\n.toolTemplateTide tr:nth-child(n+6):nth-child(-n+10) td:nth-child(5),\n.toolTemplateTide tr:nth-child(n+6):nth-child(-n+10) td:nth-child(7),\n.toolTemplateTide tr:nth-child(10) td:nth-child(n+4):nth-child(-n+8),\n/*Gummyballer*/\n.toolTemplateGummyballer tr:nth-child(n+2):nth-child(-n+6) td:nth-child(n+4):nth-child(-n+8),\n.toolTemplateGummyballer tr:nth-child(n+1):nth-child(-n+7) td:nth-child(6),\n.toolTemplateGummyballer tr:nth-child(4) td:nth-child(n+3):nth-child(-n+9),\n/*Dark Scythe*/\n.toolTemplateDarkScythe tr:nth-child(2) td:nth-child(n+5):nth-child(-n+9),\n.toolTemplateDarkScythe tr:nth-child(3) td:nth-child(n+3):nth-child(-n+11),\n.toolTemplateDarkScythe tr:nth-child(4) td:nth-child(n+2):nth-child(-n+11),\n.toolTemplateDarkScythe tr:nth-child(5) td:nth-child(n+2):nth-child(-n+9),\n.toolTemplateDarkScythe tr:nth-child(6) td:nth-child(n+7):nth-child(-n+8),\n.toolTemplateDarkScythe tr:nth-child(6) td:nth-child(1)\n{\n    background:url(https://vignette.wikia.nocookie.net/bss-test-realm/images/0/07/Flowerfaded_%281%29.jpg/revision/latest?cb=20200601212849) center !important;\n    background-repeat:no-repeat !important;\n    background-size:30px 30px !important;\n \n}\n/*Spark Staff*/\n.toolTemplateSpark tr:nth-child(1) td:nth-child(6),\n.toolTemplateSpark tr:nth-child(11) td:nth-child(6),\n.toolTemplateSpark tr:nth-child(6) td:nth-child(11),\n.toolTemplateSpark tr:nth-child(6) td:nth-child(1),\n.toolTemplateSpark tr:nth-child(n+3):nth-child(-n+9) td:nth-child(n+2):nth-child(-n+10),\n.toolTemplateSpark tr:nth-child(2) td:nth-child(n+3):nth-child(-n+9),\n.toolTemplateSpark tr:nth-child(10) td:nth-child(n+3):nth-child(-n+9),\n/*One-pollen*/\n.toolTemplateScissors tr:nth-child(5) td:nth-child(6)\n{\n    background:rgb(63, 105, 63) center !important;\n    background-repeat:no-repeat !important;\n    background-size:30px 30px !important;\n \n}"
+    },
+    {
+      "id": 221292,
+      "title": "Template:Tabber",
+      "redirect": false,
+      "revision": 444683,
+      "updated": "2026-02-26T08:10:31Z",
+      "source": "<includeonly>{{#invoke:Tabber|main}}</includeonly><noinclude>\nThis template creates tabbed content. <br>\nIt's basically [[w:c:community:Help:Tabber|<code><nowiki><tabber></nowiki></code>]], but forced to render on mobile devices. <br>\nIt uses a [[Module:Tabber|Lua module]].\n\n== Usage ==\n<code><nowiki>{{</nowiki> Tabber <br> \n| ''&lt;Tab label 1&gt;'' | ''&lt;Tab content 1&gt;'' <br>\n[ | ''&lt;Tab label 2&gt; '' | ''&lt;Tab content 2&gt; '' | ... ] '''''(optional)''''' <br>\n| ''&lt;ActiveTab=Tab to be active&gt;  '''(optional)'''''  <br>\n| ''&lt;centerTabs=1&gt;  '''(optional)'''''  <br>\n<nowiki>}}</nowiki></code>\n\n; Tab label 1, Tab content 1 (string)\nThe label on the button and the content of the first tab.\n\n; Tab label 2, Tab content 2,... (string)\nThe label on the button and the content of subsequent tabs.\n\n; Tab to be active (number)\nChooses which tab to be opened first. <br>\nIf left blank, the first tab is chosen. <br>\nYou can also set it to a number outside the amount of tabs declared to have no active tabs.\n\n; centerTabs (anything)\nIf this value is declared at all, the tabs will be centered.\n\n; Notes\nSince this is a template, you'd need to replace pipes ( | ) with <nowiki>{{!}}</nowiki> and equal signs ( = ) with <nowiki>{{=}}</nowiki>.\n\n== Example ==\n=== Common usage ===\nCode: \n<pre>{{Tabber\n|Tab 1|Text on tab 1\n|Tab 2|Text on tab 2}}\n</pre>\n\nResult: \n{{Tabber|Tab 1|Text on tab 1|Tab 2|Text on tab 2}}\n=== Complex tabbers ===\nCode:\n<pre>{{Tabber\n|Tab 1|Text on tab 1\n|Tab 2|Text on tab 2\n|Tab 3|{{Tabber|Tab 4|Text on tab 4\n               |Tab 5|Text on tab 5}}\n}}\n</pre>\n\nResult:\n{{Tabber|Tab 1|Text on tab 1|Tab 2|Text on tab 2|Tab 3|{{Tabber|Tab 4|Text on tab 4|Tab 5|Text on tab 5}}}}\n===Pick a different tab to be active first ===\nCode: \n<pre>{{Tabber\n|Tab 1|Text on tab 1\n|Tab 2|Text on tab 2\n|Tab 3|Text on tab 3\n|ActiveTab=2}}\n</pre>\n\nResult: \n{{Tabber|Tab 1|Text on tab 1|Tab 2|Text on tab 2|Tab 3|Text on tab 3|ActiveTab=2}}\n\n===Centered tabs===\nCode: \n<pre>{{Tabber|centerTabs=1\n|Tab 1|Text on tab 1\n|Tab 2|Text on tab 2}}\n</pre>\n\nResult: \n{{Tabber|centerTabs=1|Tab 1|Text on tab 1|Tab 2|Text on tab 2}}\n[[Category:Templates]]\n[[Category:Templates used on any main page]]\n</noinclude>"
+    },
+    {
+      "id": 221839,
+      "title": "Template:User:TsunamiTheWindyBee",
+      "redirect": false,
+      "revision": 439053,
+      "updated": "2025-11-16T18:05:40Z",
+      "source": "<div style=\"display: {{#invoke:ABC|main|{{PAGENAME}}}}; background-image: linear-gradient(70deg, #800, #500); padding: 10px\">\n<div>[[File:Hivesticker flying festive bee.png]]</div><div style=\"padding: 20px\"><span style=\"font-size: 1.5em; color: white\">'''Artistic Beesmas Countdown Participant!'''</span><br><span style=\"font-size: 1.1em; color: white\">{{PAGENAME}} participated in the Artistic Beesmas Count event during Winter 2025!</span></div></div>"
+    },
+    {
+      "id": 221977,
+      "title": "Template:User Avi",
+      "redirect": false,
+      "revision": 438141,
+      "updated": "2025-10-02T19:55:42Z",
+      "source": "<onlyinclude><includeonly><div style=\"display: inline-block; width: {{#iferror:{{#expr:{{{2|100}}} + 1}}|100|{{#ifexpr:{{{2|100}}} > 16|{{#ifexpr:{{{2|100}}} > 150|150|{{{2|100}}}}}|16}}}}px; height: {{#iferror:{{#expr:{{{2|100}}} + 1}}|100|{{#ifexpr:{{{2|100}}} > 16|{{#ifexpr:{{{2|100}}} > 150|150|{{{2|100}}}}}|16}}}}px; line-height: {{#iferror:{{#expr:{{{2|100}}} + 1}}|99|{{#ifexpr:{{{2|100}}} > 16|{{#ifexpr:{{{2|100}}} > 150|149|{{#expr:{{{2|100}}} - 1}}}}|15}}}}px;vertical-align: middle;\" class=\"UserAvatarFetch\"><span class=\"avi-thisUsername\" style=\"display: none;\">{{{1|}}}</span><span class=\"avi-thisSize\" style=\"display: none;\">{{{2|}}}</span>{{#if:{{{link|}}}|<span class=\"avi-thisLink\" style=\"display: none;\">{{{link}}}</span>}}</div></includeonly></onlyinclude>"
+    },
+    {
+      "id": 221996,
+      "title": "Template:User:Quantum7C7/styles.css",
+      "redirect": false,
+      "revision": 435567,
+      "updated": "2025-07-29T22:13:37Z",
+      "source": "/* === Smooth Classic Rainbow RGB Text === */\n@keyframes smoothRainbow {\n  0%     { color: #FF0000; }  /* Red */\n  14.2%  { color: #FF7F00; }  /* Orange */\n  28.5%  { color: #FFFF00; }  /* Yellow */\n  42.8%  { color: #00FF00; }  /* Green */\n  57.1%  { color: #0000FF; }  /* Blue */\n  71.4%  { color: #4B0082; }  /* Indigo */\n  85.7%  { color: #8B00FF; }  /* Violet */\n  100%   { color: #FF0000; }  /* Red (loop back) */\n}\n\n@keyframes smoothRainbowGlow {\n  0%    { color: #FF0000; text-shadow: 0 0 5px #FF0000; }\n  14.2% { color: #FF7F00; text-shadow: 0 0 5px #FF7F00; }\n  28.5% { color: #FFFF00; text-shadow: 0 0 5px #FFFF00; }\n  42.8% { color: #00FF00; text-shadow: 0 0 5px #00FF00; }\n  57.1% { color: #0000FF; text-shadow: 0 0 5px #0000FF; }\n  71.4% { color: #4B0082; text-shadow: 0 0 5px #4B0082; }\n  85.7% { color: #8B00FF; text-shadow: 0 0 5px #8B00FF; }\n  100%  { color: #FF0000; text-shadow: 0 0 5px #FF0000; }\n}\n\n.rgb-text {\n  animation: smoothRainbow 4s linear infinite;\n  font-weight: bold;\n}\n\n.rgb-glow-text {\n  display: inline-block;\n  font-weight: bold;\n  animation: smoothRainbowGlow 4s linear infinite;\n}\n\n/* === Horizontal Marquee Animation === */\n@keyframes marqueeScroll {\n  0%   { transform: translateX(100%); }\n  100% { transform: translateX(-100%); }\n}\n\n@keyframes marqueeScrollLTR {\n  0%   { transform: translateX(-100%); }\n  100% { transform: translateX(100%); }\n}\n\n.marquee-wrapper {\n  overflow: hidden;\n  width: 100%;\n  display: block;\n  position: relative;\n}\n\n.marquee-text {\n  display: inline-block;\n  white-space: nowrap;\n  animation: marqueeScroll 6s linear infinite;\n}\n\n.marquee-text-ltr {\n  display: inline-block;\n  white-space: nowrap;\n  animation: marqueeScrollLTR 6s linear infinite;\n}\n\n.rgb-marquee-text {\n  display: inline-block;\n  white-space: nowrap;\n  font-weight: bold;\n  animation: \n    smoothRainbow 4s linear infinite,\n    marqueeScroll 6s linear infinite;\n}\n\n.rgb-marquee-text-ltr {\n  display: inline-block;\n  white-space: nowrap;\n  font-weight: bold;\n  animation: \n    smoothRainbow 4s linear infinite,\n    marqueeScrollLTR 6s linear infinite;\n}\n\n.rgb-marquee-glow-text {\n  display: inline-block;\n  white-space: nowrap;\n  font-weight: bold;\n  animation: \n    smoothRainbowGlow 4s linear infinite,\n    marqueeScroll 6s linear infinite;\n}\n\n.rgb-marquee-glow-text-ltr {\n  display: inline-block;\n  white-space: nowrap;\n  font-weight: bold;\n  animation: \n    smoothRainbowGlow 4s linear infinite,\n    marqueeScrollLTR 6s linear infinite;\n}\n\n/* Optional: Pause marquee on hover */\n/*\n.marquee-text:hover,\n.marquee-text-ltr:hover,\n.rgb-marquee-text:hover,\n.rgb-marquee-text-ltr:hover,\n.rgb-marquee-glow-text:hover,\n.rgb-marquee-glow-text-ltr:hover {\n  animation-play-state: paused;\n}\n*/\n\n/* === Accessibility: Respect reduced motion === */\n@media (prefers-reduced-motion: reduce) {\n  .rgb-text,\n  .rgb-glow-text,\n  .marquee-text,\n  .marquee-text-ltr,\n  .rgb-marquee-text,\n  .rgb-marquee-text-ltr,\n  .rgb-marquee-glow-text,\n  .rgb-marquee-glow-text-ltr {\n    animation: none !important;\n  }\n}"
+    },
+    {
+      "id": 222537,
+      "title": "Template:TreatTable",
+      "redirect": false,
+      "revision": 441965,
+      "updated": "2026-01-03T11:31:35Z",
+      "source": "<templatestyles src=\"Template:TreatTable/styles.css\" />\n{| class=\"fandom-table wikitable\"\n|- class=\"SunflowerRow\"\n|[[File:Sunflower_Seed.png|center|75px|link=Sunflower Seed]]\n| class=\"FlexLinks\" | <div>{{ILink|Basic Bee}}</div>\n<div>{{ILink|Bomber Bee}}</div>\n<div>{{ILink|Looker Bee}}</div>\n<div>{{ILink|Commander Bee}}</div>\n<div>{{ILink|Demo Bee}}</div>\n<div>{{ILink|Carpenter Bee}}</div>\n<div>{{ILink|Ninja Bee}}</div>\n<div>{{ILink|Precise Bee}}</div>\n<div>{{ILink|Vector Bee}}</div> \n|- class=\"StrawberryRow\"\n|[[File:Strawberry.png|center|75px|link=Strawberry]]\n| class=\"FlexLinks\" |<div>{{ILink|Rad Bee}}</div>\n<div>{{ILink|Rascal Bee}}</div> \n<div>{{ILink|Stubborn Bee}}</div> \n<div>{{ILink|Rage Bee}}</div> \n<div>{{ILink|Riley Bee}}</div> \n<div>{{ILink|Baby Bee}}</div> \n<div>{{ILink|Shy Bee}}</div> \n<div>{{ILink|Spicy Bee}}</div> \n|- class=\"PineappleRow\"\n|[[File:Pineapple.png|center|75px|link=Pineapple]]\n| class=\"FlexLinks\" |<div>{{ILink|Brave Bee}}</div>\n<div>{{ILink|Hasty Bee}}</div> \n<div>{{ILink|Exhausted Bee}}</div> \n<div>{{ILink|Fire Bee}}</div> \n<div>{{ILink|Honey Bee}}</div> \n<div>{{ILink|Shocked Bee}}</div> \n<div>{{ILink|Demon Bee}}</div> \n<div>{{ILink|Lion Bee}}</div> \n<div>{{ILink|Fuzzy Bee}}</div> \n|- class=\"BlueberryRow\"\n|[[File:Blueberry.png|center|75px|link=Blueberry]]\n| class=\"FlexLinks\" |<div>{{ILink|Bumble Bee}}</div>\n<div>{{ILink|Cool Bee}}</div> \n<div>{{ILink|Bubble Bee}}</div> \n<div>{{ILink|Bucko Bee}}</div> \n<div>{{ILink|Frosty Bee}}</div> \n<div>{{ILink|Diamond Bee}}</div> \n<div>{{ILink|Music Bee}}</div> \n<div>{{ILink|Buoyant Bee}}</div> \n<div>{{ILink|Tadpole Bee}}</div> \n|- class=\"NoneRow\"\n|None\n| class=\"FlexLinks\" |<div>{{ILink|Bear Bee}}</div>\n<div>{{ILink|Cobalt Bee}}</div> \n<div>{{ILink|Crimson Bee}}</div> \n<div>{{ILink|Digital Bee}}</div> \n<div>{{ILink|Festive Bee}}</div> \n<div>{{ILink|Gummy Bee}}</div> \n<div>{{ILink|Photon Bee}}</div> \n<div>{{ILink|Puppy Bee}}</div> \n<div>{{ILink|Tabby Bee}}</div> \n<div>{{ILink|Vicious Bee}}</div> \n<div>{{ILink|Windy Bee}}</div> \n|}<noinclude>\n[[Category:Templates]]\n[[Category:Templates used on any main page]]\n</noinclude>"
+    },
+    {
+      "id": 222538,
+      "title": "Template:TreatTable/styles.css",
+      "redirect": false,
+      "revision": 440062,
+      "updated": "2025-12-23T12:52:32Z",
+      "source": "tr.SunflowerRow {\n\ttext-align: center; \n\tbackground-color: #D9D9D9; \n\tcolor: #434343;\n\tmin-height: 100px;\n}\n\ntr.SunflowerRow a {\n\tcolor: #434343;\n}\n\ntr.StrawberryRow {\n\ttext-align: center; \n\tbackground-color: #F4CCCC; \n\tcolor: #FF0000;\n\tmin-height: 100px;\n}\n\ntr.StrawberryRow a {\n\tcolor: #FF0000;\n}\n\ntr.PineappleRow {\n\ttext-align: center; \n\tbackground-color: #FFF2CC; \n\tcolor: #7F6000;\n\tmin-height: 100px;\n}\n\ntr.PineappleRow a {\n\tcolor: #7F6000;\n}\n\ntr.BlueberryRow {\n\ttext-align: center; \n\tbackground-color: #CFE2F3; \n\tcolor: #0000FF;\n\tmin-height: 100px;\n}\n\ntr.BlueberryRow a {\n\tcolor: #0000FF;\n}\n\ntr.NoneRow {\n\ttext-align: center; \n\tmin-height: 100px;\n}\n\ntr td.FlexLinks {\n\tdisplay: flex;\n\tflex-wrap: wrap;\n\tjustify-content: space-evenly;\n\talign-items: center;\n\tgap: 10px;\n\tmin-height: 100px;\n}"
+    },
+    {
+      "id": 223545,
+      "title": "Template:Stub/doc",
+      "redirect": false,
+      "revision": 447723,
+      "updated": "2026-06-07T09:08:09Z",
+      "source": "<noinclude>{{Documentation/notice}}</noinclude>\n\n\n; Usage\n: Type {{T|Stub}} onto a page to add the notice.\n\n\n{{T|Stub}} results in \n{{Stub}}\n<includeonly><templatedata>\n{\n\t\"params\": {\n\t\t\"ID\": {\n\t\t\t\"label\": \"MessageBox collapse ID\",\n\t\t\t\"description\": \"Usually this doesn't need to be changed unless the template is used twice in the same page\",\n\t\t\t\"default\": \"stub\",\n\t\t\t\"type\": \"string\"\n\t\t}\n\t},\n\t\"paramOrder\": [\n\t\t\"ID\"\n\t],\n\t\"format\": \"inline\"\n}\n</templatedata></includeonly>\n\n<!-- Insert any TemplateData, categories, interlanguage links, or other data here -->\n<noinclude>[[Category:Template documentation]]</noinclude>"
+    },
+    {
+      "id": 223546,
+      "title": "Template:Update/doc",
+      "redirect": false,
+      "revision": 447726,
+      "updated": "2026-06-07T09:12:41Z",
+      "source": "<noinclude>{{Documentation/notice}}</noinclude>\n\n\n; Usage\n: Type {{T|Update}} onto a page to add the notice. To change the description text, use {{T|Update|New text}}.\n\n\n{{T|Update}} results in \n{{Update}}\n\n{{T|Update|Statistics for the backpack need to be updated.}} results in \n{{Update|Statistics for the backpack need to be updated.|id=1}}\n\n<includeonly><templatedata>\n{\n\t\"params\": {\n\t\t\"1\": {\n\t\t\t\"label\": \"changes needed\",\n\t\t\t\"description\": \"what needs to be changed for this template to be removed\",\n\t\t\t\"example\": \"\",\n\t\t\t\"type\": \"string\",\n\t\t\t\"suggested\": true\n\t\t},\n\t\t\"ID\": {\n\t\t\t\"label\": \"MessageBox collapse ID\",\n\t\t\t\"description\": \"Usually this doesn't need to be changed unless the template is used twice in the same page\",\n\t\t\t\"default\": \"update\",\n\t\t\t\"type\": \"string\"\n\t\t}\n\t},\n\t\"paramOrder\": [\n\t\t\"1\",\n\t\t\"ID\"\n\t],\n\t\"format\": \"inline\"\n}\n</templatedata></includeonly>\n\n<!-- Insert any TemplateData, categories, interlanguage links, or other data here -->\n<noinclude>[[Category:Template documentation]]</noinclude>"
+    }
+  ]
+}

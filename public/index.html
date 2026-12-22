@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>hive.zootfoot.com</title>
+    <link rel="author" href="credits.html" />
+    <link rel="icon" href="img/basic-egg.webp" />
+    <meta
+      name="description"
+      content="Upload a screenshot of your Bee Swarm Simulator hive and find the combos you can make with your Slot-Swappers."
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap"
+    />
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body class="min-h-screen bg-stone-950 text-stone-100 antialiased">
+    <div class="wrap py-5">
+      <main id="workspace">
+        <aside class="rail">
+          <div id="hivePanel">
+            <form id="metaForm" class="space-y-3" autocomplete="off">
+              <div class="cluster">
+                <div id="scanPanel">
+                  <section class="space-y-3">
+                    <label
+                      id="drop"
+                      class="group flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-white/20 bg-stone-950 px-4 py-10 text-center transition hover:border-amber-400 focus-within:border-amber-400"
+                    >
+                      <span class="flex items-center gap-2 font-medium text-stone-100 group-hover:text-amber-400">
+                        <svg
+                          class="size-4"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.6"
+                          aria-hidden="true"
+                        >
+                          <path d="M4 15v5h16v-5M12 16V3m-5 5 5-5 5 5" />
+                        </svg>
+                        <span id="uploadLabel">Upload hive screenshot</span>
+                      </span>
+                      <span id="dropHint" class="text-sm text-stone-400">Drop or paste an image</span>
+                      <input id="file" type="file" accept="image/*" class="sr-only" />
+                    </label>
+                    <div class="flex items-center justify-between gap-3 text-xs">
+                      <label class="cursor-pointer text-stone-400 hover:text-stone-100"
+                        >Import JSON<input id="jsonFile" type="file" accept="application/json,.json" class="sr-only"
+                      /></label>
+                      <button id="exportHive" type="button" class="text-stone-400 hover:text-stone-100" hidden>
+                        Export JSON
+                      </button>
+                    </div>
+                    <button type="button" class="btn w-full" id="clearHive" hidden>Clear hive</button>
+                    <p id="scanStatus" class="text-sm text-stone-400" role="status" hidden></p>
+
+                    <div id="checkList" class="space-y-2" hidden>
+                      <p class="text-sm text-stone-300">Check these slots</p>
+                      <div id="checkSlots" class="flex flex-wrap gap-2"></div>
+                    </div>
+
+                    <details id="corners" hidden>
+                      <summary class="cursor-pointer text-sm text-stone-400 hover:text-stone-200">
+                        Adjust scan grid
+                      </summary>
+                      <div class="mt-3 space-y-3">
+                        <p class="text-sm text-stone-400">
+                          Drag the four corners onto the outer hive slots, then scan again.
+                        </p>
+                        <canvas id="scanCanvas" class="w-full touch-none rounded-lg"></canvas>
+                        <button id="rescan" type="button" class="btn w-full">Scan again</button>
+                      </div>
+                    </details>
+
+                    <div id="editor" class="space-y-3 border-t border-white/10 pt-4" hidden>
+                      <div class="flex items-center justify-between">
+                        <h3 id="editorTitle" class="text-sm font-semibold"></h3>
+                        <button id="editorClose" type="button" class="text-sm text-stone-400 hover:text-stone-100">
+                          Done
+                        </button>
+                      </div>
+                      <div id="guesses" class="flex flex-wrap gap-2"></div>
+                      <label class="label">Bee<select id="editBee" class="input"></select></label>
+                      <div class="grid grid-cols-2 gap-3">
+                        <label class="label">Mutation<select id="editMutation" class="input"></select></label>
+                        <label class="flex items-center gap-2 self-end pb-2 text-sm text-stone-300"
+                          ><input id="editGifted" type="checkbox" class="size-4 accent-amber-400" />Gifted</label
+                        >
+                      </div>
+                    </div>
+                  </section>
+                </div>
+                <label class="label">Goal<select id="profile" class="input"></select></label>
+                <label class="label">Playstyle<select id="mode" class="input"></select></label>
+
+                <div class="grid grid-cols-2">
+                  <label class="label"
+                    >Hive slots<input id="size" type="number" min="1" max="50" required value="50" class="input"
+                  /></label>
+                  <label class="label"
+                    >Bee level<input id="level" type="number" min="1" max="25" required value="20" class="input"
+                  /></label>
+                </div>
+              </div>
+              <div class="cluster">
+                <h3>Bee changes</h3>
+                <div class="limits">
+                  <label class="label"
+                    ><img src="img/basic-egg.webp" alt="" width="18" height="18" class="mr-1" />Slot-Swappers<input
+                      id="swappers"
+                      type="number"
+                      min="0"
+                      max="999"
+                      required
+                      value="25"
+                      class="input"
+                  /></label>
+                  <label class="label"
+                    ><img src="img/royal-jelly.png" alt="" width="18" height="18" class="mr-1" />Max replacements<input
+                      title="Zero keeps your current bees"
+                      id="maxChanges"
+                      type="number"
+                      min="0"
+                      max="50"
+                      placeholder="0"
+                      value="0"
+                      class="input"
+                  /></label>
+                </div>
+                <details class="space-y-3">
+                  <summary class="text-sm font-medium text-stone-300">Limits by rarity</summary>
+                  <div class="limits rarities">
+                    <label class="label"
+                      >Rare<input
+                        type="number"
+                        class="input"
+                        min="0"
+                        max="50"
+                        data-rarity="Rare"
+                        placeholder="Unlimited"
+                    /></label>
+                    <label class="label"
+                      >Epic<input
+                        type="number"
+                        class="input"
+                        min="0"
+                        max="50"
+                        data-rarity="Epic"
+                        placeholder="Unlimited"
+                    /></label>
+                    <label class="label"
+                      >Legendary<input
+                        type="number"
+                        class="input"
+                        min="0"
+                        max="50"
+                        data-rarity="Legendary"
+                        placeholder="Unlimited"
+                    /></label>
+                    <label class="label"
+                      >Mythic<input
+                        type="number"
+                        class="input"
+                        min="0"
+                        max="50"
+                        data-rarity="Mythic"
+                        placeholder="Unlimited"
+                    /></label>
+                    <label class="label"
+                      >Event<input
+                        type="number"
+                        class="input"
+                        min="0"
+                        max="50"
+                        data-rarity="Event"
+                        placeholder="Unlimited"
+                    /></label>
+                  </div>
+                </details>
+              </div>
+              <div class="cluster">
+                <h3>Beequips</h3>
+                <div class="grid grid-cols-2">
+                  <label class="label"
+                    ><img src="img/beequip.png" alt="" width="18" height="18" class="mr-1" />Beequip slots<input
+                      id="slots"
+                      type="number"
+                      min="0"
+                      max="50"
+                      required
+                      value="13"
+                      class="input"
+                  /></label>
+                  <label class="label"
+                    ><img src="img/star-sign-cancer.png" alt="" width="18" height="18" class="mr-1" />Value budget
+                    (signs)<input id="budget" type="number" min="0" step="any" required value="1000" class="input"
+                  /></label>
+                </div>
+              </div>
+              <div class="rail-actions">
+                <p id="stalePlan" role="status" class="mb-2 text-center text-xs text-amber-300 empty:hidden"></p>
+                <button id="runBuild" class="btn primary w-full" type="submit">Optimize</button>
+              </div>
+            </form>
+            <div id="accountBox">
+              <div id="account"></div>
+              <details>
+                <summary>Digital Bee</summary>
+                <label id="digitalWrap" class="flex items-center gap-2 text-sm text-stone-300"
+                  ><input id="digital" type="checkbox" class="size-4 accent-amber-400" checked />Digital Bee</label
+                >
+                <div id="drives" class="space-y-2">
+                  <div class="grid grid-cols-2 gap-3">
+                    <label class="label"
+                      >Red drives<input id="red" type="number" min="0" max="500" value="0" class="input"
+                    /></label>
+                    <label class="label"
+                      >Blue drives<input id="blue" type="number" min="0" max="500" value="0" class="input"
+                    /></label>
+                    <label class="label"
+                      >White drives<input id="white" type="number" min="0" max="500" value="0" class="input"
+                    /></label>
+                    <label class="label"
+                      >Glitched drives<input id="glitched" type="number" min="0" max="500" value="0" class="input"
+                    /></label>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 text-sm">
+                    <span id="driveText" class="text-stone-400"></span>
+                    <span class="flex gap-2"
+                      ><button type="button" class="btn py-1" data-drives="0">None</button
+                      ><button type="button" class="btn py-1" data-drives="500">Max</button></span
+                    >
+                  </div>
+                </div>
+              </details>
+              <details>
+                <summary>Blooms</summary>
+                <label class="label"
+                  >Blooms / min<input id="blooms" type="number" min="0" max="100000" step="any" value="0" class="input"
+                /></label>
+              </details>
+              <details>
+                <summary>Tuning</summary>
+                <div id="tuning" class="space-y-4"></div>
+              </details>
+            </div>
+          </div>
+        </aside>
+        <section id="emptyHive" class="min-w-0 space-y-3">
+          <div class="board space-y-3">
+            <svg id="emptyGrid" aria-label="Empty hive" class="mx-auto w-full max-w-md"></svg>
+            <p class="text-center text-sm text-stone-400">
+              Upload a hive or choose Optimize to build one from scratch.
+            </p>
+          </div>
+        </section>
+        <section hidden id="buildPreview" class="min-w-0 space-y-3">
+          <div class="board space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="seg viewSwitch" role="group" aria-label="Hive shown" hidden>
+                <button type="button" id="showOriginal" aria-pressed="false">Your hive</button>
+                <button type="button" id="planShown" aria-pressed="true">Plan</button>
+              </div>
+              <span id="metaTitle" class="text-sm font-medium text-stone-300" aria-live="polite"></span>
+              <button id="outlineToggle" class="btn ml-auto" aria-pressed="true">Combos</button>
+              <button id="gearToggle" class="btn" aria-pressed="true">Gear</button>
+              <button id="undo" class="btn" hidden>Undo</button>
+              <button id="editMode" class="btn primary">
+                <svg
+                  viewBox="0 0 24 24"
+                  class="size-4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" /></svg
+                ><span>Edit hive</span>
+              </button>
+            </div>
+            <div class="paletteRow">
+              <svg id="metaHive" class="mx-auto w-full max-w-md select-none"></svg>
+              <div id="metaPalette" class="palette" hidden></div>
+            </div>
+            <div id="comboKeys" class="flex flex-wrap gap-2"></div>
+            <p id="inspect" class="empty:hidden text-center text-sm text-stone-400"></p>
+            <div id="metaEditor" class="grid grid-cols-[1fr_auto_auto] items-end gap-3" hidden>
+              <label class="label">Bee<select id="metaEditBee" class="input"></select></label>
+              <label class="label">Mutation<select id="metaEditMutation" class="input"></select></label>
+              <label class="flex items-center gap-2 pb-2 text-sm text-stone-300"
+                ><input id="metaEditGifted" type="checkbox" class="size-4 accent-amber-400" />Gifted</label
+              >
+            </div>
+            <div class="flex flex-wrap justify-center gap-2">
+              <button id="export" type="button" class="btn" disabled>Export JSON</button>
+            </div>
+          </div>
+          <div id="upgradePlan" hidden>
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="font-semibold">Changes</h3>
+              <p id="upgradeUsed" class="text-xs text-stone-400"></p>
+            </div>
+            <ol id="changes" class="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2"></ol>
+          </div>
+        </section>
+        <section id="swapView" class="min-w-0 space-y-3" hidden>
+          <div class="board space-y-3" aria-live="polite">
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="seg viewSwitch" role="group" aria-label="Hive shown" hidden>
+                <button type="button" id="originalShown" aria-pressed="true">Your hive</button>
+                <button type="button" id="showPlan" aria-pressed="false">Plan</button>
+              </div>
+              <button id="compareScan" class="btn" aria-pressed="false" hidden>Original screenshot</button>
+              <button id="scanOutlines" class="btn ml-auto" aria-pressed="true">Combos</button>
+              <button id="scanUndo" class="btn" hidden>Undo</button>
+              <button id="scanEdit" class="btn primary">
+                <svg
+                  viewBox="0 0 24 24"
+                  class="size-4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" /></svg
+                ><span>Edit hive</span>
+              </button>
+            </div>
+            <div class="paletteRow">
+              <div id="comparison" class="flex min-w-0 flex-1 items-center justify-center gap-3">
+                <svg id="hive" class="min-w-0 w-full max-w-md select-none"></svg>
+                <img
+                  id="originalImage"
+                  class="min-w-0 w-full rounded-lg object-contain"
+                  alt="Original screenshot"
+                  hidden
+                />
+              </div>
+              <div id="scanPalette" class="palette" hidden></div>
+            </div>
+            <p id="scanHint" class="text-center text-sm text-stone-400" hidden></p>
+          </div>
+        </section>
+        <aside id="buildAnalysis" class="min-w-0 space-y-4">
+          <div id="estimate" class="card"></div>
+          <section id="swapDetails" class="card space-y-4" hidden>
+            <h2 class="font-medium">Hive inspector</h2>
+            <div class="metrics" id="swapMetrics"></div>
+            <h2 id="comboTitle" class="font-semibold">Combos</h2>
+            <ul id="combos" class="space-y-3"></ul>
+          </section>
+          <details class="card" id="accountView">
+            <summary class="font-medium">Hive stats</summary>
+            <div id="hiveStats" class="mt-3 space-y-4"></div>
+          </details>
+          <section class="card space-y-3" id="inspectorPanel">
+            <div class="flex justify-between">
+              <h2 class="font-medium">Build inspector</h2>
+              <span id="score" class="font-mono text-xs text-stone-400"></span>
+            </div>
+            <div class="metrics" id="buildMetrics"></div>
+            <div id="inspector" class="planner-tabs">
+              <button aria-pressed="true" aria-controls="metaCombos">Combos</button>
+              <button aria-pressed="false" aria-controls="coverage">Sources</button>
+              <button aria-pressed="false" aria-controls="gearPane">Beequips</button>
+              <button aria-pressed="false" aria-controls="rosterPane">Roster</button>
+            </div>
+            <div class="inspector-body">
+              <ul id="metaCombos" class="space-y-2"></ul>
+              <div id="coverage" class="space-y-3" hidden></div>
+              <div id="gearPane" hidden>
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 class="font-semibold">Beequips</h3>
+                  <span id="gearSummary" class="text-sm text-stone-400"></span>
+                </div>
+                <p id="gearReason" class="text-xs text-stone-400 empty:hidden"></p>
+                <ul id="gear" class="mt-3 grid grid-cols-1 gap-3"></ul>
+                <div id="slotCompare" class="mt-4 flex flex-wrap gap-2"></div>
+              </div>
+              <div id="rosterPane" class="space-y-4" hidden>
+                <div id="counts" class="flex flex-wrap gap-2"></div>
+                <div>
+                  <h4 class="text-sm font-medium text-stone-300">Compared with the best hive ignoring combos</h4>
+                  <div id="control" class="mt-2 space-y-1 text-sm text-stone-400"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </main>
+      <footer class="mt-6 flex justify-center text-sm text-stone-400">
+        <a
+          class="inline-flex items-center gap-2 hover:text-white"
+          href="https://github.com/zootfoot/hive.zootfoot.com"
+          target="_blank"
+          rel="noopener"
+        >
+          <svg class="size-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path
+              d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"
+            />
+          </svg>
+          Contribute on GitHub
+        </a>
+      </footer>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>

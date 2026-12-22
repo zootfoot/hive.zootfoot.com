@@ -1,0 +1,89 @@
+{
+  "_comment": "Optional per-combo balance overrides merged on top of combo_rules.py auto-parsed effects. Edit this file whenever Onett nerfs, buffs, or adds standout test-realm combos.",
+  "HC312": {
+    "name": "Cat Nap",
+    "note": "+25% Tabby Bee Pollen + Tabby Love lobs 2 Inspires",
+    "traits": { "pollen": 1.35 }
+  },
+  "HC318": {
+    "name": "Gummy Force",
+    "note": "Bombs lob Globs + 5% Honey Per Goo — core white combo",
+    "traits": { "goo": 2.1 }
+  },
+  "HC330": {
+    "name": "Triangle Trap",
+    "note": "Enemies caught in Triangulate are Impaled — strong combat/RBC value",
+    "traits": { "combat": 2.5 }
+  },
+  "HC340": {
+    "name": "Floating Wish",
+    "note": "Tide Popper wave + Balloon spawns Shooting Star (blue only)",
+    "traits": { "balloon": 0.95 },
+    "profiles": ["blue", "rbc"]
+  },
+  "HC346": {
+    "name": "Myth-O-Logy",
+    "note": "x1.1 Capacity + Mythic Bees 5% chance to lob copies of ability tokens",
+    "traits": { "cap": 1.4, "pollen": 1.1, "token": 0.85 }
+  },
+  "HC356": {
+    "name": "Flower Power",
+    "note": "Blooms may summon a Shooting Star — dynamically scored by scenario.inspire() from user Blooms/min",
+    "traits": {}
+  },
+  "HC358": {
+    "name": "Teddy Toss",
+    "note": "Bear Morph lobs Inspire",
+    "traits": { "pollen": 1.25 }
+  },
+  "HC387": {
+    "name": "Happy Cat",
+    "note": "Scratch pollinates flowers + lobs Inspire",
+    "traits": { "pollen": 1.1 }
+  },
+  "HC388": {
+    "name": "Emboldening Song",
+    "note": "Melody grants +25% Capacity",
+    "traits": { "cap": 1.85 }
+  },
+  "HC391": {
+    "name": "Hyper Pop",
+    "note": "Melody spawns 3 Bubbles — strong Pop Star charge",
+    "traits": { "bubble": 1.45 }
+  },
+  "HC405": {
+    "name": "Rock Star",
+    "note": "Melody grants +25% Super-Crit Power + 50% chance to summon a Shooting Star",
+    "traits": { "supercrit": 1.15, "pollen": 0.95 }
+  },
+  "HC415": {
+    "name": "Red Faction",
+    "note": "+1 Max Red Boost Stacks (gifted Precise, Riley, Rad)",
+    "traits": { "red": 1.65 }
+  },
+  "HC417": {
+    "name": "Quick Converters",
+    "note": "x1.1 Convert Rate",
+    "traits": { "convert": 1.45 }
+  },
+  "HC423": {
+    "name": "Getting Revenge",
+    "note": "Requires off-color Bucko; kept modest so Red/White keep core mythics",
+    "traits": { "red": 0.35, "white": 0.35, "instant": 0.2, "blue": -4.0 }
+  },
+  "HC425": {
+    "name": "Anger Unmanagement",
+    "note": "Rage grants +10% Crit Power per stack",
+    "traits": { "combat": 1.4, "crit": 1.35 }
+  },
+  "HC426": {
+    "name": "The Furious",
+    "note": "Rage grants +1% Super Crit Chance per stack",
+    "traits": { "combat": 1.0, "supercrit": 1.85 }
+  },
+  "HC427": {
+    "name": "Candlestack",
+    "note": "Bomb Combo grants +10% Flame Pollen per stack",
+    "traits": { "flame": 1.45 }
+  }
+}

@@ -1,0 +1,13 @@
+node_modules/
+public/app.css
+models/
+__pycache__/
+*.log
+*.tmp
+
+# Pipeline: keep source data, not generated files, model weights, or screenshots
+pipeline/data/*
+!pipeline/data/wiki/
+!pipeline/data/combos.json
+!pipeline/data/prices.json
+pipeline/screenshots/
