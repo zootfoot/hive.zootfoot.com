@@ -43,6 +43,14 @@ export function setStatus(text, error = false) {
   s.className = 'text-sm ' + (error ? 'text-red-400' : 'text-stone-400');
 }
 
+export function download(name, value) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' }));
+  a.download = name + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
 // Settings
 export function bloomSettings() {
   const perMinute = Math.min(100000, Math.max(0, +$('blooms').value || 0));

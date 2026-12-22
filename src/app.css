@@ -127,6 +127,73 @@ body.bg-stone-950 {
 .rail {
   overflow: hidden;
 }
+#saveBar {
+  padding: 14px 20px 0;
+}
+#saveButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  font-size: 15px;
+  font-weight: 500;
+}
+#saveButton:is(:hover, :focus-visible) {
+  color: #e5a93c;
+}
+/* Placed under its button by save-menu.js. */
+#saveMenu {
+  position: absolute;
+  inset: auto;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid #ffffff1a;
+  border-radius: 12px;
+  background: #232325;
+  color: #ededed;
+  box-shadow: 0 12px 32px #0009;
+}
+#saveList {
+  max-height: 240px;
+  margin: 12px 0;
+  overflow: auto;
+}
+#saveList button {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #c5c5ca;
+}
+#saveList button:is(:hover, :focus-visible) {
+  background: #0f0f10;
+  color: #ededed;
+}
+#saveList button[aria-current] {
+  color: #e5a93c;
+}
+#saveActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+#saveActions .btn {
+  cursor: pointer;
+  background: #2a2a2d;
+}
+#saveActions .btn:is(:hover, :focus-within) {
+  background: #38383c;
+}
+#deleteSave {
+  grid-column: 1 / -1;
+  color: #f87171;
+}
 .rail .seg button {
   padding: 6px 3px;
   font-size: 12px;

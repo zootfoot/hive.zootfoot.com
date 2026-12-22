@@ -57,8 +57,10 @@ hive-editor.js  dragging bees and the bee palette
 estimate.js     honey estimate panel
 stats-view.js   stat breakdown panel
 account/        account editor
+save-menu.js    autosave and the menu for switching saves
 state.js        data and state the files above share
 
+saves.js        named saves and the import/export format
 solver.js       optimizes a hive
 swaps.js        combo matching and the swap planner
 forecast.js     honey simulation

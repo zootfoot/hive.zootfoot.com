@@ -1,8 +1,6 @@
-// The account saved in this browser, and which parts of it follow the selected goal.
+// The account in the open save, and which parts of it follow the selected goal.
 import { badgePreset } from './badges.js';
 import { ALTS, AMULETS, PRESETS, SLOTS } from './presets.js';
-
-const STORAGE = 'hive-planner.account.v2';
 
 // The parts of an account a preset sets, by name, so edits to each can be tracked.
 const fields = (a) => ({
@@ -13,16 +11,23 @@ const fields = (a) => ({
 });
 const different = (a, b) => Object.keys(a).filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]));
 
-function load(preset, beequips) {
-  let state = null;
-  try {
-    state = JSON.parse(localStorage.getItem(STORAGE));
-  } catch {}
+const texts = (list) => (Array.isArray(list) ? list.filter((x) => typeof x === 'string') : []);
+// It may come from an imported file, so nothing in it is trusted to have the right shape.
+function load(state, preset, beequips) {
   if (!state?.gear || !Array.isArray(state.amulets) || !state.badges) state = preset('red');
-  if (!Array.isArray(state.beequips)) state.beequips = [];
-  state.beequips = state.beequips.filter((g) => beequips.items[g?.item]);
+  state.amulets = state.amulets
+    .filter((a) => AMULETS[a?.type]?.includes(a.tier))
+    .map((a) => ({
+      ...a,
+      passives: texts(a.passives),
+      stats: Object.fromEntries(Object.entries(a.stats || {}).filter(([, v]) => Number.isFinite(v)))
+    }));
+  state.beequips = (Array.isArray(state.beequips) ? state.beequips : [])
+    .filter((g) => beequips.items[g?.item])
+    .map((g) => ({ ...g, roll: String(g.roll || ''), grants: texts(g.grants) }));
+  state.edits = texts(state.edits);
   // Old presets saved these modifiers even when no support alt was present.
-  state.alts = Object.fromEntries(Object.keys(ALTS).map((k) => [k, state.alts?.[k] || 0]));
+  state.alts = Object.fromEntries(Object.keys(ALTS).map((k) => [k, Number(state.alts?.[k]) || 0]));
 
   // Remember exactly which fields diverged from the automatic preset.
   // This also migrates existing local accounts without discarding custom rolls.
@@ -35,7 +40,7 @@ function load(preset, beequips) {
   return state;
 }
 
-export function openAccount({ badgeData, beequips }) {
+export function openAccount(account, { badgeData, beequips }) {
   const preset = (key) => ({
     tool: PRESETS[key].tool,
     gear: { ...PRESETS[key].gear },
@@ -44,18 +49,15 @@ export function openAccount({ badgeData, beequips }) {
     alts: { ...PRESETS[key].alts },
     badges: badgePreset(badgeData, 'gm')
   });
-  const saved = { state: load(preset, beequips), save, followGoal, applyPreset };
+  const saved = { state: load(account, preset, beequips), track, followGoal, applyPreset };
   let previous = fields(saved.state);
 
   // automatic: the change came from a preset, so it isn't an edit to keep.
-  function save(automatic = false) {
+  function track(automatic = false) {
     const { state } = saved,
       next = fields(state);
     if (!automatic) state.edits = [...new Set([...state.edits, ...different(previous, next)])];
     previous = next;
-    try {
-      localStorage.setItem(STORAGE, JSON.stringify(state));
-    } catch {}
   }
 
   // Switch to the goal's preset except where the user made edits. Returns false if there is no preset.

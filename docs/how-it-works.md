@@ -16,7 +16,13 @@ A Slot-Swapper swaps two bees, so the planner only rearranges bees you already h
 
 ## Account
 
-Equipment, amulets and alts follow the selected hive color until you edit them; edits are kept per slot. Badges, Digital Bee, blooms and tuning always stay as you set them. Everything saves in the browser.
+Equipment, amulets and alts follow the selected hive color until you edit them; edits are kept per slot. Badges, Digital Bee, blooms and tuning always stay as you set them.
+
+## Saves
+
+Everything saves in the browser as you go. Each save in the menu at the top of the sidebar has its own hive, account, goal, limits and plan, including the steps you ticked. Screenshots are not kept. Each save is one `localStorage` entry, and the format is described at the top of `public/js/saves.js`.
+
+**Export JSON** writes the open save to a file, and importing that file adds a new save. A file with only bees (a layout list, `{"layout": [...]}` or counts like `{"Spicy": 12}`) replaces the hive in the open save instead.
 
 Starter amulet rolls are hand-set in `public/js/account/presets.js`. Changing an amulet's tier rescales its rolls using the [wiki's amulet stat ranges](https://bee-swarm-simulator.fandom.com/wiki/Module:Amulet_Stats/data), keeping each roll's relative position in its range.
 

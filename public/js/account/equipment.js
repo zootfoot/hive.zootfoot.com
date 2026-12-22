@@ -1,7 +1,7 @@
 import { card, h, iconTile, shortNum } from './elements.js';
 import { SLOTS } from './presets.js';
 
-const statText = (line) => line.replace(/^x/, 'Ã—');
+const statText = (line) => line.replace(/^x/, '×');
 const toolRate = (t) => (t.collect * t.patches) / t.time;
 export function equipmentCard(ctx) {
   const c = card('Equipment'),

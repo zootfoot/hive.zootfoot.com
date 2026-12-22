@@ -21,6 +21,39 @@
       <main id="workspace">
         <aside class="rail">
           <div id="hivePanel">
+            <div id="saveBar">
+              <button id="saveButton" type="button" popovertarget="saveMenu" aria-haspopup="dialog">
+                <span id="saveName" class="truncate">Main hive</span>
+                <svg
+                  viewBox="0 0 24 24"
+                  class="size-4 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+              <p id="saveError" role="alert" class="text-xs text-red-400 empty:hidden"></p>
+              <div id="saveMenu" popover role="dialog" aria-label="Saved hives">
+                <label class="label"
+                  >Name<input id="saveTitle" class="input" maxlength="40" autocomplete="off"
+                /></label>
+                <div id="saveList"></div>
+                <div id="saveActions">
+                  <button id="newSave" type="button" class="btn">New</button>
+                  <button id="copySave" type="button" class="btn">Duplicate</button>
+                  <label class="btn"
+                    >Import JSON<input id="jsonFile" type="file" accept="application/json,.json" class="sr-only"
+                  /></label>
+                  <button id="exportSave" type="button" class="btn">Export JSON</button>
+                  <button id="deleteSave" type="button" class="btn"></button>
+                </div>
+              </div>
+            </div>
             <form id="metaForm" class="space-y-3" autocomplete="off">
               <div class="cluster">
                 <div id="scanPanel">
@@ -45,14 +78,6 @@
                       <span id="dropHint" class="text-sm text-stone-400">Drop or paste an image</span>
                       <input id="file" type="file" accept="image/*" class="sr-only" />
                     </label>
-                    <div class="flex items-center justify-between gap-3 text-xs">
-                      <label class="cursor-pointer text-stone-400 hover:text-stone-100"
-                        >Import JSON<input id="jsonFile" type="file" accept="application/json,.json" class="sr-only"
-                      /></label>
-                      <button id="exportHive" type="button" class="text-stone-400 hover:text-stone-100" hidden>
-                        Export JSON
-                      </button>
-                    </div>
                     <button type="button" class="btn w-full" id="clearHive" hidden>Clear hive</button>
                     <p id="scanStatus" class="text-sm text-stone-400" role="status" hidden></p>
 
@@ -296,7 +321,7 @@
               >
             </div>
             <div class="flex flex-wrap justify-center gap-2">
-              <button id="export" type="button" class="btn" disabled>Export JSON</button>
+              <button id="export" type="button" class="btn" disabled>Export plan</button>
             </div>
           </div>
           <div id="upgradePlan" hidden>

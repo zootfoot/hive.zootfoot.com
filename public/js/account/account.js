@@ -1,5 +1,5 @@
 // The account editor in the sidebar: tool, accessories, amulets, beequips, badges and alts.
-import { data } from '../state.js';
+import { data, saves } from '../state.js';
 import { $ } from '../ui.js';
 import { amuletCard } from './amulets.js';
 import { altCard, badgeCard } from './badges.js';
@@ -19,7 +19,7 @@ const SECTIONS = {
 };
 
 function mountAccount(root, { items, badges: badgeData, beequips, art }) {
-  const saved = openAccount({ badgeData, beequips });
+  const saved = openAccount(saves.save.account, { badgeData, beequips });
   const byName = {};
   for (const [kind, list] of Object.entries(items)) for (const x of list) byName[x.name] = { ...x, kind };
   // Passed to every section. Sections change ctx.state, then call ctx.commit().
@@ -36,7 +36,7 @@ function mountAccount(root, { items, badges: badgeData, beequips, art }) {
   };
 
   function commit(automatic) {
-    saved.save(automatic);
+    saved.track(automatic);
     render();
     document.dispatchEvent(new CustomEvent('accountchange'));
   }
@@ -80,6 +80,9 @@ function mountAccount(root, { items, badges: badgeData, beequips, art }) {
 
   render();
   return {
+    get state() {
+      return saved.state;
+    },
     read: () => readAccount(ctx),
     followGoal: (goal) => saved.followGoal(goal) && commit(true),
     initialGoal: saved.state.goal || saved.state.base

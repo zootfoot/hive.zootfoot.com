@@ -5,6 +5,7 @@ import { attachUserGear, honeyPerHour, renderEstimate, renderTuning } from './es
 import { Hive } from './hive.js';
 import { goalScores, solveInBrowser, solveUpgrade } from './solver.js';
 import {
+  changed,
   countOf,
   custom,
   data,
@@ -13,13 +14,24 @@ import {
   loadJSON,
   meta,
   PICKUP,
-  rememberSettings,
+  saves,
   statsView,
   swap
 } from './state.js';
 import { renderHiveStats } from './stats-view.js';
 import { matchCombos, rosterCombos, swapComboIn, swapComboOut } from './swaps.js';
-import { $, bloomSettings, EDIT_HINT, el, lockHiveSize, metrics, setStatus, short, showEditing } from './ui.js';
+import {
+  $,
+  bloomSettings,
+  download,
+  EDIT_HINT,
+  el,
+  lockHiveSize,
+  metrics,
+  setStatus,
+  short,
+  showEditing
+} from './ui.js';
 
 const gearName = (k) => (k === 'Horn Ornament' ? 'Toy Horn' : k);
 const rollText = (r) => r.replaceAll('{HB}', 'Hive').replaceAll('{+Ability from wax}', '').trim();
@@ -91,6 +103,7 @@ export function syncWorkspace(original) {
   $('buildPreview').hidden = $('inspectorPanel').hidden = original;
   for (const s of document.querySelectorAll('.viewSwitch')) s.hidden = !swap.planned;
   statsView.source = original ? 'yours' : 'meta';
+  changed();
 }
 $('showPlan').onclick = () => {
   $('editor').hidden = true;
@@ -99,17 +112,32 @@ $('showPlan').onclick = () => {
   renderMeta();
   $('planShown').focus();
 };
+
+const FORM = ['profile', 'mode', 'size', 'level', 'budget', 'slots', 'swappers', 'maxChanges'];
+const rarityLimits = () => [...document.querySelectorAll('[data-rarity]')];
+export const formState = () => ({
+  ...Object.fromEntries(FORM.map((id) => [id, $(id).value])),
+  rarity: Object.fromEntries(rarityLimits().map((input) => [input.dataset.rarity, input.value]))
+});
+function restoreForm({ profile, mode, rarity, ...values }) {
+  for (const id of FORM) if (values[id] != null) $(id).value = values[id];
+  for (const input of rarityLimits()) input.value = rarity?.[input.dataset.rarity] ?? '';
+  statsView.level = Number($('level').value) || 20;
+}
+
 async function initMeta() {
   meta.rows = [];
   try {
     const [rows, d] = await Promise.all([loadJSON('builds'), data, accountReady]);
     meta.rows = rows;
-    fill($('profile'), ['red', 'blue', 'white', 'attack', 'rbc', 'rbc-red'], account.initialGoal);
+    const { form } = saves.save.settings;
+    restoreForm(form);
+    fill($('profile'), ['red', 'blue', 'white', 'attack', 'rbc', 'rbc-red'], form.profile || account.initialGoal);
     for (const bee of Object.keys(d.bees).sort()) $('metaEditBee').add(new Option(bee, bee));
     $('metaEditMutation').add(new Option('None', ''));
     for (const m of new Set(d.combos.map((c) => c.mutation).filter(Boolean)))
       $('metaEditMutation').add(new Option(m, m));
-    profileChanged(false);
+    profileChanged(false, form.mode);
     emptyHive();
   } catch (err) {
     setStatus('Could not load builds. Reload to try again.', true);
@@ -117,9 +145,9 @@ async function initMeta() {
   }
 }
 
-export function profileChanged(follow = true) {
+export function profileChanged(follow = true, mode = $('mode').value) {
   const modes = [...new Set(meta.rows.filter((r) => r.profile === $('profile').value).map((r) => r.mode))];
-  fill($('mode'), modes, $('mode').value);
+  fill($('mode'), modes, mode);
   if (follow) account.followGoal($('profile').value);
   applyGoalSettings();
 }
@@ -157,9 +185,7 @@ function readForm() {
     o.upgrade = {
       max_slot_changes: v('maxChanges'),
       max_swaps: v('swappers'),
-      by_rarity: Object.fromEntries(
-        [...document.querySelectorAll('[data-rarity]')].map((input) => [input.dataset.rarity, limit(input)])
-      )
+      by_rarity: Object.fromEntries(rarityLimits().map((input) => [input.dataset.rarity, limit(input)]))
     };
   }
   return o;
@@ -224,6 +250,7 @@ export function showStale() {
   const stale = b && (!swap.hive || swap.planned) && meta.inputs !== planInputs(readForm(), !!b.upgrade_plan);
   const text = stale ? 'This plan is out of date. Optimize to update it.' : '';
   if ($('stalePlan').textContent !== text) $('stalePlan').textContent = text;
+  changed();
 }
 for (const type of ['input', 'change']) document.querySelector('.rail').addEventListener(type, showStale);
 
@@ -241,22 +268,48 @@ async function solveMeta() {
   show(result);
 }
 
-function show(build) {
+// The plan as it is saved. A plan made for a hive that has since been replaced isn't kept.
+export const planState = () =>
+  meta.build && (!swap.hive || swap.planned)
+    ? {
+        build: meta.build,
+        working: meta.working,
+        inputs: meta.inputs,
+        done: [...meta.done],
+        edited: meta.edited || meta.history.length > 0,
+        madeFor: earlier.key,
+        shown: $('swapView').hidden
+      }
+    : null;
+// Call after the uploaded hive, if any, is loaded.
+export function restorePlan({ build, working, inputs, done, edited, madeFor, shown }) {
+  meta.working = working;
+  meta.inputs = inputs;
+  if (madeFor && !edited) earlier = { key: madeFor, plans: [build] };
+  swap.planned = !!swap.hive;
+  $('clearHive').hidden = false;
+  if (working) lockHiveSize(true);
+  syncWorkspace(!!swap.hive && !shown);
+  return show(build, done, edited);
+}
+
+function show(build, done = [], edited = false) {
   meta.build = structuredClone(build);
   meta.history = [];
-  meta.done = new Set();
+  meta.edited = edited;
+  meta.done = new Set(done);
   meta.mode = null;
   $('inspect').textContent = '';
   meta.picked = meta.editing = null;
   $('metaEditor').hidden = true;
   meta.ticket++;
-  renderMeta();
+  return renderMeta();
 }
 
 async function renderMeta() {
   const d = await data,
     b = meta.build;
-  const edited = meta.history.length > 0;
+  const edited = meta.edited || meta.history.length > 0;
   $('metaTitle').textContent = LABELS[b.profile] + ' · ' + LABELS[b.mode];
   $('export').disabled = false;
   $('score').textContent = !edited && Number.isFinite(b.points) ? b.points.toFixed(2) + ' pts' : '';
@@ -265,7 +318,7 @@ async function renderMeta() {
     ['Signs spent', short(b.spend || 0)],
     ['Combos', b.active.length]
   ]);
-  $('undo').hidden = !edited;
+  $('undo').hidden = !meta.history.length;
   showEditing($('editMode'), meta.mode === 'edit');
   showStale();
   $('metaPalette').hidden = meta.mode !== 'edit';
@@ -480,9 +533,10 @@ function renderUpgrade(svg) {
   if (!plan) return;
   const steps = [...plan.changes, ...plan.swaps];
   const summary = () => {
-    $('upgradeUsed').textContent = meta.history.length
-      ? 'Original plan before manual edits'
-      : `${plan.changes.length} replace · ${plan.swaps.length} swap · ${meta.done.size} of ${steps.length} done`;
+    $('upgradeUsed').textContent =
+      meta.edited || meta.history.length
+        ? 'Original plan before manual edits'
+        : `${plan.changes.length} replace · ${plan.swaps.length} swap · ${meta.done.size} of ${steps.length} done`;
   };
   summary();
   const beeTile = (parent, name, pos, gifted = false) => {
@@ -679,7 +733,7 @@ $('metaForm').onsubmit = (e) => {
 };
 $('digital').onchange = () => {
   custom.digital = $('digital').checked;
-  rememberSettings();
+  changed();
   drivesChanged();
 };
 $('size').oninput = () => {
@@ -690,7 +744,7 @@ for (const id of [...DRIVES, 'blooms'])
   $(id).onchange = () => {
     if ($(id).value === '') delete custom[id];
     else custom[id] = Number($(id).value);
-    rememberSettings();
+    changed();
     applyGoalSettings();
   };
 $('profile').onchange = () => profileChanged();
@@ -699,16 +753,13 @@ document.querySelectorAll('[data-drives]').forEach(
   (b) =>
     (b.onclick = () => {
       for (const k of DRIVES) $(k).value = custom[k] = Number(b.dataset.drives);
-      rememberSettings();
+      changed();
       drivesChanged();
     })
 );
 $('export').onclick = () => {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(meta.build, null, 2)], { type: 'application/json' }));
-  a.download = [meta.build.profile, meta.build.mode, meta.build.budget, meta.build.slots].join('-') + '.json';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  const { profile, mode, budget, slots } = meta.build;
+  download([profile, mode, budget, slots].join('-'), meta.build);
 };
 
 export const plannerReady = initMeta();

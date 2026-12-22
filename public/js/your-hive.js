@@ -1,4 +1,4 @@
-// The uploaded hive: reading a screenshot or file, reviewing it and editing it.
+// The uploaded hive: reading a screenshot, reviewing it and editing it.
 import { comboItem } from './combo-item.js';
 import { detectHiveInBrowser } from './detector.js';
 import { renderEstimate } from './estimate.js';
@@ -27,7 +27,7 @@ function setScanEdit(on) {
 }
 
 // Load a scan or imported layout for review.
-async function setHive(layout, scanResult = null) {
+export async function setHive(layout, scanResult = null) {
   await plannerReady;
   const d = await data;
   // A grid adjustment is still the same upload. Keep any manual goal selection.
@@ -38,26 +38,31 @@ async function setHive(layout, scanResult = null) {
       profileChanged();
     }
   }
+  const hive = layout.map((b) => ({ bee: b.bee, gifted: b.gifted !== false, mutation: b.mutation || null }));
+  return openHive(hive, scanResult);
+}
+// scanResult has no dataUrl when it comes from a save, because screenshots aren't kept.
+export function openHive(hive, scanResult) {
+  const screenshot = scanResult?.dataUrl;
   meta.working = null;
-  swap.hive = layout.map((b) => ({ bee: b.bee, gifted: b.gifted !== false, mutation: b.mutation || null }));
+  swap.hive = hive;
   swap.editing = null;
   swap.history = [];
   $('editor').hidden = true;
-  $('exportHive').hidden = false;
   setStatus('');
   $('uploadLabel').textContent = 'Replace screenshot';
   $('compareScan').setAttribute('aria-pressed', 'false');
   $('dropHint').hidden = true;
   swap.scan = scanResult;
-  if (scanResult) $('originalImage').src = scanResult.dataUrl;
+  if (screenshot) $('originalImage').src = screenshot;
   else $('originalImage').removeAttribute('src');
-  $('corners').hidden = !scanResult;
+  $('corners').hidden = !screenshot;
   $('corners').open = false;
   $('clearHive').hidden = false;
   $('size').value = swap.hive.length;
   lockHiveSize(true);
 
-  await review();
+  return review();
 }
 
 async function scan(dataUrl, corners = null) {
@@ -94,7 +99,6 @@ async function scan(dataUrl, corners = null) {
 }
 
 const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
-const MAX_JSON_BYTES = 1 * 1024 * 1024;
 
 function readImage(file) {
   if (!file || !file.type.startsWith('image/')) return setStatus('That file is not an image.', true);
@@ -126,41 +130,6 @@ window.addEventListener('paste', (e) => {
     readImage(item.getAsFile());
   }
 });
-
-// A hive as JSON: a layout array, {layout: [...]}, or bee counts like {"Spicy": 12}.
-$('jsonFile').onchange = async (e) => {
-  const file = e.target.files[0];
-  e.target.value = '';
-  if (!file) return;
-  if (file.size > MAX_JSON_BYTES) return setStatus('JSON file is too large (1 MB max).', true);
-  try {
-    const d = await data,
-      raw = JSON.parse(await file.text());
-    let layout = Array.isArray(raw) ? raw : Array.isArray(raw.layout) ? raw.layout : null;
-    if (!layout) {
-      layout = [];
-      for (const [bee, n] of Object.entries(raw.counts || raw)) {
-        if (!d.bees[bee]) continue;
-        const count = Math.floor(Number(n) || 0);
-        if (count < 0 || layout.length + count > 50) throw Error();
-        for (let k = 0; k < count; k++) layout.push({ bee });
-      }
-    }
-    if (!layout.length || layout.length > 50 || layout.some((b) => !d.bees[b?.bee])) throw Error();
-    await setHive(layout);
-  } catch {
-    setStatus('That file is not a hive. Use a layout list or bee counts.', true);
-  }
-};
-$('exportHive').onclick = () => {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(
-    new Blob([JSON.stringify({ layout: swap.hive }, null, 2)], { type: 'application/json' })
-  );
-  a.download = 'hive.json';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
 
 // Corner adjustment canvas
 function drawCorners() {
@@ -227,7 +196,7 @@ $('clearHive').onclick = () => {
   $('file').value = '';
   $('uploadLabel').textContent = 'Upload hive screenshot';
   $('dropHint').hidden = false;
-  for (const id of ['clearHive', 'exportHive', 'editor', 'corners', 'checkList']) $(id).hidden = true;
+  for (const id of ['clearHive', 'editor', 'corners', 'checkList']) $(id).hidden = true;
   $('originalImage').removeAttribute('src');
   $('hive').replaceChildren();
   $('checkSlots').replaceChildren();
@@ -408,7 +377,7 @@ async function render() {
   }
   $('scanUndo').hidden = !swap.history.length;
   showStale();
-  $('compareScan').hidden = !swap.scan;
+  $('compareScan').hidden = !swap.scan?.dataUrl;
   $('originalImage').hidden = $('compareScan').hidden || $('compareScan').getAttribute('aria-pressed') !== 'true';
   $('comboTitle').hidden = combos.hidden = !combos.children.length;
   metrics($('swapMetrics'), [

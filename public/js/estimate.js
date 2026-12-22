@@ -2,7 +2,7 @@
 import { account, accountReady } from './account/account.js';
 import { predictHive } from './forecast.js';
 import { HiveStats } from './stats.js';
-import { countOf, data, meta, rememberSettings, statsView, swap } from './state.js';
+import { changed, countOf, data, meta, statsView, swap } from './state.js';
 import { matchCombos } from './swaps.js';
 import { $, bloomSettings, el, metrics, pct, short } from './ui.js';
 
@@ -240,7 +240,7 @@ export function renderTuning(st, sim) {
     input.onchange = () => {
       if (input.value === '') delete meta.assume[k];
       else meta.assume[k] = Math.max(0, +input.value);
-      rememberSettings();
+      changed();
       if (meta.build || swap.hive) renderEstimate();
       else renderTuning();
     };
@@ -249,7 +249,7 @@ export function renderTuning(st, sim) {
   reset.type = 'button';
   reset.onclick = () => {
     meta.assume = {};
-    rememberSettings();
+    changed();
     if (meta.build || swap.hive) renderEstimate();
     else renderTuning();
   };
