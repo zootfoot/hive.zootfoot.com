@@ -4,7 +4,7 @@
 
 The planner starts with an empty 50-slot hive. Pick a goal and playstyle and press **Optimize** to get a target build, or upload a screenshot (or import JSON) to plan from your own hive. The hive grid is found in your browser. Small crops of the 50 slots are then sent to the server, which names the bees and does not store the crops. Uploads suggest a goal from the bees they find.
 
-Slot-Swappers default to 25 and max replacements to 0. Blank rarity limits mean no limit within the total. Apply the listed replacements first, then the swaps in order. Edits you make on a result board carry into the next Optimize, so a bee you swapped in by hand stays put.
+Slot-Swappers default to 25 and max replacements to 0. Blank rarity limits mean no limit within the total. Apply the listed replacements first, then the swaps in order. Edits you make on a result board carry into the next Optimize, so a bee you swapped in by hand stays put. The list always goes from the hive you uploaded to the plan on screen, edits included, and the limits count from the uploaded hive too.
 
 Meta builds are precomputed for every goal, playstyle, beequip slot count and sign budget. Other settings adapt the nearest one. The browser scores the result with tables the pipeline exports to `public/data/scores.json`, and `test/scoring.test.js` checks that both score every precomputed build the same. Points assume a standard account; your amulets and badges only change the honey estimate.
 

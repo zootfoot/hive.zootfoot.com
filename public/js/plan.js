@@ -6,7 +6,7 @@ import { Hive } from './hive.js';
 import { goalScores, solveInBrowser, solveUpgrade } from './solver.js';
 import { changed, countOf, custom, data, DRIVES, loadJSON, meta, PICKUP, saves, statsView, swap } from './state.js';
 import { renderHiveStats } from './stats-view.js';
-import { matchCombos, rosterCombos, swapComboIn, swapComboOut } from './swaps.js';
+import { hiveSteps, matchCombos, rosterCombos, swapComboIn, swapComboOut } from './swaps.js';
 import {
   $,
   bloomSettings,
@@ -233,10 +233,29 @@ export function showStale() {
 }
 for (const type of ['input', 'change']) document.querySelector('.rail').addEventListener(type, showStale);
 
+// The limits count from the uploaded hive, so take off what an edited plan already uses.
+function limitsLeft(o, { bees }) {
+  if (!swap.hive || !meta.working) return o;
+  const steps = hiveSteps(swap.hive, meta.working);
+  const added = steps.filter((s) => !s.swap).map((s) => bees[s.to_bee].rarity);
+  const left = (limit, used) => Math.max(0, limit - used);
+  const { max_slot_changes, max_swaps, by_rarity } = o.upgrade;
+  return {
+    ...o,
+    upgrade: {
+      max_slot_changes: left(max_slot_changes, added.length),
+      max_swaps: left(max_swaps, steps.length - added.length),
+      by_rarity: Object.fromEntries(
+        Object.entries(by_rarity).map(([k, limit]) => [k, left(limit, added.filter((r) => r === k).length)])
+      )
+    }
+  };
+}
+
 async function solveMeta() {
   if (!meta.rows?.length) return;
   const options = readForm();
-  const result = await solve(options);
+  const result = await solve(limitsLeft(options, await data));
   meta.inputs = planInputs(options, !!result.upgrade_plan);
   $('clearHive').hidden = false;
   swap.planned = !!swap.hive;
@@ -244,7 +263,7 @@ async function solveMeta() {
   $('editor').hidden = true;
   $('checkList').hidden = true;
   syncWorkspace(false);
-  show(result);
+  show(result, swap.hive ? [...meta.done] : []); // the same steps from the same hive stay ticked
 }
 
 // The plan as it is saved. A plan made for a hive that has since been replaced isn't kept.
@@ -269,7 +288,11 @@ export function restorePlan({ build, working, inputs, done, edited, madeFor, sho
   $('clearHive').hidden = false;
   if (working) lockHiveSize(true);
   syncWorkspace(!!swap.hive && !shown);
-  return show(build, done, edited);
+  // The first saves stored the position of a ticked step.
+  const { changes = [], swaps = [] } = build.upgrade_plan || {};
+  const steps = [...changes, ...swaps];
+  const keys = done.map((k) => (steps[k] ? stepKey(steps[k]) : k));
+  return show(build, keys, edited);
 }
 
 function show(build, done = [], edited = false) {
@@ -326,7 +349,8 @@ async function renderMeta() {
   if (b.active.length) el(keys, 'button', 'btn', 'Show all').onclick = () => Hive.focus(svg);
   const combos = $('metaCombos');
   combos.replaceChildren();
-  const before = new Set((b.upgrade_plan?.before_combos || []).map((c) => c.id));
+  const original = swap.hive ? matchCombos(swap.hive, d.combos) : b.upgrade_plan?.before_combos || [];
+  const before = new Set(original.map((c) => c.id));
   const weights = goalScores(d.scores, b.profile, b.mode).combos;
   const activeIds = new Set(b.active.map((c) => c.id));
   for (const c of b.active) {
@@ -503,6 +527,15 @@ function renderRoster(d, svg) {
   }
 }
 
+// Steps from the uploaded hive to the plan as shown, including manual edits. Without an uploaded hive
+// there are only the optimizer's own steps.
+function planSteps({ upgrade_plan: plan, layout }) {
+  const known = [...plan.changes, ...plan.swaps];
+  return swap.hive?.length === layout.length ? hiveSteps(swap.hive, layout, known) : known;
+}
+// Ticks belong to a step rather than its position, so they survive edits that leave the step in place.
+const stepKey = (s) => [s.index, s.other ?? '', s.from_bee, s.to_bee, s.mutation || ''].join('|');
+
 function renderUpgrade(svg) {
   const b = meta.build,
     plan = b.upgrade_plan;
@@ -510,12 +543,11 @@ function renderUpgrade(svg) {
   const changes = $('changes');
   changes.replaceChildren();
   if (!plan) return;
-  const steps = [...plan.changes, ...plan.swaps];
+  const steps = planSteps(b);
   const summary = () => {
-    $('upgradeUsed').textContent =
-      meta.edited || meta.history.length
-        ? 'Original plan before manual edits'
-        : `${plan.changes.length} replace · ${plan.swaps.length} swap · ${meta.done.size} of ${steps.length} done`;
+    const swaps = steps.filter((s) => s.swap).length;
+    const done = steps.filter((s) => meta.done.has(stepKey(s))).length;
+    $('upgradeUsed').textContent = `${steps.length - swaps} replace · ${swaps} swap · ${done} of ${steps.length} done`;
   };
   summary();
   const beeTile = (parent, name, pos, gifted = false) => {
@@ -533,11 +565,11 @@ function renderUpgrade(svg) {
     );
     const box = el(btn, 'input', 'size-4 shrink-0 accent-amber-400');
     box.type = 'checkbox';
-    box.checked = meta.done.has(k);
+    box.checked = meta.done.has(stepKey(step));
     box.setAttribute('aria-label', `Step ${k + 1} done: ${step.from_bee} to ${step.to_bee}`);
     box.onchange = () => {
-      if (box.checked) meta.done.add(k);
-      else meta.done.delete(k);
+      if (box.checked) meta.done.add(stepKey(step));
+      else meta.done.delete(stepKey(step));
       summary();
     };
     el(btn, 'span', 'w-5 shrink-0 text-right text-xs tabular-nums text-stone-400', k + 1);

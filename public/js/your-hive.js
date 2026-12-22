@@ -45,6 +45,7 @@ export async function setHive(layout, scanResult = null) {
 export function openHive(hive, scanResult) {
   const screenshot = scanResult?.dataUrl;
   meta.working = null;
+  meta.done = new Set();
   swap.hive = hive;
   swap.editing = null;
   swap.history = [];

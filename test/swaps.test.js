@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { data } from './data.js';
-import { matchCombos, planSwaps, rosterCombos, swapComboIn, swapComboOut } from '../public/js/swaps.js';
+import { hiveSteps, matchCombos, planSwaps, rosterCombos, swapComboIn, swapComboOut } from '../public/js/swaps.js';
 const patterns = data('combos');
 const builds = data('builds');
 const { comboScores } = data('scores');
@@ -84,4 +84,46 @@ test('rosterCombos lists possible combos and swapComboIn/Out toggles them cleanl
   const swappedOut = swapComboOut(swappedIn.layout, patterns, readyPick.pattern.id, comboScores['red/boost']);
   assert.ok(swappedOut && !swappedOut.active.some((c) => c.id === readyPick.pattern.id));
   assert.equal(sig(swappedOut.layout), sig(build.layout));
+});
+
+test('steps between two hives always lead there, with as few replacements as possible', () => {
+  const follow = (from, steps) => {
+    const grid = from.map((b) => ({ ...b }));
+    for (const s of steps) {
+      assert.equal(grid[s.index].bee, s.from_bee);
+      if (s.swap) {
+        assert.equal(grid[s.other].bee, s.to_bee);
+        [grid[s.index], grid[s.other]] = [grid[s.other], grid[s.index]];
+      } else grid[s.index] = { bee: s.to_bee, gifted: s.gifted, mutation: s.mutation };
+    }
+    return grid.map((b) => sig([b]));
+  };
+  for (let n = 0; n < 60; n++) {
+    const from = shuffled(builds[n % builds.length].layout, n + 1);
+    const to = shuffled(builds[(n * 7) % builds.length].layout.slice(0, from.length), n + 9);
+    if (from.length !== to.length) continue;
+    const steps = hiveSteps(from, to);
+    assert.deepEqual(
+      follow(from, steps),
+      to.map((b) => sig([b]))
+    );
+    const spare = from.map((b) => sig([b]));
+    for (const b of to) if (spare.includes(sig([b]))) spare.splice(spare.indexOf(sig([b])), 1);
+    assert.equal(steps.filter((s) => !s.swap).length, spare.length);
+  }
+});
+
+test('steps take one swap per pair, and known steps are kept only while they are right', () => {
+  const from = ['Spicy', 'Tadpole', 'Vector', 'Basic', 'Honey'].map((bee) => ({ bee, gifted: true, mutation: null }));
+  const to = [1, 0, 3, 2, 4].map((i) => from[i]);
+  assert.equal(hiveSteps(from, to).length, 2);
+  assert.deepEqual(hiveSteps(from, from), []);
+  const known = [
+    { swap: true, index: 3, other: 2, from_bee: 'Basic', to_bee: 'Vector' },
+    { swap: true, index: 1, other: 0, from_bee: 'Tadpole', to_bee: 'Spicy' }
+  ];
+  assert.equal(hiveSteps(from, to, known), known);
+  assert.deepEqual(hiveSteps(from, from, known), []);
+  const [mutated] = hiveSteps(from, [{ ...from[0], mutation: 'Attack' }, ...from.slice(1)]);
+  assert.deepEqual([mutated.from_bee, mutated.to_bee, mutated.mutation], ['Spicy', 'Spicy', 'Attack']);
 });

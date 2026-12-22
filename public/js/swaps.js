@@ -242,4 +242,78 @@ function swapComboOut(layout, patterns, removeId, weights = {}) {
   return best;
 }
 
-export { matchCombos, planSwaps, rosterCombos, swapComboIn, swapComboOut };
+// Bees that are the same in this way are interchangeable.
+const kind = (b) => [b.bee, b.gifted !== false, b.mutation || ''].join('|');
+
+// The steps that turn one hive into another of the same size: replacements first, then swaps in order.
+// known: steps from the optimizer, kept when they lead to the same hive and aren't longer.
+function hiveSteps(from, to, known = []) {
+  const grid = from.map((b) => ({ ...b }));
+  const goal = to.map(kind);
+  const extra = {}; // kind -> how many more the hive has than it needs
+  for (const b of grid) extra[kind(b)] = (extra[kind(b)] || 0) + 1;
+  for (const k of goal) extra[k] = (extra[k] || 0) - 1;
+  const wrong = (i) => kind(grid[i]) !== goal[i];
+
+  const steps = [];
+  // Replace in the right slot if possible, then prefer changing the gift or mutation of the same bee.
+  for (const allowed of [(i, j) => i === j, (i, j) => grid[i].bee === to[j].bee, () => true])
+    for (let i = 0; i < grid.length; i++) {
+      if (!wrong(i) || extra[kind(grid[i])] <= 0) continue;
+      const j = to.findIndex((_, j) => extra[goal[j]] < 0 && allowed(i, j));
+      if (j < 0) continue;
+      const { bee, gifted, mutation } = to[j];
+      extra[kind(grid[i])]--;
+      extra[goal[j]]++;
+      steps.push({
+        index: i,
+        from_bee: grid[i].bee,
+        to_bee: bee,
+        gifted: gifted !== false,
+        mutation: mutation || null
+      });
+      grid[i] = { bee, gifted, mutation };
+    }
+
+  // Slots that want each other's bees form loops, and a loop of n slots takes n - 1 swaps.
+  // Settling the shortest loops first keeps the total low.
+  const shortestLoop = () => {
+    let best = null;
+    for (let start = 0; start < grid.length && best?.length !== 2; start++) {
+      if (!wrong(start)) continue;
+      const seen = new Set([start]);
+      let paths = [[start]];
+      while (paths.length && !(best && paths[0].length >= best.length)) {
+        const next = [];
+        for (const path of paths) {
+          const wants = goal[path.at(-1)];
+          if (wants === kind(grid[start])) {
+            best = path;
+            break;
+          }
+          for (let j = 0; j < grid.length; j++) {
+            if (seen.has(j) || !wrong(j) || kind(grid[j]) !== wants) continue;
+            seen.add(j);
+            next.push([...path, j]);
+          }
+        }
+        paths = next;
+      }
+    }
+    return best;
+  };
+  for (let loop = shortestLoop(); loop; loop = shortestLoop())
+    for (let k = 1; k < loop.length; k++) {
+      const [index, other] = [loop[k - 1], loop[k]];
+      steps.push({ swap: true, index, other, from_bee: grid[index].bee, to_bee: grid[other].bee });
+      [grid[index], grid[other]] = [grid[other], grid[index]];
+    }
+
+  const replay = from.map((b) => ({ ...b }));
+  for (const s of known)
+    if (s.swap) [replay[s.index], replay[s.other]] = [replay[s.other], replay[s.index]];
+    else replay[s.index] = { bee: s.to_bee, gifted: s.gifted, mutation: s.mutation };
+  return known.length <= steps.length && replay.every((b, i) => kind(b) === goal[i]) ? known : steps;
+}
+
+export { hiveSteps, matchCombos, planSwaps, rosterCombos, swapComboIn, swapComboOut };
