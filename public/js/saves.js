@@ -112,18 +112,24 @@ export function newName(names) {
 }
 
 const isObject = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
-const isLayout = (layout, bees) =>
+// In the user's own hive a slot can be empty, with null for its bee.
+const isLayout = (layout, bees, empty = false) =>
   Array.isArray(layout) &&
   layout.length > 0 &&
   layout.length <= 50 &&
-  layout.every((b) => Object.hasOwn(bees, b?.bee) && (b.mutation == null || typeof b.mutation === 'string'));
+  layout.every(
+    (b) =>
+      ((empty && b?.bee === null) || Object.hasOwn(bees, b?.bee)) &&
+      (b.mutation == null || typeof b.mutation === 'string')
+  );
 
 export const isSave = (raw) => Number.isInteger(raw?.version) && isObject(raw.settings);
 
 // Checks a save from a file or from storage. Throws if its hive can't be used; a broken plan is only dropped.
 export function readSave(raw, bees) {
   if (raw.version > VERSION) throw Error('That file is from a newer version of the planner. Reload the page first.');
-  if (raw.hive && !isLayout(raw.hive, bees)) throw Error('The hive in that save has bees the planner does not know.');
+  if (raw.hive && !isLayout(raw.hive, bees, true))
+    throw Error('The hive in that save has bees the planner does not know.');
   const { hive, review, plan } = raw;
   return {
     version: VERSION,

@@ -74,7 +74,11 @@ function outline(centers, r) {
   return paths;
 }
 
+const emptySlot = (parent, attrs) =>
+  node(parent, 'polygon', { class: 'empty', points: hex(R * 0.95), 'stroke-width': 2, ...attrs });
+
 function drawBee(parent, b, scale) {
+  if (!b.bee) return emptySlot(parent);
   const meta = bees[b.bee] || { rarity: 'Common', color: 'Colorless' };
   const gifted = b.gifted !== false;
   node(parent, 'polygon', {
@@ -160,9 +164,9 @@ function renderHive(
       transform: 'translate(' + x + ' ' + y + ')',
       tabindex: 0,
       role: 'button',
-      'aria-label': (b.gifted !== false ? 'Gifted ' : '') + b.bee + ' Bee, ' + where(i)
+      'aria-label': (b.bee ? (b.gifted !== false ? 'Gifted ' : '') + b.bee + ' Bee, ' : 'Empty slot, ') + where(i)
     });
-    node(g, 'title', {}, b.bee + ' · ' + where(i));
+    node(g, 'title', {}, (b.bee || 'Empty') + ' · ' + where(i));
     drawBee(g, b, 1);
     if (level)
       node(
@@ -310,13 +314,7 @@ function empty(svg, size) {
   for (let i = 0; i < Math.min(50, size); i++) {
     const { c, r } = cell(i);
     const [x, y] = pos(c, r, rows);
-    node(svg, 'polygon', {
-      points: hex(R * 0.95),
-      transform: 'translate(' + x + ' ' + y + ')',
-      fill: '#19191b',
-      stroke: '#333337',
-      'stroke-width': 2
-    });
+    emptySlot(svg, { transform: 'translate(' + x + ' ' + y + ')' });
   }
 }
 export const Hive = { empty, init, tile, renderHive, focus, comboThumb, where };

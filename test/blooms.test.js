@@ -54,9 +54,11 @@ test('upgrade can complete a partial pattern at a low rate within its budget', (
   assert.equal(hasFlower(solve(1)), true);
 });
 
-test('meta solver weighs displacement instead of forcing a combo at 20 blooms', () => {
+test('meta solver weighs displacement instead of forcing a combo at 5 blooms', () => {
   const solve = (n) => solveInBrowser({ ...options, blooms: blooms(n) }, ctx);
-  assert.equal(hasFlower(solve(20)), false);
+  const low = solve(5);
+  assert.equal(hasFlower(low), false);
+  assert.deepEqual(low.counts, solve(0).counts);
   const high = solve(60);
   assert.ok(hasFlower(high));
   assert.equal(high.counts.Fuzzy, 2);

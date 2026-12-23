@@ -99,10 +99,8 @@ test('beequip capacity selects different target rosters for an unrestricted uplo
     // Start with a species absent from both target builds. Existing gifts
     // and mutations must never be silently upgraded just to match a template.
     const source = basic().map((c) => ({ ...c, bee: 'Rascal' }));
-    const b = solve(source, { max_slot_changes: 50, max_swaps: 50 }, { mode: 'boost', budget: 1000, slots });
-    const row = ctx.rows.find(
-      (r) => r.profile === 'blue' && r.mode === 'boost' && r.slots === slots && r.budget === 1000
-    );
+    const b = solve(source, { max_slot_changes: 50, max_swaps: 50 }, { mode: 'ai', budget: 1000, slots });
+    const row = ctx.rows.find((r) => r.profile === 'blue' && r.mode === 'ai' && r.slots === slots && r.budget === 1000);
     assert.deepEqual(b.layout.map(bee), row.layout.map(bee));
     assert.equal(b.spend, row.spend);
     replay(source, b);
@@ -235,7 +233,7 @@ test('allowing more swaps, replacements or signs never lowers the honey estimate
   ]) {
     const upgrade = { max_swaps, max_slot_changes, by_rarity: { Event: 0 } };
     const options = { ...defaults, mode: 'boost', budget, size: 50, current_hive: source, upgrade };
-    const plan = await solveUpgrade(options, { ...ctx, beequips: catalog }, honey, { ownGear, earlier });
+    const plan = solveUpgrade(options, { ...ctx, beequips: catalog }, honey, { ownGear, earlier });
     const label = `${max_swaps} swaps, ${max_slot_changes} replacements, ${budget} signs`;
     assert.ok(honey(plan) >= last, label);
     last = honey(plan);
@@ -245,4 +243,77 @@ test('allowing more swaps, replacements or signs never lowers the honey estimate
     assert.ok(!used.by_rarity.Event);
     if (plan.spend) replay(source, plan);
   }
+});
+
+test('an upgrade counts owned beequips in every plan and adds the one bee a good combo needs', async () => {
+  setBadgeData(data('badges'));
+  const honey = (b) => predictHive(b, { hours: 4, range: false }).hourly;
+  const bees = { Spicy: 14, Precise: 11, Vector: 11, Baby: 3, Music: 2 };
+  for (const bee of ['Basic', 'Bear', 'Carpenter', 'Fire', 'Fuzzy', 'Photon', 'Rad', 'Rage', 'Riley']) bees[bee] = 1;
+  const source = Object.entries(bees)
+    .flatMap(([bee, n]) => Array.from({ length: n }, () => ({ bee, gifted: true, mutation: null })))
+    .map((_, i, all) => all[(i * 7) % 50]);
+  const smiley = { item: 'Smiley Sticker', roll: 'Honey Mark + 14 Md', grants: ['Honey Mark'], high: 0 };
+  const ownGear = { gear: [smiley, smiley], attach: (l) => l.map((b, i) => (i < 2 ? { ...b, gear: i } : b)) };
+  const options = { ...defaults, profile: 'red', mode: 'boost', budget: 0, size: 50, current_hive: source };
+  const upgrade = { max_slot_changes: 1, max_swaps: 25, by_rarity: {} };
+  const plan = solveUpgrade({ ...options, upgrade }, { ...ctx, beequips: catalog }, honey, { ownGear });
+  assert.ok(plan.active.some((c) => c.name === 'Fleeting Marks'));
+  assert.equal(plan.gear.length, 2);
+  assert.ok(plan.upgrade_plan.changes.length <= 1 && plan.upgrade_plan.swaps.length <= 25);
+  replay(source, plan);
+});
+
+test('a red boost hive gives up Vicious and its combo, but not the Event bees that matter', async () => {
+  setBadgeData(data('badges'));
+  const honey = (b) => predictHive(b, { hours: 4, range: false }).hourly;
+  const bees = { Spicy: 11, Precise: 11, Vector: 10, Baby: 3, Music: 2 };
+  const singles = 'Basic Bear Carpenter Digital Fire Fuzzy Hasty Photon Rad Riley Shocked Tabby Vicious';
+  for (const bee of singles.split(' ')) bees[bee] = 1;
+  const roster = Object.entries(bees).flatMap(([bee, n]) => Array(n).fill({ bee, gifted: true, mutation: null }));
+  const trap = ctx.patterns.find((c) => c.name === 'Triangle Trap');
+  const source = [];
+  trap.places[0].forEach((i, j) => {
+    const { bee } = trap.slots[j];
+    const from = roster.findIndex((b) => b.bee === bee);
+    source[i] = { ...(from < 0 ? { bee, gifted: true } : roster.splice(from, 1)[0]), mutation: trap.mutation };
+  });
+  for (let i = 0; i < 50; i++) source[i] ??= roster.shift();
+  assert.ok(matchCombos(source, ctx.patterns).some((c) => c.id === trap.id));
+  const upgrade = { max_slot_changes: 5, max_swaps: 25, by_rarity: {} };
+  const options = { ...defaults, profile: 'red', mode: 'boost', budget: 0, size: 50, digital: true };
+  const plan = solveUpgrade({ ...options, current_hive: source, upgrade }, ctx, honey);
+  assert.ok(!plan.counts.Vicious);
+  for (const bee of ['Bear', 'Digital', 'Photon', 'Tabby']) assert.equal(plan.counts[bee], 1, bee);
+  replay(source, plan);
+});
+
+test('empty slots are filled for free, within the limits by rarity', async () => {
+  setBadgeData(data('badges'));
+  const honey = (b) => predictHive(b, { hours: 1, range: false }).hourly;
+  const source = Array.from({ length: 30 }, () => ({ bee: null, gifted: false, mutation: null }));
+  source[4] = { bee: 'Basic', gifted: true, mutation: null };
+  source[7] = { bee: 'Bear', gifted: true, mutation: null };
+  const options = { ...defaults, profile: 'red', mode: 'boost', budget: 0, size: 30, current_hive: source };
+  const upgrade = { max_slot_changes: 0, max_swaps: 0, by_rarity: { Mythic: 3, Event: 0 } };
+  const plan = solveUpgrade({ ...options, upgrade }, ctx, honey);
+  assert.equal(plan.layout.length, 30);
+  assert.ok(plan.layout.every((b) => ctx.metadata[b.bee]));
+  assert.equal(plan.layout[4].bee, 'Basic');
+  assert.equal(plan.layout[7].bee, 'Bear');
+  assert.equal(plan.layout.filter((b) => ctx.metadata[b.bee].rarity === 'Mythic').length, 3);
+  assert.equal(plan.layout.filter((b) => ctx.metadata[b.bee].rarity === 'Event').length, 1);
+  assert.equal(source[0].bee, null, 'the hive itself is left alone');
+});
+
+test('an earlier plan that filled empty slots does not get past a new rarity limit', () => {
+  const current_hive = Array.from({ length: 30 }, () => ({ bee: null, gifted: false, mutation: null }));
+  const plan = (by_rarity, earlier) => {
+    const upgrade = { max_slot_changes: 0, max_swaps: 0, by_rarity };
+    return solveUpgrade({ ...defaults, current_hive, upgrade }, ctx, (b) => b.points, { earlier });
+  };
+  const mythics = ({ layout }) => layout.filter((b) => ctx.metadata[b.bee].rarity === 'Mythic').length;
+  const free = plan({});
+  assert.ok(mythics(free) > 0);
+  assert.equal(mythics(plan({ Mythic: 0 }, [free])), 0);
 });

@@ -47,8 +47,6 @@ COLOR_INK_BGR = {
 }
 # Specific bees with distinct Roblox face tints
 SPECIAL_INK_BGR = {
-    'Bear': (48, 108, 65),
-    'Gummy': (68, 185, 78),
     'Windy': (95, 130, 110),
     'Carpenter': (22, 48, 72),
     'Looker': (32, 32, 36),
@@ -197,12 +195,17 @@ def render_synthetic_cell(cls_name, bee_meta, decals, beequips, rng, size=64):
             thick = rng.randint(2, 6)
             cv2.polylines(img, [_hex_poly(cx, cy, inner_r + 1)], True, (70, 248, 255), thick, cv2.LINE_AA)
 
-        # Optional radioactive orange mutation trefoil on the right edge
+        # Radioactive bees glow almost white, with an orange trefoil on the right
         if rng.random() < 0.25:
-            rx = cx + rng.randint(22, 31)
-            ry = cy + rng.randint(-4, 8)
-            cv2.circle(img, (rx, ry), rng.randint(7, 10), (20, 140, 250), -1, cv2.LINE_AA)
-            cv2.circle(img, (rx, ry), 3, (230, 245, 255), -1, cv2.LINE_AA)
+            glow = rng.uniform(0.35, 0.85)
+            lit = img.astype(np.float32) * (1 - glow) + np.array([225, 255, 228], dtype=np.float32) * glow
+            img[mask_hex > 0] = lit[mask_hex > 0].astype(np.uint8)
+            rx = cx + rng.randint(20, 29)
+            ry = cy + rng.randint(-4, 6)
+            rr = rng.randint(9, 13)
+            cv2.circle(img, (rx, ry), rr, (30, 130, 250), 2, cv2.LINE_AA)
+            for a in (30, 150, 270):
+                cv2.ellipse(img, (rx, ry), (rr - 2, rr - 2), 0, a - 30, a + 30, (30, 130, 250), -1, cv2.LINE_AA)
 
         # Optional beequip icon overlay (bottom-right or bottom-center, like Phanes.png!)
         if beequips and rng.random() < 0.22:

@@ -48,8 +48,10 @@ export const meta = {
 // Which hive the stats panel shows, and the bee level used for an uploaded hive.
 export const statsView = { source: null, level: 20 };
 
-export const PICKUP = { boost: 0.95, macro: 0.42, ai: 0.77 };
+export const PICKUP = { boost: 0.9, macro: 0.7, ai: 0.6 };
 export const DRIVES = ['red', 'blue', 'white', 'glitched'];
+// Slots of a hive built by hand start without a bee.
+export const beesOf = (hive) => hive.filter((b) => b.bee);
 export const countOf = (layout) => layout.reduce((c, b) => ((c[b.bee] = (c[b.bee] || 0) + 1), c), {});
 
 export const saves = browserSaves();

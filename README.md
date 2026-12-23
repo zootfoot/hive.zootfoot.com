@@ -43,7 +43,7 @@ server.mjs   serves the site and names the bees in screenshots
 public/      the site (HTML, JS, data, icons)
 src/app.css  stylesheet source, compiled by Tailwind into public/app.css
 test/        tests for the site
-scripts/     refresh-combos.mjs, for game updates
+scripts/     refresh-combos.mjs and polish-builds.mjs, for game updates, and reports/, a local page for collecting macro reports
 pipeline/    Python that generates public/data
 docs/        how the planner and pipeline work
 ```

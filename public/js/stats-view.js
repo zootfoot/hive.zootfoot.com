@@ -1,7 +1,8 @@
 // The account tab's report: what a hive does with this account.
 import { account } from './account/account.js';
-import { attachUserGear, renderEstimate, statsFor } from './estimate.js';
-import { data, meta, statsView, swap } from './state.js';
+import { renderEstimate, statsFor } from './estimate.js';
+import { attachUserGear } from './solver.js';
+import { beesOf, data, meta, statsView, swap } from './state.js';
 import { matchCombos } from './swaps.js';
 import { $, el, LABELS } from './ui.js';
 
@@ -22,7 +23,7 @@ function hiveSources(d) {
     out.push([
       'yours',
       'Your hive',
-      attachUserGear(swap.hive, userGear, d.beequips.items),
+      attachUserGear(beesOf(swap.hive), userGear, d.beequips.items),
       matchCombos(swap.hive, d.combos),
       userGear,
       null
@@ -63,7 +64,7 @@ export async function renderHiveStats() {
   const preview = el(box, 'section', 'min-w-0 space-y-4');
   const sources = hiveSources(d);
   if (!sources.length) {
-    el(box, 'p', 'text-sm text-stone-400', 'Upload a hive or run Optimize to see its stats.');
+    el(box, 'p', 'text-sm text-stone-400', 'Add a hive to see its stats.');
     return;
   }
   if (!sources.some((s) => s[0] === statsView.source)) statsView.source = sources[0][0];

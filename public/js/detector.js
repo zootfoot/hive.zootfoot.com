@@ -623,6 +623,44 @@ function growLatticeHomography(cluster, pitch) {
   return { H, inliers: inliers.length, matched: bestPairs.length };
 }
 
+// How much more honeycomb there is on the rims of these cells than inside them.
+function rimContrast(rim, W, H, scale, M, cells) {
+  let sRing = 0,
+    nRing = 0,
+    sIn = 0,
+    nIn = 0;
+  const ringOff = Array.from({ length: 12 }, (_, k) => {
+    const a = (k / 12) * Math.PI * 2;
+    return [CANON_R * 0.9 * Math.cos(a), CANON_R * 0.9 * Math.sin(a)];
+  });
+  const inOff = [
+    [0, 0],
+    [18, 0],
+    [-18, 0],
+    [0, 18],
+    [0, -18]
+  ];
+  const sampleRim = (cx, cy) => {
+    const [ix, iy] = applyH(M, cx, cy);
+    const wx = Math.round(ix * scale),
+      wy = Math.round(iy * scale);
+    return wx >= 0 && wx < W && wy >= 0 && wy < H ? rim[wy * W + wx] : 0;
+  };
+  for (const {
+    pt: [cx, cy]
+  } of cells) {
+    for (const [ox, oy] of ringOff) {
+      sRing += sampleRim(cx + ox, cy + oy);
+      nRing++;
+    }
+    for (const [ox, oy] of inOff) {
+      sIn += sampleRim(cx + ox, cy + oy);
+      nIn++;
+    }
+  }
+  return sRing / nRing - sIn / nIn;
+}
+
 /** Verify candidate homography by sampling canonical hex rings & interiors on rim map. */
 function verifyHomographyScore(rim, W, H, scale, M) {
   const corners = CANON_CORNERS.map(([x, y]) => applyH(M, x, y).map((v) => v * scale));
@@ -650,41 +688,7 @@ function verifyHomographyScore(rim, W, H, scale, M) {
   )
     return -1;
 
-  // Sample 12 rim + 6 inner points across all 50 canonical cells
-  let sRing = 0,
-    nRing = 0,
-    sIn = 0,
-    nIn = 0;
-  const ringOff = Array.from({ length: 12 }, (_, k) => {
-    const a = (k / 12) * Math.PI * 2;
-    return [CANON_R * 0.9 * Math.cos(a), CANON_R * 0.9 * Math.sin(a)];
-  });
-  const inOff = [
-    [0, 0],
-    [18, 0],
-    [-18, 0],
-    [0, 18],
-    [0, -18]
-  ];
-  const sampleRim = (cx, cy) => {
-    const [ix, iy] = applyH(M, cx, cy);
-    const wx = Math.round(ix * scale),
-      wy = Math.round(iy * scale);
-    return wx >= 0 && wx < W && wy >= 0 && wy < H ? rim[wy * W + wx] : 0;
-  };
-  for (const {
-    pt: [cx, cy]
-  } of CANON_CENTERS) {
-    for (const [ox, oy] of ringOff) {
-      sRing += sampleRim(cx + ox, cy + oy);
-      nRing++;
-    }
-    for (const [ox, oy] of inOff) {
-      sIn += sampleRim(cx + ox, cy + oy);
-      nIn++;
-    }
-  }
-  const score = sRing / nRing - sIn / nIn;
+  const score = rimContrast(rim, W, H, scale, M, CANON_CENTERS);
   let inBounds = 0;
   for (const [x, y] of corners) {
     if (x >= -0.08 * W && x <= 1.08 * W && y >= -0.15 * H && y <= 1.08 * H) inBounds += 0.25;
@@ -737,6 +741,15 @@ function detectHomographyJS(canvas) {
     ];
     bestM = fitHomography(CANON_CORNERS, fb);
     return { M: bestM, corners: fb, gridInfo: bestInfo };
+  }
+  // Hives fill from the bottom, so a bottom row without honeycomb means a part-filled top row was left out.
+  const row = (n) => rimContrast(rim, W, H, scale, bestM, CANON_CENTERS.slice(n * 5, n * 5 + 5));
+  if (row(0) < 0.58 * row(1)) {
+    bestM = matMul3(bestM, [
+      [1, 0, 0],
+      [0, 1, -CANON_PITCH],
+      [0, 0, 1]
+    ]);
   }
   const corners = CANON_CORNERS.map(([x, y]) => applyH(bestM, x, y));
   return { M: bestM, corners, gridInfo: bestInfo };
@@ -827,17 +840,22 @@ export async function detectHiveInBrowser(imageSource, options = {}) {
       : imageSource;
 
   const canvas = document.createElement('canvas');
-  canvas.width = img.naturalWidth || img.width;
-  canvas.height = img.naturalHeight || img.height;
+  const width = img.naturalWidth || img.width,
+    height = img.naturalHeight || img.height;
+  // Shrink big photos first: skipping most of their pixels turns the lines of a monitor into noise.
+  const k = Math.min(1, 1600 / Math.max(width, height));
+  canvas.width = Math.round(width * k);
+  canvas.height = Math.round(height * k);
   const ctx = canvas.getContext('2d');
-  ctx.drawImage(img, 0, 0);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
   const fullRgba = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
 
   if (onProgress) onProgress('Finding your hive…');
   let M, outCorners, gridInfo;
   if (corners && corners.length === 4) {
-    M = fitHomography(CANON_CORNERS, corners);
-    outCorners = corners;
+    outCorners = corners.map(([x, y]) => [x * k, y * k]);
+    M = fitHomography(CANON_CORNERS, outCorners);
     gridInfo = { manual_corners: true, fallback: false };
   } else {
     const det = detectHomographyJS(canvas);
@@ -918,7 +936,7 @@ export async function detectHiveInBrowser(imageSource, options = {}) {
     if (conf < 0.72) lowConf.push(i);
     const [cx, cy] = CANON_CENTERS[i].pt;
     const [ix, iy] = applyH(M, cx, cy);
-    centers.push([Number(ix.toFixed(1)), Number(iy.toFixed(1))]);
+    centers.push([Number((ix / k).toFixed(1)), Number((iy / k).toFixed(1))]);
   }
   const meanConf = layout.reduce((s, x) => s + x.confidence, 0) / layout.length;
 
@@ -926,9 +944,9 @@ export async function detectHiveInBrowser(imageSource, options = {}) {
     layout,
     size: layout.length,
     empty_slots: 50 - layout.length,
-    corners: outCorners.map(([x, y]) => [Number(x.toFixed(1)), Number(y.toFixed(1))]),
+    corners: outCorners.map(([x, y]) => [Number((x / k).toFixed(1)), Number((y / k).toFixed(1))]),
     centers,
-    image_size: [canvas.width, canvas.height],
+    image_size: [width, height],
     mean_confidence: Number(meanConf.toFixed(4)),
     low_confidence: lowConf,
     grid_info: gridInfo,

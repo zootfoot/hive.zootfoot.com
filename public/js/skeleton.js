@@ -3,7 +3,7 @@
 import { Hive } from './hive.js';
 import { browserSaves } from './saves.js';
 import './sidebar.js';
-import { $, el, LABELS, lockHiveSize, metrics, restoreForm } from './ui.js';
+import { $, el, LABELS, lockHiveSize, metrics, playstyle, restoreForm } from './ui.js';
 
 const { save } = browserSaves();
 const { hive, plan, account } = save;
@@ -17,11 +17,11 @@ $('saveName').textContent = save.name;
 restoreForm(form);
 const goal = form.profile || account?.goal || account?.base || 'red';
 $('profile').add(new Option(LABELS[goal]));
-$('mode').add(new Option(LABELS[form.mode || 'boost']));
+playstyle.value = form.mode || 'boost';
 $('clearHive').hidden = !hive && !build;
 if (hive || plan?.working) lockHiveSize(true);
 if (hive) {
-  $('uploadLabel').textContent = 'Replace screenshot';
+  $('uploadLabel').textContent = 'Upload new screenshot';
   $('dropHint').hidden = true;
   for (const i of save.review?.check || []) {
     $('checkList').hidden = false;
@@ -45,7 +45,7 @@ const estimate = $('estimate');
 const stats = el(estimate, 'dl', 'grid grid-cols-2 gap-4');
 const color = ['red', 'blue', 'white'].find((c) => goal.includes(c));
 for (const name of [
-  'Honey/h (rough)',
+  'Honey/h (rough)' + (state !== 'empty' ? ' · ' + LABELS[form.mode || 'boost'] : ''),
   color && state !== 'empty' ? color[0].toUpperCase() + color.slice(1) + ' field capacity' : 'Capacity'
 ]) {
   const stat = el(stats, 'div');
@@ -92,7 +92,6 @@ if (state === 'empty') {
   el($('metaCombos'), 'li', 'text-sm text-stone-400', 'No combos.');
 } else metrics($('buildMetrics'), dashes(['Gear slots', 'Signs spent', 'Combos']));
 if (state === 'plan') {
-  $('metaTitle').textContent = LABELS[build.profile] + ' · ' + LABELS[build.mode];
   for (const c of build.active) {
     const key = el($('comboKeys'), 'button', 'btn');
     el(key, 'span', 'size-2 rounded-sm').style.background = c.color || '#ededed';

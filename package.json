@@ -8,6 +8,7 @@
     "dev": "tailwindcss -i src/app.css -o public/app.css --watch",
     "start": "node server.mjs",
     "test": "node --test",
+    "reports": "node scripts/reports/reports.mjs",
     "format": "prettier --write . \"!public/data\" \"!public/app.css\" \"!models\" \"!pipeline\" \"!package-lock.json\""
   },
   "dependencies": {

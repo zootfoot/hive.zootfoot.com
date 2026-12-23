@@ -317,7 +317,7 @@ function hiveStats(ctx) {
       // Red and blue bees get +50% pollen from flowers of their own color (wiki: Flowers).
       const match = bee.color === c && c !== 'White' ? 1.5 : 1;
       const gather =
-        (bee.pollen * (1 + 0.05 * (level - 1)) * gifted + ownFlat('Gather Amount') + ownFlat(c + ' Gather Amount')) *
+        (bee.pollen * (1 + 0.1 * (level - 1)) * gifted + ownFlat('Gather Amount') + ownFlat(c + ' Gather Amount')) *
         match;
       pollen[c] +=
         (gather / bee.gather) *

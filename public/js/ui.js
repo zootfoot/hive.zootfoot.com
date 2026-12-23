@@ -30,7 +30,7 @@ export function metrics(parent, values) {
 }
 
 export const EDIT_HINT =
-  'Drag a bee to swap it, or select a slot and click a bee to replace it. Shift+click another slot also swaps.';
+  'Drag a bee to swap it, or select a slot and click a bee to place it there. Shift+click another slot also swaps.';
 
 export function showEditing(button, on) {
   button.querySelector('span').textContent = on ? 'Done' : 'Edit hive';
@@ -64,10 +64,13 @@ export const LABELS = {
 };
 
 // Settings
-const FORM = ['profile', 'mode', 'size', 'level', 'budget', 'slots', 'swappers', 'maxChanges'];
+// The playstyle radio buttons as one field: read or set .value.
+export const playstyle = $('metaForm').elements.mode;
+const FORM = ['profile', 'size', 'level', 'budget', 'slots', 'swappers', 'maxChanges'];
 export const rarityLimits = () => [...document.querySelectorAll('[data-rarity]')];
 export const formState = () => ({
   ...Object.fromEntries(FORM.map((id) => [id, $(id).value])),
+  mode: playstyle.value,
   rarity: Object.fromEntries(rarityLimits().map((input) => [input.dataset.rarity, input.value]))
 });
 // Goal and playstyle are left to the caller, because their choices depend on the data.

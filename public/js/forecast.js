@@ -85,27 +85,173 @@ const DEFAULT_EQUIP = {
 };
 const STAR_TIER_CAP = { None: 1, Bronze: 1.25, Silver: 1.5, Gold: 1.75, Diamond: 2.0, Supreme: 2.5 };
 
-// Native sources, base seconds per token, duration, stack limit.
-const abilities = {
-  'Token Link': ['Exhausted Music Rage Shocked', 18, 0, 0],
-  Haste: ['Hasty Ninja Photon Shocked', 18, 20, 10],
-  Melody: ['Music', 32, 30, 1],
-  'Baby Love': ['Baby Tadpole', 55, 30, 1],
-  'Honey Mark': ['Festive Honey Carpenter', 27, 8, 1],
-  Focus: ['Commander Looker Music', 18, 20, 10],
-  'Blue Boost': ['Bucko Cool Diamond Frosty Tadpole', 18, 15, 10],
-  'Red Boost': ['Rad Riley Shy', 18, 15, 10],
-  Flame: ['Spicy Fire Demon', 13, 6, 15],
-  Precision: ['Precise', 22, 30, 10],
-  Bubble: ['Tadpole Bubble', 9, 5, 12],
-  Balloon: ['Buoyant', 26, 20, 14],
-  Triangulate: ['Vector', 18, 2, 12],
-  'Pollen Mark': ['Carpenter Vector', 25, 8, 4],
-  'Pollen Haze': ['Fuzzy', 85, 15, 1],
-  'Bear Morph': ['Bear', 38, 10, 1],
-  Goo: ['Gummy', 18, 6, 1],
-  Rage: ['Rage Spicy', 26, 45, 3]
+// Turns the pollen of the bees into the level players report. Outside a boost it is one number for each color, because
+// a macro and AI gather share the field and the bees: blue is fitted to nine macro reports and red to one 28 minute
+// recording at 1.72T an hour, with the account it was made on. White has no reports, so it takes the middle of the two.
+// The boost levels are guesses.
+const SCALE = {
+  red: { boost: 31, rest: 8.3 },
+  blue: { boost: 230, rest: 72 },
+  white: { boost: 92, rest: 24 }
 };
+
+// Bees with the ability, use cooldown, attempt cooldown and success chance of an attempt, then how long the buff lasts
+// and its stack limit. From the game's own table, copied on the wiki at Module:Ability Tokens/data. Spicy Bee's Rage is
+// left out because it only spawns while fighting. (guess) marks what isn't in the table.
+const abilities = {
+  'Token Link': ['Exhausted Music Rage Shocked', 5, 5, 1 / 3, 0, 0],
+  Haste: ['Hasty Ninja Photon Shocked', 4.5, 4.5, 1 / 3, 20, 10],
+  Melody: ['Music', 45, 15, 1 / 3, 30, 1],
+  'Baby Love': ['Baby Tadpole', 60, 5, 1 / 9, 30, 1],
+  'Honey Mark': ['Festive Honey Carpenter', 20, 5, 1 / 4, 7, 3],
+  Focus: ['Commander Looker Music', 4.5, 4.5, 1 / 3, 20, 10],
+  'Blue Boost': ['Bucko Cool Diamond Frosty Tadpole', 4.5, 4.5, 1 / 3, 15, 10],
+  'Red Boost': ['Rad Riley Shy', 4.5, 4.5, 1 / 3, 15, 10],
+  Inferno: ['Spicy', 30, 5, 1 / 6, 15, 15], // and 1s per level, the life of its Fire Bees. The limit is a guess.
+  'Flame Fuel': ['Spicy', 45, 15, 1 / 3, 15, 1],
+  'Target Practice': ['Precise', 24, 6, 1 / 4, 0, 0],
+  Balloon: ['Buoyant', 28, 8, 1 / 4, 20, 10], // and 2s per level
+  'Pollen Mark': ['Carpenter Vector Stubborn', 20, 5, 1 / 4, 7, 3],
+  'Mark Surge': ['Vector', 24, 6, 1 / 4, 0, 0],
+  'Pollen Haze': ['Fuzzy', 75, 15, 1 / 6, 30, 1],
+  'Bear Morph': ['Bear', 45, 15, 1 / 2, 30, 1],
+  Goo: ['Gummy', 9, 4, 1 / 4, 6, 1], // the duration is a guess
+  'White Boost': ['Windy', 4.5, 4.5, 1 / 3, 15, 10],
+  'Red Bomb Sync': ['Crimson', 30, 15, 1 / 3, 30, 1],
+  'Blue Bomb Sync': ['Cobalt', 30, 15, 1 / 3, 30, 1],
+  Glitch: ['Digital', 60, 10, 1 / 3, 20, 1] // and 1s per level
+};
+// Only gifted bees have these.
+const GIFTED_ABILITIES = {
+  'Baby Love': 'Tadpole',
+  'Pollen Haze': 'Fuzzy',
+  'Flame Fuel': 'Spicy',
+  'Mark Surge': 'Vector'
+};
+// These tokens lie on the ground for 8 seconds instead of 4, so you miss fewer of them. (Bear Morph's is a guess.)
+const LONG_TOKENS = new Set([
+  'Melody',
+  'Baby Love',
+  'Honey Mark',
+  'Pollen Mark',
+  'Flame Fuel',
+  'Target Practice',
+  'Pollen Haze',
+  'Bear Morph'
+]);
+// This bee's marks are larger and last 1.05 seconds longer, plus 0.05 per level.
+const BIG_MARKS = { 'Honey Mark': 'Carpenter', 'Pollen Mark': 'Vector' };
+const LEVEL_SECONDS = { 'Honey Mark': 0.2, 'Pollen Mark': 0.2, Inferno: 1, Balloon: 2, Glitch: 1 };
+
+// A bee only tries for a token when it pauses, so each attempt also waits for it to finish gathering, about 4 seconds.
+const PAUSE = 4;
+// Average seconds between a bee's tokens. Ability rate shortens both cooldowns and raises the chance.
+export const tokenInterval = ([, use, attempt, chance], rate) =>
+  use / rate + PAUSE + (attempt / rate + PAUSE) * Math.max(0, 1 / Math.min(1, chance * rate) - 1);
+
+// Color, base gather amount, seconds to gather, and honey a second when converting. From each bee's wiki page.
+const BEES = {
+  Bubble: ['blue', 10, 4, 40],
+  Bucko: ['blue', 17, 4, 27],
+  Bumble: ['blue', 18, 4, 20],
+  Buoyant: ['blue', 15, 5, 50],
+  Cobalt: ['blue', 10, 4, 47],
+  Cool: ['blue', 10, 3, 30],
+  Diamond: ['blue', 10, 4, 250],
+  Frosty: ['blue', 10, 4, 20],
+  Ninja: ['blue', 10, 2, 40],
+  Tadpole: ['blue', 10, 6, 30],
+  Vicious: ['blue', 10, 4, 20],
+  Baby: ['', 10, 5, 16],
+  Basic: ['', 10, 4, 20],
+  Bear: ['', 15, 2, 100],
+  Bomber: ['', 10, 4, 30],
+  Brave: ['', 10, 4, 50],
+  Carpenter: ['', 10, 3, 30],
+  Commander: ['', 15, 4, 20],
+  Demo: ['', 10, 4, 82],
+  Digital: ['', 10, 4, 20],
+  Exhausted: ['', 10, 4.6, 60],
+  Fuzzy: ['', 100, 6, 7],
+  Gummy: ['', 10, 4, 175],
+  Hasty: ['', 10, 3, 27],
+  Honey: ['', 10, 4, 180],
+  Lion: ['', 20, 4, 80],
+  Looker: ['', 13, 4, 40],
+  Music: ['', 16, 4, 60],
+  Photon: ['', 20, 2, 120],
+  Puppy: ['', 25, 4, 70],
+  Shocked: ['', 10, 4, 40],
+  Stubborn: ['', 10, 4, 27],
+  Tabby: ['', 10, 4, 53],
+  Vector: ['', 18, 4, 53],
+  Windy: ['', 10, 3, 90],
+  Crimson: ['red', 10, 4, 47],
+  Demon: ['red', 35, 4, 15],
+  Festive: ['red', 40, 4, 150],
+  Fire: ['red', 10, 4, 20],
+  Precise: ['red', 20, 4, 20],
+  Rad: ['red', 13, 4, 27],
+  Rage: ['red', 10, 4, 20],
+  Rascal: ['red', 10, 4, 20],
+  Riley: ['red', 10, 2, 35],
+  Shy: ['red', 10, 2, 80],
+  Spicy: ['red', 14, 4, 150]
+};
+// Bees with each bomb token: small bombs reach 13 flowers and big ones 29.
+const BOMBS = {
+  red: ['Demon Rascal Shy', 'Demon Fire Festive'],
+  blue: ['Bumble Bubble Buoyant', 'Frosty Ninja Vicious'],
+  buzz: ['Bomber Commander Exhausted', 'Demo Fuzzy Lion']
+};
+// What one gifted bee of a kind gives the whole hive, in percent. The ones ending in Mult multiply everything else.
+// The capacity ones are in calculateCapacity and Vector's is with the marks.
+const HIVE_BONUS = {
+  Basic: { pollenMult: 20 },
+  Bear: { pollen: 10 },
+  Bomber: { bombMult: 10 },
+  Brave: { beeAttack: 1 },
+  Bubble: { bubbleMult: 25 },
+  Carpenter: { toolMult: 25 },
+  Cobalt: { instantBlueConversion: 15 },
+  Commander: { criticalChance: 3 },
+  Cool: { bluePollenMult: 10 },
+  Crimson: { instantRedConversion: 15 },
+  Demo: { buzzBombMult: 25 },
+  Demon: { bombConversion: 20 },
+  Diamond: { convertRateMult: 20 },
+  Festive: { convertAtHiveMult: 25 },
+  Fire: { flameMult: 25 },
+  Frosty: { blueBombMult: 25 },
+  Fuzzy: { bombMult: 10 },
+  Gummy: { honeyPerPollen: 5 },
+  Lion: { giftedBeePollen: 5 },
+  Looker: { criticalPower: 25 },
+  Music: { beeGatherPollen: 25 },
+  Photon: { instantConversion: 5 },
+  Precise: { superCritChance: 3 },
+  Rad: { redPollenMult: 10 },
+  Rage: { beeAttackPct: 10 },
+  Rascal: { redBombMult: 25 },
+  Shocked: { whitePollenMult: 10 },
+  Shy: { abilityPollen: 5 },
+  Spicy: { flameTimeMult: 25 },
+  Stubborn: { abilityLifespan: 15 },
+  Tabby: { criticalPower: 50 },
+  Windy: { instantWhiteConversion: 15 }
+};
+// The best field of each color has 85% flowers of that color. The rest add little, because the boosts miss them (guess).
+const FLOWER = { own: 0.85, rest: 0.03 };
+const FLIGHT = 2; // (guess) seconds between two flowers for a bee
+// Pollen a second of the best tool of each color: pollen x flowers / seconds, times what it adds for its own color.
+const TOOL = { red: 858, blue: 275, white: 652 }; // Dark Scythe, Tide Popper, Gummyballer
+
+// Nectar (of all five) and Balloon Blessing when nothing is filled in. Outside a boost they are what nine blue reports
+// and one red recording had. For a boost you prepare everything (guess), and white is taken to be like red.
+export const usual = (color, boost) => ({
+  nectars: boost ? 1 : color === 'blue' ? 0.5 : 0.6,
+  blessing: boost ? (color === 'blue' ? 75 : 60) : color === 'blue' ? 45 : 13
+});
 
 let badgeData = null;
 export function setBadgeData(data) {
@@ -195,7 +341,6 @@ function parseGearStats(gearList, color) {
     ptc: 0,
     pepperMult: 1,
     hpg: 0,
-    hft: 0,
     md: 0,
     atl: 0,
     bms: 0,
@@ -250,7 +395,6 @@ function parseGearStats(gearList, color) {
     g.whiteGather += stat(text, 'white gather amount');
     if (text.includes('1.01x bee attack')) g.beeAttackMult *= 1.01;
     if (text.includes('1.01x convert rate')) g.convertRateMult *= 1.01;
-    if (text.includes('1.01x hft') || text.includes('1.01 hft')) g.hft += 10;
     const pep = text.match(/(1\.\d+)\s*pepper patch pollen/);
     if (pep && color === 'red') g.pepperMult *= parseFloat(pep[1]);
     // Wiki static flat capacity from specific beequips (midpoint of base roll if equipped)
@@ -268,7 +412,7 @@ function parseGearStats(gearList, color) {
  * boostFieldCapacity (with active boost buffs / Bubble Bloat), and exact audit lines.
  */
 export function calculateCapacity(build = {}, options = {}) {
-  const layout = build.layout || [];
+  const layout = (build.layout || []).filter((b) => b?.bee);
   const level = build.level || 20;
   const profile = build.profile || '';
   const mode = build.mode || '';
@@ -325,7 +469,9 @@ export function calculateCapacity(build = {}, options = {}) {
   if (assumedAmulets) {
     starTier = 'Supreme';
     amuletFlatCap += 250000; // Standard max Moon Amulet
-    if (color === 'blue') stars.add('Star Shower');
+    if (color === 'red') stars.add('Scorching Star');
+    if (color === 'blue') stars.add('Pop Star').add('Star Shower');
+    if (color === 'white') stars.add('Gummy Star');
   } else if (!starTier) {
     starTier = isEarly ? 'Bronze' : 'None';
   }
@@ -378,7 +524,7 @@ export function calculateCapacity(build = {}, options = {}) {
   }
 
   // Balloon Blessing exact wiki formula: x(1 + 0.03 * stacks), capped at 100 stacks (x4.0)
-  const defaultBlessing = isEarly ? 0 : color === 'blue' ? 75 : isBoost ? 60 : 35;
+  const defaultBlessing = isEarly ? 0 : usual(color, isBoost).blessing;
   const balloonBlessing = Math.max(0, Math.min(100, num(options.balloonBlessing, defaultBlessing)));
   const blessingMult = 1 + 0.03 * balloonBlessing;
 
@@ -427,6 +573,7 @@ export function calculateCapacity(build = {}, options = {}) {
     if (hasGiftedRiley) fieldAddLines.push({ label: 'Gifted Riley Bee', value: 20 });
     if (badgeStats.redFieldCapacity) fieldAddLines.push({ label: 'Rose Badge', value: badgeStats.redFieldCapacity });
     if (gearStats.rfc) fieldAddLines.push({ label: 'Beequips (Red Field)', value: gearStats.rfc });
+    if (stars.has('Scorching Star')) fieldMultLines.push({ label: 'Scorching Star passive', value: 1.25 });
     if (mask.redFieldCapMult) fieldMultLines.push({ label: maskName + ' (Red Field)', value: mask.redFieldCapMult });
   } else if (color === 'blue') {
     if (hasGiftedBucko) fieldAddLines.push({ label: 'Gifted Bucko Bee', value: 20 });
@@ -434,7 +581,9 @@ export function calculateCapacity(build = {}, options = {}) {
       fieldAddLines.push({ label: 'Pine Tree Badge', value: badgeStats.blueFieldCapacity });
     if (gearStats.bfc + gearStats.ptc)
       fieldAddLines.push({ label: 'Beequips (Blue/Pine)', value: gearStats.bfc + gearStats.ptc });
+    if (stars.has('Pop Star')) fieldMultLines.push({ label: 'Pop Star passive', value: 1.25 });
   } else if (color === 'white') {
+    if (stars.has('Gummy Star')) fieldMultLines.push({ label: 'Gummy Star passive', value: 1.25 });
     if (hasGiftedExhausted) fieldAddLines.push({ label: 'Gifted Exhausted Bee', value: 20 });
     if (gearStats.wfc) fieldAddLines.push({ label: 'Beequips (White Field)', value: gearStats.wfc });
     if (mask.whiteFieldCapMult)
@@ -445,7 +594,8 @@ export function calculateCapacity(build = {}, options = {}) {
   const fieldAdditivePct = fieldAddLines.reduce((s, x) => s + x.value, 0);
   const fieldAdditiveMult = 1 + fieldAdditivePct / 100;
   const fieldMult = fieldMultLines.reduce((p, x) => p * x.value, 1);
-  const fieldCapacity = Math.round(baseCapacity * fieldAdditiveMult * fieldMult);
+  // Flowers of another color get none of it.
+  const fieldCapacity = Math.round(baseCapacity * (1 + (fieldAdditiveMult * fieldMult - 1) * (color ? FLOWER.own : 1)));
 
   // Active buff capacity (Super Smoothie x1.5 in boost; Bubble Bloat x6 for Blue Pop Star)
   let buffMult = 1;
@@ -485,14 +635,14 @@ export function calculateCapacity(build = {}, options = {}) {
 }
 
 export function predictHive(build = {}, options = {}) {
-  const layout = build.layout || [];
+  const layout = (build.layout || []).filter((b) => b?.bee);
   const counts = { ...build.counts };
   if (!Object.keys(counts).length) {
     for (const b of layout) counts[b.bee] = (counts[b.bee] || 0) + 1;
   }
   const n = (name) => num(counts[name]);
   const size = Object.values(counts).reduce((a, b) => a + b, 0) || build.size || 50;
-  const explicitGifted = layout.length ? layout.filter((b) => b.gifted).length : 0;
+  const explicitGifted = layout.length ? layout.filter((b) => b.gifted !== false).length : 0;
   const level = build.level || 20;
   const profile = build.profile || '';
   const mode = build.mode || '';
@@ -543,14 +693,30 @@ export function predictHive(build = {}, options = {}) {
     addStat('bluePollen', badgeStats.bluePollen);
     addStat('whitePollen', badgeStats.whitePollen);
     addStat('flamePollen', badgeStats.flamePollen);
+    addStat('toolPollen', badgeStats.toolPollen);
+    addStat('giftedBeePollen', badgeStats.giftedBeePollen);
     addStat('instantConversion', badgeStats.instantConversion);
     addStat('instantRedConversion', badgeStats.instantRedConversion);
     addStat('instantBlueConversion', badgeStats.instantBlueConversion);
     addStat('instantWhiteConversion', badgeStats.instantWhiteConversion);
   }
 
+  // What the gifted bees give the whole hive
+  const hasGifted = (bee) =>
+    !rawOverride && (layout.length ? layout.some((b) => b.bee === bee && b.gifted !== false) : !isEarly && n(bee) > 0);
+  const times = (k) => 1 + num(bonusMult[k]) / 100;
+  const bonusMult = {};
+  for (const [bee, bonus] of Object.entries(HIVE_BONUS)) {
+    if (!hasGifted(bee)) continue;
+    for (const [k, v] of Object.entries(bonus)) {
+      if (k.endsWith('Mult')) bonusMult[k] = 100 * (times(k) * (1 + v / 100) - 1);
+      else addStat(k, v);
+    }
+  }
+
   // Parse active combo direct stat lines
   let comboConvertMult = 1;
+  let uniqueLeft = 1; // what each Unique Instant Conversion leaves for the next one
   let comboSuperCritChance = 0;
   let comboCritPowerPerRage = 0;
   let comboHpg = 0;
@@ -565,7 +731,7 @@ export function predictHive(build = {}, options = {}) {
       const kind = m[3];
       if (!col || col === color) {
         if (kind === 'Pollen' || kind === 'Mythic Bee Pollen') addStat('pollen', val);
-        else if (kind.includes('Instant')) addStat('instantConversion', val);
+        else if (kind.includes('Instant')) uniqueLeft *= 1 - val / 100;
         else if (kind === 'Critical Power') addStat('criticalPower', val);
         else if (kind === 'Honey Per Goo') comboHpg += val;
         else if (kind === 'Hive Balloon Convert Rate') comboBalloonConvert += val;
@@ -593,7 +759,6 @@ export function predictHive(build = {}, options = {}) {
   const totalDrives = redDrives + blueDrives + whiteDrives + glitchedDrives;
   const maxDrivesBonus = totalDrives >= 2000 ? 0.5 : 0;
   const dupChance = hasDigital ? num(d.duplication, Math.floor(glitchedDrives / 10) * 0.03 + maxDrivesBonus) : 0;
-
   const colorDrives =
     color === 'red'
       ? redDrives
@@ -602,18 +767,15 @@ export function predictHive(build = {}, options = {}) {
         : color === 'white'
           ? whiteDrives
           : (redDrives + blueDrives + whiteDrives) / 3;
-  const driveCorruptionMult = rawOverride
-    ? 1 + 0.01 * dupChance
-    : hasDigital
-      ? 1 +
-        (colorDrives / 500) * (isBoost ? 0.85 : 0.22) +
-        (whiteDrives / 500) * (color === 'red' ? 0.3 : color === 'white' ? 0.45 : 0.08) +
-        (glitchedDrives / 500) * (isBoost ? 0.95 : 0.25) +
-        (totalDrives >= 2000 ? (isBoost ? 0.25 : 0.08) : 0)
-      : 1.0;
+  // How far Digital Bee corrupts the field, from 0 to 1. (guess) Drives of the field's color and glitched ones count alike.
+  const corruption = hasDigital ? 0.1 + (0.9 * (colorDrives + glitchedDrives)) / 1000 : 0;
+  // Chance that an ability token is duplicated, and what a duplicate's pollen is worth, in a corrupted field and outside.
+  const hiveDupes = rawOverride ? 0 : dupChance / 100 + (hasGifted('Digital') ? 0.01 : 0);
+  const fieldDupes = hiveDupes + 0.08 + 0.12 * corruption;
+  const dupedPollen = 1.1 + 1.9 * corruption;
 
-  const nectarLevel = num(options.nectars, isEarly ? 0.2 : 1.0);
-  const balloonBlessing = num(options.balloonBlessing, isEarly ? 0 : color === 'blue' ? 75 : isBoost ? 60 : 35);
+  const nectarLevel = num(options.nectars, isEarly ? 0.2 : usual(color, isBoost).nectars);
+  const balloonBlessing = num(options.balloonBlessing, isEarly ? 0 : usual(color, isBoost).blessing);
   const winds = num(options.winds, isBoost && !isEarly ? 10 : 0);
   const stickerStack = num(options.stickerStack, isEarly ? 0 : 1);
 
@@ -639,6 +801,13 @@ export function predictHive(build = {}, options = {}) {
     }
   }
 
+  if (assumedEndgamePassives) {
+    // About half of what the best amulets give
+    addStat('pollen', 10);
+    if (color) addStat(color + 'Pollen', 65);
+    addStat('beeGatherPollen', 35);
+  }
+
   const rate = Math.max(
     0.05,
     1 +
@@ -649,14 +818,16 @@ export function predictHive(build = {}, options = {}) {
       (rawOverride ? 0 : 0.07 * nectarLevel + badgeStats.beeMovespeed / 400)
   );
 
-  const sources = Object.entries(abilities).map(([name, [names, interval, duration, max]]) => {
+  const sources = Object.entries(abilities).map(([name, ability]) => {
+    const names = ability[0];
+    let max = ability[5];
+    let duration = ability[4] + (LEVEL_SECONDS[name] || 0) * level;
     const gearGrants = (build.gear || []).filter((g) => (g.grants || []).includes(name)).length;
     let count = names.split(' ').reduce((a, b) => a + n(b), 0) + gearGrants;
-    if (layout.length && ['Baby Love', 'Pollen Haze'].includes(name)) {
-      count -= layout.filter((b) => !b.gifted && b.bee === (name === 'Baby Love' ? 'Tadpole' : 'Fuzzy')).length;
+    if (layout.length && GIFTED_ABILITIES[name]) {
+      count -= layout.filter((b) => b.gifted === false && b.bee === GIFTED_ABILITIES[name]).length;
     }
     if (name === 'Focus' && effects.includes('+1 Max Focus')) max++;
-    if (name === 'Rage' && effects.includes('+1 Max Rage')) max++;
     if (name === 'Red Boost' && (effects.includes('+1 Max Color') || effects.includes('+1 Max Red Boost'))) max++;
     if (name === 'Blue Boost' && (effects.includes('+1 Max Color') || effects.includes('+1 Max Blue Boost'))) max++;
     const durMult =
@@ -665,19 +836,37 @@ export function predictHive(build = {}, options = {}) {
       (name === 'Baby Love' && effects.includes('+10% Baby Love Duration'))
         ? 1.1
         : 1.0;
-    const markDur = name === 'Pollen Mark' || name === 'Honey Mark' ? 1 + gearStats.md / 100 : 1.0;
+    const mark = name === 'Pollen Mark' || name === 'Honey Mark';
+    let markDur = 1;
+    if (mark) {
+      const giftedVector = layout.some((b) => b.bee === 'Vector' && b.gifted !== false) ? 0.15 : 0;
+      const comboDur = effects.match(new RegExp(`x([\\d.]+) ${name} Duration`));
+      markDur = (1 + gearStats.md / 100 + giftedVector) * Number(comboDur?.[1] ?? 1);
+      if (count) duration += ((1 + 0.05 * level) * Math.min(count, n(BIG_MARKS[name]))) / count;
+      max += Number(effects.match(new RegExp(`\\+(\\d+) Max ${name} Stacks`))?.[1] ?? 0);
+    }
     return {
       name,
-      interval: interval / rate,
-      duration: Math.round(duration * durMult * markDur),
+      interval: tokenInterval(ability, rate),
+      duration: mark ? duration * markDur : Math.round(duration * durMult),
       max,
+      mark,
       count: Math.max(0, count)
     };
   });
 
+  const giftedOf = (bee) => (layout.length ? layout.filter((b) => b.bee === bee && b.gifted !== false).length : n(bee));
+  const giftedShare = layout.length ? explicitGifted / layout.length : 1;
+  const love = clamp((level - 10) / 10); // (guess) how close Tabby is to 1,000 stacks of Tabby Love
+  // What all bees of a kind convert a second, before their level.
+  const converts = (bee) =>
+    ((BEES[bee]?.[3] ?? 40) * (bee === 'Tabby' ? 1 + 10 * love : 1) + (bee === 'Digital' ? blueDrives / 2 : 0)) *
+    (n(bee) + 0.5 * giftedOf(bee));
+  const allConvert = Object.keys(counts).reduce((sum, bee) => sum + converts(bee), 0);
+
   // Base Rates & BSS Additive/Multiplicative Stat Buckets
   let base, capacity, convert, fieldMult, boostContextMult, nectarPollenMult, nectarConvertMult;
-  let collectorMult = 1;
+  let fieldShare = 1; // how fast a bee converts through a link in the field, next to at the hive
   let gearPollenMult = 1;
   let gearConvertMult = 1;
   let effectiveAmuletMult = 1;
@@ -693,30 +882,14 @@ export function predictHive(build = {}, options = {}) {
     nectarConvertMult = 1;
     effectiveAmuletMult = (1 + pct('pollen')) * (1 + (color ? pct(color + 'Pollen') : 0));
   } else {
+    // Blue hives without a boost are fitted to nine macro reports, levels 15 to 20, making 0.04T to 2T an hour.
+    // Low-level hives also have weaker gear, so level counts for much more there than in the game's own formula.
+    const fitted = color === 'blue' && !isBoost && !isEarly;
+    const scale = isEarly ? 14 : (SCALE[color]?.[isBoost ? 'boost' : 'rest'] ?? 110);
+    // Bees also collect and convert more at a higher level, which flow and the bees' own numbers already count.
     const levelScale = (level / 20) ** 2.55;
     const sizeScale = size / 50;
-
-    collectorMult = isEarly ? 0.22 : color === 'white' ? 1.15 : color === 'red' ? 1.15 : color === 'blue' ? 1.95 : 1.05;
-
-    const coreSynergy =
-      color === 'red'
-        ? 0.45 +
-          0.042 * Math.min(n('Spicy'), 14) +
-          0.052 * Math.min(n('Precise'), 12) +
-          0.038 * Math.min(n('Vector'), 12)
-        : color === 'blue'
-          ? 0.45 +
-            0.048 * Math.min(n('Buoyant'), 18) +
-            0.045 * Math.min(n('Tadpole'), 12) +
-            0.025 * Math.min(n('Diamond'), 14)
-          : color === 'white'
-            ? 0.45 +
-              0.052 * Math.min(n('Vector'), 18) +
-              0.048 * Math.min(n('Precise'), 8) +
-              0.042 * Math.min(n('Carpenter'), 6)
-            : 1.0;
-
-    base = 1.6e5 * sizeScale * levelScale * collectorMult * coreSynergy;
+    base = scale * (level / 20) ** (fitted ? 5.7 : 1.9);
 
     fieldMult = num(options.fieldMultiplier, isBoost ? 4 : color === 'blue' && tadEff >= 2 ? 1.45 : 1);
     const windMult = 1 + winds * 0.045;
@@ -724,80 +897,49 @@ export function predictHive(build = {}, options = {}) {
     const stickerPollenMult = 1 + 0.25 * stickerStack;
     const guidingMult = 1 + 0.3 * (guidingEff / (1 + guidingEff)) + (effStars.has('Guiding Star') ? 0.15 : 0);
     const mondoMult = 1 + 0.12 * (attackAltEff / (1 + attackAltEff));
-    const bubbleBloatMult =
-      color === 'blue' && !isEarly ? 1 + (isBoost ? 1.15 : 2.35) * Math.min(1, (n('Tadpole') + tadEff * 3) / 10) : 1.0;
-    const blueBoostDamp = color === 'blue' && isBoost && !isEarly ? 0.35 : 1.0;
-    boostContextMult =
-      windMult * consumableMult * stickerPollenMult * guidingMult * mondoMult * bubbleBloatMult * blueBoostDamp;
+    boostContextMult = windMult * consumableMult * stickerPollenMult * guidingMult * mondoMult;
 
     nectarPollenMult = 1 + 0.95 * nectarLevel;
     nectarConvertMult = 1 + 0.85 * nectarLevel;
 
-    // Exact Badge multiplicative pollen (Coconut x1.20 White, Mountain Top +5% Gifted Bee Pollen, Stump +25% Tool Pollen)
-    const giftedFrac = size ? (explicitGifted || size) / size : 1;
-    badgePollenMult =
-      (color === 'white' ? badgeStats.whitePollenMultBadge : 1) *
-      (1 + (badgeStats.giftedBeePollen / 100) * giftedFrac + (badgeStats.toolPollen / 100) * 0.25);
-
-    const colorSpecPct =
-      color === 'red'
-        ? pct('flamePollen') * 0.6
-        : color === 'blue'
-          ? pct('bubblePollen') * 0.65
-          : color === 'white'
-            ? pct('markPollen') * 0.75
-            : 0;
-    const amuletPollenPool =
-      1.0 +
-      pct('pollen') +
-      (color ? pct(color + 'Pollen') : 0) +
-      pct('beeGatherPollen') * 0.55 +
-      pct('fieldPollen') * 0.45 +
-      colorSpecPct +
-      pct('honeyFromTokens') * 0.3;
-    // When no custom amulets are entered, add a modest endgame amulet baseline on top of badge bonuses
-    effectiveAmuletMult = assumedEndgamePassives ? 1.6 + amuletPollenPool * 0.6 : amuletPollenPool;
-
-    const colorGearPct =
-      color === 'red'
-        ? gearStats.rp
-        : color === 'white'
-          ? gearStats.wp
-          : color === 'blue'
-            ? gearStats.ptp + gearStats.bp * 0.8 + gearStats.gbp * 1.1
-            : 0;
-    gearPollenMult =
-      (1 +
-        gearStats.bap / 50 +
-        gearStats.bgp / 75 +
-        colorGearPct / 70 +
-        (gearStats.redGather + gearStats.whiteGather) / 220) *
-      gearStats.pepperMult;
-    gearConvertMult =
-      (1 + (gearStats.crah + gearStats.hah * 1.2) / 55 + gearStats.convertAmount / 350 + gearStats.convertRate / 100) *
-      gearStats.convertRateMult;
+    const colorPollen = color ? pct(color + 'Pollen') : 0;
+    const colorGear =
+      color === 'red' ? gearStats.rp : color === 'white' ? gearStats.wp : color === 'blue' ? gearStats.ptp : 0;
+    badgePollenMult = color === 'white' ? badgeStats.whitePollenMultBadge : 1;
+    effectiveAmuletMult = (1 + pct('pollen') + pct('fieldPollen')) * (1 + colorPollen);
+    gearPollenMult = ((1 + colorPollen + colorGear / 100) / (1 + colorPollen)) * gearStats.pepperMult;
+    gearConvertMult = (1 + gearStats.convertAmount / 350 + gearStats.convertRate / 100) * gearStats.convertRateMult;
 
     // Exact wiki bag capacity (unless caller explicitly overrides capacity)
     capacity = num(options.capacity, exactCap.boostFieldCapacity);
-    const blessingConvertMult = 1 + balloonBlessing * 0.015;
     const badgeConvMult = (badgeStats.convertRateMultBadge / 2.5) * (badgeStats.convertRateAtHiveMultBadge / 2.0);
-    const baseConv = isEarly ? 1.2e6 : isBoost ? 1.0e10 : 3.2e9;
-    const diamondConvertBoost = color === 'blue' ? 1 + n('Diamond') * (0.05 * level) * 0.45 : 1.0;
+    // Bees at the hive convert as fast as the blue reports show, which includes emptying the balloons.
+    const baseConv = isEarly ? 1.8e6 : isBoost ? 1e10 : 8e7;
+    // In the field it is what the System Page shows. 7.4e5 gives the hive of the red recording its 5.73M every 4 seconds,
+    // and then the bag is full about as often as in the recording.
+    if (!Number.isFinite(options.convertPerSecond)) fieldShare = Math.min(1, 7.4e5 / baseConv);
+    const hiveConvert = allConvert / (90 * Math.max(1, size));
     convert = num(
       options.convertPerSecond,
       baseConv *
         sizeScale *
         levelScale *
         nectarConvertMult *
-        blessingConvertMult *
         gearConvertMult *
         comboConvertMult *
-        diamondConvertBoost *
+        hiveConvert *
         Math.max(0.25, badgeConvMult)
     );
   }
 
-  const travel = Math.ceil(num(options.travelSeconds, 8));
+  // In the same reports a macro loses about a minute each way, and goes home after about ten even if the bag has room.
+  const isMacro = mode === 'macro' && !rawOverride;
+  const isAi = mode === 'ai' && !rawOverride;
+  const travel = Math.ceil(num(options.travelSeconds, isMacro || isAi ? 60 : 8));
+  const tripSeconds = isMacro ? 600 : isAi ? 1800 : Infinity; // four Revolution reports leave the field every 10 to 45 minutes
+  // Red and white fill the bag within seconds and convert in the field, so they don't go home because it is full: a red
+  // recording stays out for 28 minutes with a full bag 41% of the time. Blue fills balloons, which convert at the hive.
+  const staysOut = !rawOverride && !isEarly && color !== 'blue';
   const burst = Math.max(1, Math.round(num(blooms.burst, 1)));
   const bloomRate = flower ? clamp(num(blooms.perMinute), 100000) : 0;
   const collection = clamp(num(blooms.collection, 0.8));
@@ -808,13 +950,19 @@ export function predictHive(build = {}, options = {}) {
     : Math.max(1, capacity);
 
   // Honey Per Pollen + Honey At Hive (Dandelion Badge + Diamond Shimmering Honey + HaH gear + Nectars)
-  const diamondHaH = !rawOverride && color === 'blue' ? n('Diamond') * (0.05 * level) * 0.22 : 0;
+  // Diamond Bee adds 25% to the honey it converts at the hive, and 2.5% per level, twice that when gifted.
+  const diamondHaH = allConvert
+    ? (BEES.Diamond[3] * (n('Diamond') + 2 * giftedOf('Diamond')) * (0.25 + 0.025 * level)) / allConvert
+    : 0;
+  const blessingHaH = 1 + 0.015 * balloonBlessing;
   const badgeHaH = rawOverride ? 0 : badgeStats.honeyAtHive / 100;
   const nectarHpp = rawOverride ? 0 : 0.4 * nectarLevel;
-  const honeyRate = Math.max(
-    0,
-    (1 + pct('honeyPerPollen') + nectarHpp) * (1 + (rawOverride ? 0 : gearStats.hah / 100 + diamondHaH + badgeHaH))
-  );
+  const honeyRate = Math.max(0, 1 + pct('honeyPerPollen') + nectarHpp);
+  // These only count for pollen and balloons converted at the hive, never in the field.
+  const hiveHoneyRate = rawOverride
+    ? honeyRate
+    : honeyRate * blessingHaH * (1 + diamondHaH) * (1 + gearStats.hah / 100 + badgeHaH);
+  const hiveConvertMult = rawOverride ? 1 : (1 + gearStats.crah / 100) * times('convertAtHiveMult');
 
   const pollen =
     base *
@@ -824,23 +972,22 @@ export function predictHive(build = {}, options = {}) {
     effectiveAmuletMult *
     badgePollenMult *
     gearPollenMult *
-    driveCorruptionMult;
+    times('pollenMult') *
+    times(color + 'PollenMult');
 
-  const flatAtk =
-    (stats.beeAttack || 0) +
-    (color === 'red' ? (stats.redBeeAttack || 0) + gearStats.redBeeAttack : 0) +
-    gearStats.beeAttack;
+  const flatAtk = (stats.beeAttack || 0) + (stats.redBeeAttack || 0) + gearStats.redBeeAttack + gearStats.beeAttack;
   const pctAtk = pct('beeAttackPct');
   const stingerMult = isBoost && !rawOverride && (effStars.has('Star Saw') || color === 'red') ? 1.5 : 1.0;
   const preciseAttack =
-    (8 + flatAtk + (hasDigital ? redDrives * 0.03 * 0.2 : 0)) *
-    (1 + (level - 1) * 0.1) *
+    (8 + flatAtk) *
     (1 + pctAtk) *
+    (n('Precise') ? 1 + (0.5 * giftedOf('Precise')) / n('Precise') : 1.5) *
     gearStats.beeAttackMult *
     stingerMult;
-  const attackEfficiency = rawOverride
-    ? Math.max(0, 1 + ((stats.beeAttack || 0) + (hasDigital ? (redDrives * 0.03) / Math.max(1, size) : 0)) / 10)
-    : Math.max(0.55, Math.min(1.55, preciseAttack / 58));
+  const attackEfficiency = Math.max(
+    0,
+    1 + ((stats.beeAttack || 0) + (hasDigital ? (redDrives * 0.03) / Math.max(1, size) : 0)) / 10
+  );
 
   const melodyCapacity = effects.includes('Melody grants +25% Capacity');
   const babyInstant = effects.includes('Baby Love grants +25% Unique Instant Conversion');
@@ -862,13 +1009,104 @@ export function predictHive(build = {}, options = {}) {
         : color === 'white'
           ? pct('instantWhiteConversion')
           : 0;
-  const giftedIc = rawOverride
-    ? 0
-    : (badgeStats.instantGiftedConversion / 100) * (size ? (explicitGifted || size) / size : 1);
+  const giftedIc = rawOverride ? 0 : (badgeStats.instantGiftedConversion / 100) * giftedShare;
   const gooConvRate =
     pct('gooConversion') + (assumedEndgamePassives && (color === 'red' || color === 'white') ? 0.08 : 0);
   const baseGooBonus =
     pct('goo') + (gearStats.hpg + comboHpg) / 100 + (assumedEndgamePassives && color === 'white' ? 0.15 : 0);
+
+  // Pollen a second from each source, before boosts and without anything you have to pick up or run to. A token's
+  // average is its pollen over the time between two of them.
+  const strong = 1 + 0.1 * level; // abilities collect 10% more each level
+  const bigger = 1 + 0.1 * (level - 1); // and so does a bee, above level 1
+  const own = color ? FLOWER.own : 0.4;
+  const any = own + FLOWER.rest;
+  const flowersOf = (c) => (c === color ? own : !color ? 0.3 : color === 'white' ? FLOWER.rest : 0);
+  const every = (use, attempt, chance) => 1 / tokenInterval([, use, attempt, chance], rate);
+  // Bees gather, and some light a flame or blow a bubble while they do.
+  const visits = (bee) => 1 / ((BEES[bee]?.[2] ?? 4) + FLIGHT);
+  const oneGathers = (bee) => {
+    const [c, amount] = BEES[bee] || ['', 10];
+    const extra = bee === 'Digital' ? 0.25 * whiteDrives : 0;
+    return (
+      (amount + extra) *
+      bigger *
+      (c && c === color ? 1.5 : 1) *
+      (bee === 'Tabby' ? 1 + 10 * love : 1) *
+      any *
+      visits(bee)
+    );
+  };
+  let gathered = ((gearStats.redGather + gearStats.whiteGather) * any) / 6;
+  for (const bee of Object.keys(counts)) gathered += oneGathers(bee) * (n(bee) + 0.5 * giftedOf(bee));
+  gathered *= 1 + pct('beeGatherPollen') + gearStats.bgp / 100 + pct('giftedBeePollen') * giftedShare;
+  const { collect, patches, time, colors } = options.tool || {};
+  const measured = (collect * patches) / time;
+  const tool = Number.isFinite(measured)
+    ? measured * (colors?.[color] || 1)
+    : isEarly
+      ? 242 // Golden Rake
+      : (TOOL[color] ?? 500);
+  const steady = gathered + tool * any * (1 + pct('toolPollen')) * times('toolMult');
+
+  const lights = (bee, plain, gifted) => visits(bee) * (plain * n(bee) + (gifted - plain) * giftedOf(bee));
+  const darkScythe =
+    !rawOverride && color === 'red' && (options.tool?.name ? options.tool.name === 'Dark Scythe' : !isEarly);
+  const flame = // lasts 4 seconds, and reaches 13 flowers instead of 9 once a Dark Scythe turns it dark
+    { red: 5, blue: 2, white: 3 }[color || 'white'] *
+    strong *
+    4 *
+    (darkScythe ? 13 : 9) *
+    any *
+    (1 + pct('flamePollen')) *
+    times('flameMult') *
+    times('flameTimeMult');
+  const flames = lights('Fire', 0.35, 0.5) + lights('Demon', 0.65, 0.85);
+  const infernos = n('Spicy') * every(30, 5, 1 / 6); // 6 flames, and 2 Fire Bees for a while
+  // They are two levels lower, and a gifted Spicy Bee's can be gifted.
+  const giftedFire = (n('Spicy') ? giftedOf('Spicy') / n('Spicy') : 0) * (0.1 + 0.01 * level);
+  const infernoFlames = 6 + 2 * (15 + level) * visits('Fire') * (0.35 + 0.15 * giftedFire);
+  const infernoGathers = 2 * (15 + level) * oneGathers('Fire') * (1 + 0.5 * giftedFire) * (1 - 0.2 / bigger);
+
+  const blueTypes = Object.keys(BEES).filter((bee) => BEES[bee][0] === 'blue' && giftedOf(bee)).length;
+  const bubble =
+    { red: 4, blue: 8, white: 6 }[color || 'white'] *
+    (1 + 0.05 * level) *
+    (1 + 0.15 * blueTypes) *
+    29 *
+    any *
+    (1 + pct('bubblePollen') + gearStats.bp / 100) *
+    times('bubbleMult');
+  const blown = lights('Tadpole', 0.65, 0.85) + lights('Bubble', 0.35, 0.5);
+  const frogBubbles = n('Tadpole') * every(50, 10, 1 / 4) * (20 + 2 * level) * 0.5; // (guess) one every 2 seconds
+
+  let bombs = 0,
+    bombPollen = 0;
+  const bombSync = { red: 0, blue: 0 }; // what a Bomb Sync adds: the white flowers
+  for (const [kind, sizes] of Object.entries(BOMBS))
+    sizes.forEach((names, big) => {
+      const tokens = names.split(' ').reduce((sum, bee) => sum + n(bee), 0) * every(8, 4, 1 / 4);
+      const flowers = kind === 'buzz' ? any : flowersOf(kind);
+      bombs += tokens;
+      const each = tokens * (kind === 'buzz' ? 7 : 10) * strong * (big ? 29 : 13) * times(kind + 'BombMult');
+      bombPollen += each * flowers;
+      if (kind in bombSync) bombSync[kind] += each * times('bombMult') * (color === 'white' ? own : FLOWER.rest);
+    });
+  // Fuzz bombs count as buzz bombs, and you catch about half of them (guess).
+  const fuzz = n('Fuzzy') * every(20, 10, 1 / 3) * (2 + Math.floor(level / 5)) * 0.5;
+  bombs += fuzz;
+  bombPollen += fuzz * 7 * strong * 29 * any * times('buzzBombMult');
+  bombPollen *= times('bombMult');
+
+  const matching = (c) => Object.keys(BEES).reduce((sum, bee) => sum + (BEES[bee][0] === c ? n(bee) : 0), 0);
+  const hops = (c) => matching(c) + (0.1 * matching(c) * (matching(c) - 1)) / 2; // (guess) 10% stronger every hop
+
+  // With both bees in the hive, a token of either sends out both pulses.
+  const [crimson, cobalt] = [n('Crimson'), n('Cobalt')];
+  const pulses =
+    crimson && cobalt
+      ? (crimson + cobalt) * (hops('red') + hops('blue'))
+      : crimson * hops('red') + cobalt * hops('blue');
 
   function simulate(scale, hour = 0) {
     let seed = (num(options.seed, 356) + hour * 7919) >>> 0;
@@ -876,23 +1114,137 @@ export function predictHive(build = {}, options = {}) {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
       return seed / 4294967296;
     }
-    const basePickup = num(build.pickup, isBoost ? 0.95 : mode === 'ai' ? 0.77 : 0.42);
+    const basePickup = num(build.pickup, isBoost ? 0.9 : mode === 'ai' ? 0.6 : 0.7);
+    // How well you run to targets and marks. AI gather is measured from red Revolution reports, the others are guesses.
+    const targetHits = isBoost ? 0.95 : mode === 'ai' ? 0.9 : 0.3;
+    const inMark = isBoost ? 0.8 : mode === 'ai' ? 0.5 : 0.35;
     const atlBonus = rawOverride ? 1 : 1 + (gearStats.atl + (stats.abilityLifespan || 0)) / 180;
     const pickup = clamp(basePickup * atlBonus * (scale === 1 ? 1 : scale < 1 ? 0.9 : 1.05));
-    const convMult =
-      (1 + pct('convertRate')) * (1 + pct('convertRateMult')) * (1 + (hasDigital ? (blueDrives * 2) / 10000 : 0));
+    // Fitted to how long buffs last in two videos and six macro reports. Twice the time on the ground is two chances.
+    const longPickup = 1 - (1 - pickup) ** 2;
+    const convMult = (1 + pct('convertRate')) * (1 + pct('convertRateMult')) * times('convertRateMult');
     const throughput = Math.max(0, convert * convMult * scale);
+
+    // The same sources with the tokens you pick up. What depends on a buff is added up every second.
+    const abilityPollen = 1 + pct('abilityPollen') + gearStats.bap / 100;
+    const burning = flames + pickup * infernos * infernoFlames;
+    const popped = pickup * (blown + pickup * frogBubbles);
+    // A stack a bomb, gone 5 seconds after the last one.
+    const bombCombo = 1 + 0.25 * Math.min(10, Math.exp(5 * pickup * bombs) - 1);
+    const bombed = abilityPollen * pickup * bombCombo;
+    const base =
+      steady +
+      popped * bubble +
+      abilityPollen *
+        pickup *
+        (infernos * infernoGathers + bombPollen * bombCombo + pulses * every(12, 6, 1 / 4) * 27 * strong * any);
+    // (guess) A beam takes the 45 pollen or so that a flower has left, twice.
+    const beams = abilityPollen * pickup * n('Photon') * every(20, 10, 1 / 3) * (25 + 2 * level) * 90 * any;
+    const scratches =
+      abilityPollen * pickup * n('Tabby') * every(12, 6, 1 / 4) * (7 + level) * 12 * (1 + 10 * love) * any;
+    const shots =
+      abilityPollen *
+      longPickup *
+      n('Precise') *
+      every(24, 6, 1 / 4) *
+      3 *
+      targetHits *
+      29 *
+      2 *
+      preciseAttack *
+      strong *
+      any;
+    // (guess) flowers in a triangle: you can stretch it by standing far from the bee
+    const triangle = isBoost ? 80 : mode === 'ai' ? 60 : 40;
+    const triangles = abilityPollen * pickup * n('Vector') * every(20, 10, 1 / 3) * (10 + 2 * level) * triangle * any;
+    // A mark covers about 60 flowers. The marks you miss surge as well.
+    const surges =
+      ((abilityPollen * pickup * giftedOf('Vector') * every(24, 6, 1 / 4) * 7 * strong * 60 * any) / inMark) *
+      (1 + pct('markPollen'));
+    const windy = 1 + 0.1 * ((level - 1) / 19) ** 2;
+    const tornados =
+      abilityPollen * longPickup * n('Windy') * every(80, 10, 1 / 3) * Math.floor(3.5 + level / 3) * windy * 49 * any;
+    // (guess) A smile token stamps about 15 flowers, and comes every 22 seconds in a corrupted field.
+    const smiles = (pickup * 0.5 * n('Digital') * (10 + 0.25 * whiteDrives) * bigger * 1.5 * 15 * any) / 22;
+    // Star Saw collects 3 pollen, and half one more per 100 total attack, from 5 flowers 10 times a second. It converts
+    // that and as much again from the bag. (guess) The average bee has half of Precise Bee's attack.
+    const sawPollen = 50 * (3 + (0.5 * preciseAttack * 0.5 * size) / 100) * any;
+    // These stay the same all hour, and looking them up every second is slow.
+    const photonGifted = giftedOf('Photon') > 0;
+    const tabbyGifted = giftedOf('Tabby') > 0;
+    const bombConversion = pct('bombConversion');
+    const tornadoSeconds = Array.from({ length: 11 }, (_, haste) =>
+      Math.round((haste ? 12 + 0.4 * haste + haste ** 1.4 / 3.2 : 10) * windy)
+    );
+    const flameHeat = Array.from({ length: 16 }, (_, stacks) => 1 - Math.exp(-0.27 * stacks));
+    // What all sources collect this second. Also sets the part of it that converts by itself, and Star Saw's part.
+    let converted = 0,
+      sawPart = 0;
+    function flow(b, honeySurges, pollenSurges, heat, alwaysCrit, scorching, sawing) {
+      if (rawOverride) return 1;
+      const marksHere = b['Pollen Mark'] + b['Honey Mark'];
+      const triangulated = triangles * (1 + 0.5 * marksHere) * (color === 'white' && b['Pollen Mark'] ? 2 : 1);
+      const duped = b.Glitch ? fieldDupes * dupedPollen : hiveDupes;
+      const beamed = beams * (color === 'white' && photonGifted ? 1.5 : 1);
+      const red = shots * (1 + 3 * heat);
+      const abilities =
+        beamed +
+        scratches * (tabbyGifted ? alwaysCrit : 1) +
+        red +
+        triangulated +
+        surges * (pollenSurges + honeySurges) +
+        tornados * tornadoSeconds[b.Haste];
+      const burned = burning * flame * (b['Flame Fuel'] ? 1.5 : 1);
+      const sawed = sawing ? sawPollen : 0;
+      const stamped = b.Glitch ? smiles : 0;
+      const bombsHere =
+        bombed * (bombPollen + (b['Red Bomb Sync'] && bombSync.red) + (b['Blue Bomb Sync'] && bombSync.blue));
+      const total = base - bombed * bombPollen + bombsHere + burned + abilities * (1 + duped) + stamped + sawed;
+      const dark = darkHeat ? Math.min(1, 0.09 + 0.01 * darkHeat) : 0; // converts what red abilities collect
+      const direct = (photonGifted ? beamed : 0) + (b['Honey Mark'] ? 0.5 * triangulated : 0) + surges * honeySurges;
+      const instantly =
+        (direct + dark * red) * (1 + duped) +
+        (scorching ? 0.5 * burned : 0) +
+        bombConversion * bombsHere +
+        stamped / 2 +
+        sawed;
+      converted = total ? Math.min(1, instantly / total) : 0;
+      sawPart = total ? sawed / total : 0;
+      return total;
+    }
 
     const events = [];
     const buffs = {};
     const covered = { Inspire: 0 };
     const expires = {};
-    for (const s of sources) {
-      buffs[s.name] = 0;
-      if (s.duration) covered[s.name] = 0;
-      for (let i = 0; i < s.count; i++) events.push({ ...s, next: random() * s.interval });
+    const limits = {};
+    const marks = {}; // the marks you stand in: when each ends, and how many surges it has had
+    for (const [name, max] of [
+      ['Precision', 10],
+      ['Rage', effects.includes('+1 Max Rage') ? 5 : 4]
+    ]) {
+      limits[name] = max;
+      buffs[name] = covered[name] = 0;
     }
-    const wait = () => (5 * (1 + Math.floor(Math.log(1 - random()) / Math.log(0.99)))) / rate;
+    for (const s of sources) {
+      if (s.mark) marks[s.name] = [];
+      buffs[s.name] = 0;
+      limits[s.name] = s.max;
+      if (s.duration) covered[s.name] = 0;
+      const { name, interval, duration, mark } = s;
+      const long = LONG_TOKENS.has(name);
+      const boost = name.endsWith(' Boost');
+      for (let i = 0; i < s.count; i++)
+        events.push({ name, interval, duration, mark, long, boost, next: random() * interval });
+    }
+    const buffNames = Object.keys(buffs);
+    // Only the buffs this hive can get are worth following. Target Practice gives three without a bee of their own.
+    const canGet = new Set(['Precision', 'Rage', 'Focus', 'Red Boost', ...events.map((e) => e.name)]);
+    const followed = buffNames.filter((k) => canGet.has(k));
+    const counted = followed.filter((k) => k in covered);
+    const lasting = followed.filter((k) => !marks[k]);
+    const wait = () =>
+      (5 / rate + PAUSE) * (1 + Math.floor(Math.log(1 - random()) / Math.log(1 - Math.min(0.5, 0.01 * rate))));
     const natural = Array.from({ length: explicitGifted }, wait);
 
     let bag = 0,
@@ -901,7 +1253,8 @@ export function predictHive(build = {}, options = {}) {
       lost = 0,
       links = 0,
       away = 0,
-      home = false;
+      home = false,
+      onTrip = 0;
     let peak = 1,
       total = 0,
       inspire = 0,
@@ -911,27 +1264,54 @@ export function predictHive(build = {}, options = {}) {
       groups = 0,
       lobbed = 0;
     let microCd = 0;
+    let caught = 0; // shooting stars
     let bloomSeed = seed;
     let nextBloom = bloomRate ? (30 * burst) / bloomRate : Infinity;
     const starEnd = {},
       charge = {},
       starTime = {},
       starSize = {};
+    const stacked = followed.map(() => 0); // stacks added up over the time in the field
+    const grant = (k, end, n = 1) => {
+      buffs[k] = Math.min(limits[k], buffs[k] + n);
+      expires[k] = end;
+    };
+    const surging = (k) => {
+      let count = 0;
+      for (const mark of marks[k]) if (mark.surges < 5) count++;
+      return Math.min(limits[k], count);
+    };
 
-    function star(name, amount, threshold, duration, t, growAmount = 0) {
-      if (!effStars.has(name)) return { active: false, size: 0 };
-      if (!(starEnd[name] > t)) {
-        charge[name] = (charge[name] || 0) + amount;
-        if (charge[name] >= threshold) {
-          starEnd[name] = t + duration;
-          charge[name] = 0;
-          starSize[name] = 1;
-        }
+    // The parts of each second that don't depend on a buff.
+    const lit = rawOverride ? 0 : burning * 4 * times('flameTimeMult');
+    const altBubbles = tadEff * 2.2;
+    const baseCrit = 0.05 + pct('criticalChance');
+    const basePower = 2 + pct('criticalPower') + gearStats.ctp / 100;
+    const [superChance, superPower] = [pct('superCritChance'), 2 + pct('superCritPower') + gearStats.scp / 100];
+    const altPollination = rawOverride ? 0.45 * (1 - Math.exp(-alt('fuzzy'))) : 1.15 * (1 - Math.exp(-0.9 * fuzzyEff));
+    const altBlue = 1.05 * (1 - Math.exp(-0.85 * tadEff));
+    const boostName = { red: 'Red Boost', blue: 'Blue Boost', white: 'White Boost' }[color];
+    const instantConversion = pct('instantConversion');
+    const buoyants = n('Buoyant');
+    let darkHeat = 0,
+      wasScorching = false;
+
+    // Boost tokens keep counting while a star is out, but the next one waits for the cooldown. Gummy Star only starts
+    // counting gumdrops after it.
+    // The size of a star, or 0 when it isn't out.
+    function star(name, amount, threshold, duration, cooldown, t, growAmount = 0) {
+      if (!effStars.has(name)) return 0;
+      const ready = !(starEnd[name] - duration + cooldown > t);
+      if (ready || name !== 'Gummy Star') charge[name] = (charge[name] || 0) + amount;
+      if (ready && charge[name] >= threshold) {
+        starEnd[name] = t + duration;
+        charge[name] = 0;
+        starSize[name] = 1;
       }
-      if (!(starEnd[name] > t)) return { active: false, size: 0 };
+      if (!(starEnd[name] > t)) return 0;
       starTime[name] = (starTime[name] || 0) + 1;
       starSize[name] = (starSize[name] || 1) + growAmount;
-      return { active: true, size: starSize[name] };
+      return starSize[name];
     }
 
     for (let t = 0; t < 3600; t++) {
@@ -941,24 +1321,48 @@ export function predictHive(build = {}, options = {}) {
       if (t >= until) inspire = 0;
       let gain = 0,
         linked = false,
-        flames = 0,
-        bubbles = 0;
-      for (const s of sources) if (expires[s.name] <= t) buffs[s.name] = 0;
+        boosts = 0,
+        marked = 0;
+      for (const k of lasting) if (expires[k] <= t) buffs[k] = 0;
+      // Every mark runs out by itself, unlike the buffs, where a new token refreshes the whole stack.
+      for (const k in marks) {
+        if (marks[k].length) marks[k] = marks[k].filter((mark) => mark.end > t);
+        buffs[k] = Math.min(limits[k], marks[k].length);
+      }
       for (const e of events) {
         if (e.next >= t + 1) continue;
         e.next += e.interval * (0.6 + 0.8 * random());
         const roll = random();
-        if (!gathering || roll >= (linked ? 1 : pickup)) continue;
-        if (!e.duration) {
+        if (!gathering || roll >= (linked ? 1 : e.long ? longPickup : pickup)) continue;
+        const k = e.name;
+        if (k === 'Token Link') {
           links++;
           linked = true;
           continue;
         }
-        const k = e.name;
-        buffs[k] = Math.min(e.max, buffs[k] + 1);
-        expires[k] = t + e.duration;
-        if (k === 'Flame') flames++;
-        if (k === 'Bubble') bubbles++;
+        if (k === 'Target Practice') {
+          // Each of the 3 targets you run over gives Focus, the others Red Boost, and all 3 a stack of Precision.
+          let hits = 0;
+          for (let i = 0; i < 3; i++) if (random() < targetHits) hits++;
+          if (hits) grant('Focus', t + 20, hits);
+          if (hits < 3) grant('Red Boost', t + 15, 3 - hits);
+          else grant('Precision', t + 60);
+          boosts += 3 - hits;
+          continue;
+        }
+        if (k === 'Mark Surge') {
+          for (const k in marks) for (const mark of marks[k]) if (mark.surges++ < 5) mark.end += 1 + 0.1 * level;
+          continue;
+        }
+        if (e.mark) {
+          marked++;
+          // It lands anywhere on the field, so you have to be in it.
+          if (random() < inMark) marks[k].push({ end: t + e.duration, surges: 0 });
+          continue;
+        }
+        grant(k, t + e.duration);
+        if (e.boost) boosts++;
+        if (k === 'Inferno' && effects.includes('Inferno lobs Rage')) grant('Rage', t + 45);
         if (k === 'Bear Morph' && bearInspire) gain++;
         if (k === 'Melody' && melodyInspire) gain++;
       }
@@ -966,7 +1370,7 @@ export function predictHive(build = {}, options = {}) {
 
       for (let i = 0; i < natural.length; i++) {
         if (natural[i] < t + 1) {
-          natural[i] += 60 / rate + wait();
+          natural[i] += 60 / rate + PAUSE + wait();
           const roll = random();
           if (gathering && (linked || roll < pickup)) gain++;
         }
@@ -988,6 +1392,8 @@ export function predictHive(build = {}, options = {}) {
           lobbed += hits;
         }
       }
+      gain += caught;
+      caught = 0;
       if (gain) {
         inspire = Math.min(50, inspire + gain);
         until = t + 5;
@@ -995,23 +1401,22 @@ export function predictHive(build = {}, options = {}) {
       peak = Math.max(peak, 1 + inspire);
       total += 1 + inspire;
       if (inspire) covered.Inspire++;
-      for (const s of sources) if (buffs[s.name]) covered[s.name]++;
+      for (const k of counted) if (buffs[k]) covered[k]++;
 
       if (away) {
         away--;
         continue;
       }
       if (home) {
-        const amount = Math.min(bag, throughput);
+        const atHive = throughput * hiveConvertMult;
+        const amount = Math.min(bag, atHive);
         bag -= amount;
-        honey += amount * honeyRate;
-        const balloonRate = throughput * (1 + comboBalloonConvert / 100);
-        const drained = Math.min(balloon, Math.max(0, balloonRate - amount));
+        honey += amount * hiveHoneyRate;
+        // Bees start on the balloon when the bag is empty.
+        const drained = Math.min(balloon, (atHive - amount) * (1 + comboBalloonConvert / 100));
         balloon -= drained;
-        const balloonMult = rawOverride
-          ? 1.15
-          : 1.25 + (color === 'blue' ? 0.016 * balloonBlessing : 0.005 * balloonBlessing);
-        honey += drained * honeyRate * balloonMult;
+        const balloonMult = rawOverride ? 1.15 : 1.25;
+        honey += drained * hiveHoneyRate * balloonMult;
         if (!bag && !balloon) {
           home = false;
           away = travel;
@@ -1020,141 +1425,143 @@ export function predictHive(build = {}, options = {}) {
       }
 
       fieldTime++;
+      for (let i = 0; i < stacked.length; i++) stacked[i] += buffs[followed[i]];
+      onTrip++;
       const b = buffs;
-      const altBubbles = tadEff * 2.2;
-      const scorch = star(
-        'Scorching Star',
-        flames + (b['Red Boost'] ? 0.5 : 0),
-        30,
-        45,
-        t,
-        isBoost ? 1.4 + flames * 0.9 : 0.15 + flames * 0.08
-      );
-      const pop = star('Pop Star', bubbles + altBubbles, 30, 45, t, 1.4 + bubbles * 0.9 + altBubbles * 1.6);
+      // Flowers drop boost tokens too. How many is fitted to how often reports and a video show Scorching Star.
+      if (color === 'red' && random() < 0.08) boosts++;
+      // Scorching Star grows while you stand near flames, one stack a second for each flame (guess).
+      const scorch = star('Scorching Star', boosts, 30, 45, 60, t, lit);
+      const pop = star('Pop Star', boosts, 30, 45, 60, t, rawOverride ? 0 : popped + altBubbles);
       const goo =
         !!b.Goo ||
         scheduledGoo(t, gumdropEff) ||
         (isBoost && !rawOverride && !isEarly && (color === 'white' || color === 'red'));
       const gummy = star(
         'Gummy Star',
-        goo ? 1 + gumdropEff * 0.8 : 0,
-        28,
+        isBoost || gumdropEff ? 1 : 0, // 2% for each gumdrop and always at the 75th: 39 on average, at one a second
+        39,
         45,
+        60,
         t,
         goo && isBoost ? 1.3 + gumdropEff * 1.2 : goo ? 0.15 : 0
       );
-      const saw = star('Star Saw', 1, 55, 30, t, 0);
-      const shower = star('Star Shower', b['Pollen Mark'] + b['Honey Mark'] > 0 ? 1.2 : 0.4, 35, 35, t, 0);
+      // Every third stinger. (guess) One every 18 seconds, and only while boosting.
+      const saw = star('Star Saw', isBoost || rawOverride ? 1 : 0, 55, 30, 0, t);
+      // Its stars fall for a few seconds, and each one you catch is an Inspire.
+      const shower = star('Star Shower', boosts + marked, 40, 5, 30, t);
+      if (shower) caught = random() < pickup ? 2 : 0;
 
-      const crit = clamp(0.05 + pct('criticalChance') + 0.03 * b.Focus + (assumedEndgamePassives ? 0.08 : 0));
+      // Every flame a Dark Scythe turns dark adds a stack. Swinging at one keeps it burning, so you only lose them by leaving.
+      if (darkScythe) darkHeat = Math.min(100, darkHeat + burning);
+
+      const crit = clamp(baseCrit + 0.03 * b.Focus + (assumedEndgamePassives ? 0.08 : 0));
       const power = Math.max(
         1,
-        2 +
-          pct('criticalPower') +
-          gearStats.ctp / 100 +
-          b.Melody +
-          comboCritPowerPerRage * b.Rage +
-          (assumedEndgamePassives ? 0.5 : 0)
+        basePower + b.Melody + comboCritPowerPerRage * b.Rage + (assumedEndgamePassives ? 0.5 : 0)
       );
-      const hasSuperCrit = !rawOverride && (b.Precision > 0 || color === 'red' || color === 'white');
+      const hasSuperCrit = !rawOverride;
       const superCritChance = hasSuperCrit
-        ? clamp(0.025 * b.Precision + gearStats.scc / 100 + comboSuperCritChance * b.Rage + (isBoost ? 0.06 : 0))
-        : 0;
-      const superCritPower = hasSuperCrit
-        ? Math.max(
-            1.5,
-            2.2 + pct('superCritPower') + gearStats.scp / 100 + (color === 'red' && isBoost && !isEarly ? 1.2 : 0)
+        ? clamp(
+            0.02 * b.Precision +
+              superChance +
+              gearStats.scc / 100 +
+              comboSuperCritChance * b.Rage +
+              (isBoost ? 0.06 : 0)
           )
-        : 1;
+        : 0;
+      const superCritPower = hasSuperCrit ? Math.max(1.5, superPower * (1 + 0.05 * darkHeat)) : 1;
       const critMult = 1 + crit * (power - 1) + crit * superCritChance * (power * superCritPower - power);
 
-      const boostStacks = color === 'red' ? b['Red Boost'] : color === 'blue' ? b['Blue Boost'] : 0;
+      const superPart = 1 + superCritChance * (superCritPower - 1);
+      const boostStacks = b[boostName] || 0;
+      const synced =
+        !rawOverride && (color === 'red' ? b['Red Bomb Sync'] : color === 'blue' ? b['Blue Bomb Sync'] : 0);
       const pollination = rawOverride
-        ? 1 + 0.35 * b['Pollen Haze'] + 0.45 * (1 - Math.exp(-alt('fuzzy')))
-        : 1 + 0.45 * b['Pollen Haze'] + 1.15 * (1 - Math.exp(-0.9 * fuzzyEff)) + (isBoost && !isEarly ? 0.3 : 0);
+        ? 1 + 0.35 * b['Pollen Haze'] + altPollination
+        : 1 + 0.45 * b['Pollen Haze'] + altPollination + (isBoost && !isEarly ? 0.3 : 0);
 
-      const scorchMult = scorch.active
-        ? rawOverride
-          ? 0.8
-          : Math.min(isBoost ? 5.2 : 1.1, (isBoost ? 1.8 : 0.35) + scorch.size * (isBoost ? 0.065 : 0.02))
-        : 0;
-      const popMult = pop.active
-        ? rawOverride
-          ? 0.8
-          : Math.min(isBoost ? 4.5 : 8.5, (isBoost ? 1.5 : 2.2) + pop.size * (isBoost ? 0.04 : 0.065))
-        : 0;
-      const gummyMult = gummy.active
+      // Scorching Star goes from x2 to x5 over 250 stacks, and Pop Star from x2 to x4.5 with 1% a bubble.
+      const scorchMult = scorch ? (rawOverride ? 0.8 : 1 + 3 * Math.min(1, scorch / 250)) : 0;
+      const popMult = pop ? (rawOverride ? 0.8 : 1 + Math.min(2.5, pop / 100)) : 0;
+      const gummyMult = gummy
         ? rawOverride
           ? 0.6
-          : Math.min(isBoost ? 4.2 : 1.0, (isBoost ? 1.5 : 0.3) + gummy.size * (isBoost ? 0.05 : 0.018))
+          : Math.min(1, gummy / 60) // up to x2
         : 0;
 
-      const redMult =
-        1 + (color === 'red' ? 1 : 0.15) * (0.06 * b.Flame * attackEfficiency + 0.06 * b.Precision + scorchMult);
-      const blueMult =
-        1 +
-        (color === 'blue' ? 1 : 0.15) *
-          (0.1 * b.Bubble +
-            1.05 * (1 - Math.exp(-0.85 * tadEff)) +
-            popMult +
-            (color === 'blue' && !rawOverride ? 0.35 * (auraEff / (1 + auraEff)) : 0));
-      const marksMult = rawOverride
-        ? 1 + 0.12 * b['Pollen Mark'] + b.Triangulate * (0.4 + 0.25 * b['Pollen Mark'])
-        : 1 +
-          0.16 * b['Pollen Mark'] +
-          (b.Triangulate > 0 ? (0.35 + 0.32 * b['Pollen Mark']) * Math.min(2.2, 1 + 0.07 * n('Vector')) : 0) +
-          (shower.active ? 0.22 : 0);
+      // Flame Heat doubles red pollen when full. Reports show it at 80 to 84% with ten Spicy Bees.
+      const heat = flameHeat[b.Inferno];
+      const redMult = rawOverride
+        ? 1 + (color === 'red' ? 1 : 0.15) * (heat * attackEfficiency + scorchMult)
+        : color === 'red'
+          ? (1 + heat) * (1 + scorchMult)
+          : 1;
+      const blueMult = rawOverride
+        ? 1 + (color === 'blue' ? 1 : 0.15) * (altBlue + popMult)
+        : color === 'blue'
+          ? (1 + altBlue + 0.35 * (auraEff / (1 + auraEff))) * (1 + popMult)
+          : 1;
+      // A mark surges five times at most.
+      const [honeySurges, pollenSurges] = [surging('Honey Mark'), surging('Pollen Mark')];
+      const marksMult = 1 + (rawOverride ? 0.12 : 0.5) * b['Pollen Mark'];
+      const collected = flow(b, honeySurges, pollenSurges, heat, (power * superPart) / critMult, scorch, saw);
 
       const raw = Math.max(
         0,
         pollen *
+          collected *
           scale *
           (1 + inspire) *
           (1 + b['Baby Love']) *
           (1 + b['Bear Morph']) *
           critMult *
           (1 + 0.2 * boostStacks) *
+          (1 + (synced ? 0.1 : 0)) *
           (1 + 0.015 * b.Haste) *
           pollination *
           redMult *
           blueMult *
           marksMult *
-          (gummy.active && color === 'white' ? 1 + gummyMult : 1) *
+          (gummy && color === 'white' ? 1 + gummyMult : 1) *
           bloomPetalPollenMult
       );
 
-      const darkScytheIc = !rawOverride && color === 'red' && isBoost && !isEarly ? 0.22 : 0;
-      const scorchIc = scorch.active ? (rawOverride ? 0.2 : isBoost ? 0.3 : 0.12) : 0;
-      const instant = clamp(
+      const unique =
+        1 -
+        uniqueLeft *
+          (1 - (babyInstant ? 0.25 * b['Baby Love'] : 0)) *
+          (1 - (bearInstant && b['Bear Morph'] ? 0.5 : 0)) *
+          (1 - bloomPetalUic);
+      const ordinary = clamp(
         0.1 +
-          pct('instantConversion') +
+          instantConversion +
           colorIc +
           giftedIc +
-          0.04 * n('Photon') +
-          0.025 * b.Precision +
-          (babyInstant ? 0.25 * b['Baby Love'] : 0) +
-          (bearInstant && b['Bear Morph'] ? 0.5 : 0) +
-          darkScytheIc +
-          scorchIc +
-          bloomPetalUic +
-          (goo ? gooConvRate * (color === 'white' ? 2.5 : 1.4) : 0),
+          (rawOverride ? 0.04 * n('Photon') + 0.025 * b.Precision : 0) +
+          (synced ? 0.1 : 0) +
+          (popMult || (gummyMult && color === 'white') ? 0.1 : 0) +
+          (goo ? (gooConvRate + (gummyMult ? 0.1 : 0)) * (color === 'white' ? 2.5 : 1.4) : 0),
         1.0
       );
-      const direct = raw * instant;
+      const instant = ordinary + unique * (1 - ordinary);
+      // Super-crits convert by themselves too.
+      const superCrits = rawOverride ? 0 : (crit * superCritChance * power * superCritPower) / critMult;
+      const direct = raw * (instant + (1 - instant) * (converted + superCrits - converted * superCrits));
       const gooBonusHoney = goo
         ? raw *
           ((color === 'white' ? (isBoost ? 0.5 : 0.22) : 0.13) + baseGooBonus) *
-          (gummy.active ? (rawOverride ? 2 : isBoost ? 2.0 : 1.2) : 1)
+          (gummy ? (rawOverride ? 2 : isBoost ? 2.0 : 1.2) : 1)
         : 0;
-      honey += honeyRate * (direct * (1 + 0.3 * b['Honey Mark']) + gooBonusHoney);
+      honey += honeyRate * (direct + gooBonusHoney);
 
-      const limit =
-        bagLimit *
-        (melodyCapacity && b.Melody ? 1.25 : 1) *
-        (pop.active ? 1.75 : 1) *
-        (scorch.active && !rawOverride ? 1.6 : 1);
+      const limit = bagLimit * (melodyCapacity && b.Melody ? 1.25 : 1);
       const balloonShare =
-        color === 'blue' ? clamp(0.1 * b.Balloon + 0.02 * n('Buoyant'), 0.88) : clamp(0.06 * b.Balloon, 0.75);
+        color === 'blue'
+          ? b.Balloon
+            ? clamp(0.1 * b.Balloon + 0.02 * buoyants, 0.88)
+            : 0
+          : clamp(0.06 * b.Balloon, 0.75);
       const floated = Math.min(
         Math.max(0, bagLimit * (color === 'blue' ? 14 : 5) - balloon),
         (raw - direct) * balloonShare
@@ -1162,15 +1569,15 @@ export function predictHive(build = {}, options = {}) {
       balloon += floated;
       bag += raw - direct - floated;
 
-      const sawDrain = saw.active
-        ? rawOverride
-          ? 0.65 * attackEfficiency
-          : (isBoost ? 18.0 : 2.5) * attackEfficiency
-        : 0;
-      const onField = Math.min(
-        bag,
-        throughput * (sawDrain + 0.05 * b.Flame + 0.06 * b.Triangulate + (b['Honey Mark'] ? 0.35 : 0))
-      );
+      // A conversion link lets one bee convert from the field: 2 for each Honey Mark, and 5 to 30 from Scorching Star. Both
+      // speed up converting too. Flame Fuel converts a tenth of what all bees do in one go, about 4 seconds, per flame.
+      const sawDrain = rawOverride && saw ? 0.65 * attackEfficiency : 0;
+      const fieldLinks = 2 * b['Honey Mark'] + (scorchMult && 5 + Math.min(25, scorch / 10));
+      const linkRate = (fieldLinks / Math.max(1, size)) * (1 + 0.25 * b['Honey Mark']) * (1 + scorchMult);
+      const fueled = b['Flame Fuel'] ? burning * 4 * 0.1 * (1 + 0.5 * boostStacks) : 0;
+      let onField = Math.min(bag, throughput * (sawDrain + fieldShare * (linkRate + fueled)) + raw * sawPart);
+      if (wasScorching && !scorch) onField = bag; // the star converts the whole bag when it ends
+      wasScorching = scorch > 0;
       bag -= onField;
       honey += onField * honeyRate;
 
@@ -1184,10 +1591,16 @@ export function predictHive(build = {}, options = {}) {
         } else {
           lost += bag - limit;
           bag = limit;
-          home = true;
-          away = travel;
+          if (!staysOut) {
+            home = true;
+            away = travel;
+          }
         }
+      } else if (onTrip >= tripSeconds) {
+        home = true;
+        away = travel;
       }
+      if (home) onTrip = darkHeat = 0;
     }
 
     for (const key of Object.keys(covered)) covered[key] /= 3600;
@@ -1200,6 +1613,9 @@ export function predictHive(build = {}, options = {}) {
       hourly: honey,
       boost30,
       uptime: covered,
+      stacks: Object.fromEntries(
+        buffNames.map((k) => [k, (stacked[followed.indexOf(k)] || 0) / Math.max(1, fieldTime)])
+      ),
       linksPerMinute: links / 60,
       peakPollen: peak,
       meanPollen: total / 3600,
@@ -1212,19 +1628,24 @@ export function predictHive(build = {}, options = {}) {
   }
 
   function scheduledGoo(t, helpers) {
-    return t % 30 < 30 * (1 - Math.exp(-helpers * 0.7));
+    return helpers > 0 && t % 30 < 30 * (1 - Math.exp(-helpers * 0.7));
   }
 
   // One simulated hour swings several percent on luck, so average options.hours of them.
   function average(scale) {
-    const hours = Array.from({ length: Math.max(1, num(options.hours, 1)) }, (_, hour) => simulate(scale, hour));
+    const hours = [];
+    for (let hour = 0; hour < Math.max(1, num(options.hours, 1)); hour++) hours.push(simulate(scale, hour));
     const mean = (pick) => hours.reduce((sum, h) => sum + pick(h), 0) / hours.length;
     const out = Object.fromEntries(
       Object.keys(hours[0])
-        .filter((k) => k !== 'uptime')
+        .filter((k) => k !== 'uptime' && k !== 'stacks')
         .map((k) => [k, mean((h) => h[k])])
     );
-    out.uptime = Object.fromEntries(Object.keys(hours[0].uptime).map((k) => [k, mean((h) => h.uptime[k])]));
+    for (const kind of ['uptime', 'stacks'])
+      out[kind] = Object.fromEntries(Object.keys(hours[0][kind]).map((k) => [k, mean((h) => h[kind][k])]));
+    // How far luck moves this average, as a fraction of it: one standard error.
+    const variance = mean((h) => (h.hourly - out.hourly) ** 2) / Math.max(1, hours.length - 1);
+    out.noise = out.hourly ? Math.sqrt(variance) / out.hourly : 0;
     return out;
   }
 
@@ -1237,13 +1658,12 @@ export function predictHive(build = {}, options = {}) {
       : mode === 'ai'
         ? 'AI gather (nectars, blessing, token targeting)'
         : 'Pattern macro (nectars, blessing, bubble bloat)',
-    collectorMult: Number(collectorMult.toFixed(2)),
     fieldAndBoostMult: Number((fieldMult * boostContextMult * nectarPollenMult).toFixed(2)),
     amuletMult: Number(effectiveAmuletMult.toFixed(2)),
     assumedEndgameAmulets: assumedEndgamePassives,
     beequipMult: Number(gearPollenMult.toFixed(2)),
     beequipConvertMult: Number(gearConvertMult.toFixed(2)),
-    digitalDriveMult: Number(driveCorruptionMult.toFixed(2)),
+    digitalDriveMult: Number((1 + fieldDupes * dupedPollen * (hasDigital ? 1 : 0)).toFixed(2)),
     preciseAttackEst: Number(preciseAttack.toFixed(1)),
     honeyPerPollenMult: Number(honeyRate.toFixed(2)),
     bagCapacity: exactCap.fieldCapacity,

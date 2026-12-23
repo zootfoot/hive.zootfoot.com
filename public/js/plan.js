@@ -1,9 +1,9 @@
 // The planned hive: goal settings, running the optimizer and editing its result.
 import { account, accountReady } from './account/account.js';
 import { comboItem } from './combo-item.js';
-import { attachUserGear, honeyPerHour, renderEstimate, renderTuning } from './estimate.js';
+import { accountOptions, digitalDrives, HOURS, renderEstimate, renderTuning } from './estimate.js';
 import { Hive } from './hive.js';
-import { goalScores, solveInBrowser, solveUpgrade } from './solver.js';
+import { goalScores, solveInBrowser } from './solver.js';
 import { changed, countOf, custom, data, DRIVES, loadJSON, meta, PICKUP, saves, statsView, swap } from './state.js';
 import { renderHiveStats } from './stats-view.js';
 import { hiveSteps, matchCombos, rosterCombos, swapComboIn, swapComboOut } from './swaps.js';
@@ -16,6 +16,7 @@ import {
   LABELS,
   lockHiveSize,
   metrics,
+  playstyle,
   rarityLimits,
   restoreForm,
   setStatus,
@@ -31,7 +32,7 @@ function fill(select, keys, value) {
 }
 
 function applyGoalSettings() {
-  const row = meta.rows.find((r) => r.profile === $('profile').value && r.mode === $('mode').value);
+  const row = meta.rows.find((r) => r.profile === $('profile').value && r.mode === playstyle.value);
   if (!row) return;
   $('digital').checked = custom.digital ?? row.digital_available;
   for (const id of DRIVES) $(id).value = custom[id] ?? row.drives?.counts?.[id] ?? 0;
@@ -124,9 +125,10 @@ async function initMeta() {
   }
 }
 
-export function profileChanged(follow = true, mode = $('mode').value) {
-  const modes = [...new Set(meta.rows.filter((r) => r.profile === $('profile').value).map((r) => r.mode))];
-  fill($('mode'), modes, mode);
+export function profileChanged(follow = true, mode = playstyle.value) {
+  const modes = new Set(meta.rows.filter((r) => r.profile === $('profile').value).map((r) => r.mode));
+  for (const radio of playstyle) radio.disabled = !modes.has(radio.value);
+  playstyle.value = modes.has(mode) ? mode : 'boost';
   if (follow) account.followGoal($('profile').value);
   applyGoalSettings();
 }
@@ -142,15 +144,15 @@ function readForm() {
   const digital = $('digital').checked;
   const o = {
     profile: $('profile').value,
-    mode: $('mode').value,
+    mode: playstyle.value,
     budget: v('budget'),
     slots: v('slots'),
     size: v('size'),
     level: v('level'),
     digital,
-    drives: Object.fromEntries(DRIVES.map((k) => [k, digital ? v(k) : 0])),
+    drives: digitalDrives(),
     blooms: bloomSettings(),
-    pickup: PICKUP[$('mode').value],
+    pickup: PICKUP[playstyle.value],
     amulets: acc.amulets,
     alts: acc.alts,
     badges: acc.badges,
@@ -200,17 +202,47 @@ async function solve(o) {
   };
   if (!o.current_hive) return solveInBrowser(o, ctx);
 
-  // Honey hives are compared by the honey estimate, attack and RBC hives by points.
-  const honey = ['red', 'blue', 'white'].includes(o.profile);
   const gear = account.read().beequips;
   const key = JSON.stringify([{ ...o, upgrade: 0, slots: 0, budget: 0 }, gear, meta.assume]);
   if (earlier.key !== key) earlier = { key, plans: [] };
-  const plan = await solveUpgrade(o, ctx, honey ? honeyPerHour : (b) => b.points, {
-    ownGear: { gear, attach: (layout) => attachUserGear(layout, gear, d.beequips.items) },
+  const job = {
+    o,
+    ctx,
+    badges: d.badges,
+    account: { ...accountOptions(), hours: HOURS },
+    gear,
     earlier: earlier.plans
-  });
+  };
+  const found = await inBackground(['build', 'hive'].map((from) => ({ ...job, from })));
+  if (!found) return null;
+  const [{ plan }] = found.sort((a, b) => b.value - a.value || b.plan.points - a.plan.points);
   earlier.plans.push(plan);
   return plan;
+}
+// Runs every job in a worker of its own. Gives null as soon as the bees change, because the plans would be for the old ones.
+async function inBackground(jobs) {
+  const { hive } = swap,
+    { working } = meta;
+  const workers = jobs.map(() => new Worker(new URL('./optimize-worker.js', import.meta.url), { type: 'module' }));
+  const listening = new AbortController();
+  const results = workers.map(
+    (worker, i) =>
+      new Promise((resolve, reject) => {
+        worker.onmessage = (e) => resolve(e.data);
+        worker.onerror = worker.onmessageerror = (e) => reject(Error(e.message || 'The optimizer could not start'));
+        worker.postMessage(jobs[i]);
+      })
+  );
+  const beesChanged = new Promise((resolve) => {
+    const check = () => (swap.hive !== hive || meta.working !== working) && resolve(null);
+    document.addEventListener('hivechange', check, { signal: listening.signal });
+  });
+  try {
+    return await Promise.race([Promise.all(results), beesChanged]);
+  } finally {
+    listening.abort();
+    for (const worker of workers) worker.terminate();
+  }
 }
 // Plans already found for the same hive, goal and account, so raising a limit never gives a worse one.
 let earlier = { key: null, plans: [] };
@@ -237,13 +269,14 @@ for (const type of ['input', 'change']) document.querySelector('.rail').addEvent
 function limitsLeft(o, { bees }) {
   if (!swap.hive || !meta.working) return o;
   const steps = hiveSteps(swap.hive, meta.working);
-  const added = steps.filter((s) => !s.swap).map((s) => bees[s.to_bee].rarity);
+  const placed = steps.filter((s) => !s.swap);
+  const added = placed.map((s) => bees[s.to_bee].rarity);
   const left = (limit, used) => Math.max(0, limit - used);
   const { max_slot_changes, max_swaps, by_rarity } = o.upgrade;
   return {
     ...o,
     upgrade: {
-      max_slot_changes: left(max_slot_changes, added.length),
+      max_slot_changes: left(max_slot_changes, placed.filter((s) => s.from_bee).length),
       max_swaps: left(max_swaps, steps.length - added.length),
       by_rarity: Object.fromEntries(
         Object.entries(by_rarity).map(([k, limit]) => [k, left(limit, added.filter((r) => r === k).length)])
@@ -255,8 +288,17 @@ function limitsLeft(o, { bees }) {
 async function solveMeta() {
   if (!meta.rows?.length) return;
   const options = readForm();
+  const inputs = planInputs(options, !!options.current_hive);
+  const { hive } = swap,
+    { working } = meta;
   const result = await solve(limitsLeft(options, await data));
-  meta.inputs = planInputs(options, !!result.upgrade_plan);
+  // The page stays usable meanwhile, so the bees may have been edited, replaced or cleared since.
+  if (!result || swap.hive !== hive || meta.working !== working) {
+    earlier = { key: null, plans: [] };
+    if (swap.hive || meta.working) setStatus('The hive changed while optimizing. Optimize again to plan for it.');
+    return;
+  }
+  meta.inputs = inputs;
   $('clearHive').hidden = false;
   swap.planned = !!swap.hive;
   swap.editing = null;
@@ -312,7 +354,6 @@ async function renderMeta() {
   const d = await data,
     b = meta.build;
   const edited = meta.edited || meta.history.length > 0;
-  $('metaTitle').textContent = LABELS[b.profile] + ' · ' + LABELS[b.mode];
   $('export').disabled = false;
   $('score').textContent = !edited && Number.isFinite(b.points) ? b.points.toFixed(2) + ' pts' : '';
   metrics($('buildMetrics'), [
@@ -547,14 +588,18 @@ function renderUpgrade(svg) {
   const summary = () => {
     const swaps = steps.filter((s) => s.swap).length;
     const done = steps.filter((s) => meta.done.has(stepKey(s))).length;
-    $('upgradeUsed').textContent = `${steps.length - swaps} replace · ${swaps} swap · ${done} of ${steps.length} done`;
+    const fills = steps.filter((s) => !s.from_bee).length;
+    $('upgradeUsed').textContent =
+      (fills ? fills + ' add · ' : '') +
+      `${steps.length - swaps - fills} replace · ${swaps} swap · ${done} of ${steps.length} done`;
   };
   summary();
   const beeTile = (parent, name, pos, gifted = false) => {
     const box = el(parent, 'span', 'inline-flex items-center gap-1.5');
-    Hive.tile(box, name, 'size-9 shrink-0 rounded-md ring-1 ' + (gifted ? 'ring-amber-400' : 'ring-white/15'));
+    if (name)
+      Hive.tile(box, name, 'size-9 shrink-0 rounded-md ring-1 ' + (gifted ? 'ring-amber-400' : 'ring-white/15'));
     const metaBox = el(box, 'span', 'leading-tight');
-    el(metaBox, 'span', 'block text-xs font-medium text-stone-100', name);
+    el(metaBox, 'span', 'block text-xs font-medium text-stone-100', name || 'Empty');
     if (pos) el(metaBox, 'span', 'block font-mono text-[10px] text-stone-400', pos);
   };
   steps.forEach((step, k) => {
@@ -566,7 +611,7 @@ function renderUpgrade(svg) {
     const box = el(btn, 'input', 'size-4 shrink-0 accent-amber-400');
     box.type = 'checkbox';
     box.checked = meta.done.has(stepKey(step));
-    box.setAttribute('aria-label', `Step ${k + 1} done: ${step.from_bee} to ${step.to_bee}`);
+    box.setAttribute('aria-label', `Step ${k + 1} done: ${step.from_bee || 'Empty'} to ${step.to_bee}`);
     box.onchange = () => {
       if (box.checked) meta.done.add(stepKey(step));
       else meta.done.delete(stepKey(step));
@@ -745,12 +790,12 @@ $('metaForm').onsubmit = (e) => {
 $('digital').onchange = () => {
   custom.digital = $('digital').checked;
   changed();
-  drivesChanged();
+  applyGoalSettings();
 };
 $('size').oninput = () => {
   if (!$('emptyHive').hidden) Hive.empty($('emptyGrid'), Number($('size').value) || 50);
 };
-$('mode').onchange = applyGoalSettings;
+$('playstyle').onchange = applyGoalSettings;
 for (const id of [...DRIVES, 'blooms'])
   $(id).onchange = () => {
     if ($(id).value === '') delete custom[id];
@@ -765,7 +810,7 @@ document.querySelectorAll('[data-drives]').forEach(
     (b.onclick = () => {
       for (const k of DRIVES) $(k).value = custom[k] = Number(b.dataset.drives);
       changed();
-      drivesChanged();
+      applyGoalSettings();
     })
 );
 $('export').onclick = () => {

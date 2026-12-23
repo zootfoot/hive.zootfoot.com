@@ -1,10 +1,11 @@
 // The honey estimate panel, its tuning inputs and support coverage.
 import { account, accountReady } from './account/account.js';
-import { predictHive } from './forecast.js';
+import { predictHive, usual } from './forecast.js';
+import { attachUserGear } from './solver.js';
 import { HiveStats } from './stats.js';
-import { changed, countOf, data, meta, statsView, swap } from './state.js';
+import { beesOf, changed, countOf, data, DRIVES, meta, statsView, swap } from './state.js';
 import { matchCombos } from './swaps.js';
-import { $, bloomSettings, el, metrics, pct, short } from './ui.js';
+import { $, bloomSettings, el, LABELS, metrics, pct, playstyle, short } from './ui.js';
 
 const ASSUMPTIONS = [
   ['pollenPerSecond', 'Pollen per second'],
@@ -16,23 +17,6 @@ const ASSUMPTIONS = [
   ['winds', 'Winds'],
   ['nectars', 'Nectars %']
 ];
-// Put each owned beequip on a bee that can wear it, or any free bee so its hive bonus still counts.
-export function attachUserGear(layout, gear, items) {
-  const out = layout.map((b) => ({ ...b }));
-  gear.forEach((g, j) => {
-    const free = out.filter((b) => b.gear == null);
-    const rule = items[g.item];
-    const host =
-      free.find(
-        (b) =>
-          rule?.hosts.includes(b.bee) &&
-          (!rule.gifted || b.gifted !== false) &&
-          (!rule.mutation || (rule.mutation === true ? b.mutation : b.mutation === rule.mutation))
-      ) || free[0];
-    if (host) host.gear = j;
-  });
-  return out;
-}
 
 export function statsFor(layout, active, gear, level, d) {
   const acc = account.read();
@@ -51,18 +35,27 @@ export function statsFor(layout, active, gear, level, d) {
   });
 }
 
-function accountOptions() {
+// Drives applied to Digital Bee, none without one.
+export const digitalDrives = () =>
+  Object.fromEntries(DRIVES.map((k) => [k, $('digital').checked ? Math.max(0, +$(k).value || 0) : 0]));
+
+export function accountOptions() {
   const acc = account.read();
   const o = { amulets: acc.amulets, alts: acc.alts, badges: acc.badges, equipment: acc.equipment };
+  if (acc.tool) o.tool = acc.tool;
   for (const [k] of ASSUMPTIONS)
     if (meta.assume[k] !== undefined) o[k] = k === 'nectars' ? meta.assume[k] / 100 : meta.assume[k];
   return o;
 }
 
 // Simulated hours behind every estimate shown. More is steadier but slower.
-const HOURS = 8;
-// The same number the estimate panel shows, without the range around it.
-export const honeyPerHour = (build) => predictHive(build, { ...accountOptions(), hours: HOURS, range: false }).hourly;
+export const HOURS = 8;
+// The same numbers the estimate panel shows, without the range around them.
+const forecast = (build) => predictHive(build, { ...accountOptions(), hours: HOURS, range: false });
+
+// Below 5% the guesses in the model decide which hive wins, and so does luck within two standard errors.
+export const tooClose = (a, b) =>
+  (2 * Math.abs(a.hourly - b.hourly)) / (a.hourly + b.hourly) < Math.max(0.05, 2 * Math.hypot(a.noise, b.noise));
 
 export async function renderEstimate() {
   const d = await data;
@@ -71,16 +64,17 @@ export async function renderEstimate() {
   const scanned = !$('swapView').hidden;
   const userGear = account.read().beequips || [];
   if (scanned) {
-    const layout = attachUserGear(swap.hive, userGear, d.beequips.items);
-    b = {
+    const layout = attachUserGear(beesOf(swap.hive), userGear, d.beequips.items);
+    b = layout.length && {
       layout,
       blooms: bloomSettings(),
       size: layout.length,
       counts: countOf(layout),
       gear: userGear,
       level: statsView.level,
-      active: matchCombos(layout, d.combos),
-      mode: $('mode').value || 'boost',
+      active: matchCombos(swap.hive, d.combos),
+      mode: playstyle.value,
+      drives: digitalDrives(),
       profile: $('profile').value || 'red'
     };
   }
@@ -109,7 +103,7 @@ export async function renderEstimate() {
   const color = (['red', 'blue', 'white'].find((c) => b.profile.includes(c)) || '').replace(/^./, (c) =>
     c.toUpperCase()
   );
-  stat('Honey/h (rough)', '~' + short(sim.hourly), short(sim.low) + '–' + short(sim.high));
+  stat('Honey/h (rough) · ' + LABELS[b.mode], '~' + short(sim.hourly), short(sim.low) + '–' + short(sim.high));
   stat(
     color ? color + ' field capacity' : 'Capacity',
     short(color ? st.field[color] : st.capacity),
@@ -139,7 +133,7 @@ export async function renderEstimate() {
     row(p, 'Amulets' + (bd.assumedEndgameAmulets ? ' (assumed)' : ''), '×' + (+bd.amuletMult || 1).toFixed(2));
     row(p, 'Beequips', '×' + (+bd.beequipMult || 1).toFixed(2));
     row(p, 'Digital drives', '×' + (+bd.digitalDriveMult || 1).toFixed(2));
-    row(p, 'Precise attack', (+bd.preciseAttackEst || 0).toFixed(1) + ' of 90');
+    row(p, 'Precise attack', (+bd.preciseAttackEst || 0).toFixed(1));
     row(p, 'Pollen lost to a full bag', short(sim.overflow));
   }
   details('Capacity formula', (p) => {
@@ -158,24 +152,23 @@ export async function renderEstimate() {
   if (scanned) return;
   renderCoverage(sim);
 
-  if (b.upgrade_plan && swap.hive?.length === b.size) {
-    const now = honeyPerHour({
+  if (b.upgrade_plan && swap.hive?.length === b.size && swap.hive.every((x) => x.bee)) {
+    const now = forecast({
       ...b,
       counts: countOf(swap.hive),
-      layout: attachUserGear(
-        swap.hive.map((x, i) => ({ ...x, c: (i % 5) + 1, r: Math.floor(i / 5) + 1 })),
-        userGear,
-        d.beequips.items
-      ),
+      layout: attachUserGear(swap.hive, userGear, d.beequips.items),
       active: matchCombos(swap.hive, d.combos),
       gear: userGear
     });
-    const change = now ? sim.hourly / now - 1 : 0;
+    const change = now.hourly ? sim.hourly / now.hourly - 1 : 0;
     el(
       box,
       'p',
       'mt-3 text-sm',
-      'Your hive now: ~' + short(now) + ' an hour. This plan: ' + (change >= 0 ? '+' : '') + pct(change) + '.'
+      'Your hive now: ~' +
+        short(now.hourly) +
+        ' an hour. This plan: ' +
+        (now.hourly && tooClose(sim, now) ? 'too close to call.' : (change >= 0 ? '+' : '') + pct(change) + '.')
     );
   }
 }
@@ -212,18 +205,22 @@ function renderCoverage(sim) {
 }
 
 export function renderTuning(st, sim) {
-  const b = { profile: $('profile').value, mode: $('mode').value };
+  const b = { profile: $('profile').value, mode: playstyle.value };
   const p = $('tuning');
   p.replaceChildren();
 
+  const expected = usual(
+    ['red', 'blue', 'white'].find((c) => b.profile.includes(c)),
+    b.mode === 'boost'
+  );
   const placeholders = {
     capacity: st ? short(st.capacity) : 'Auto',
     convertPerSecond: sim ? short(sim.breakdown?.convertPerSec) : 'Auto',
     fieldMultiplier: b.mode === 'boost' ? '4' : '1',
-    travelSeconds: '8',
+    travelSeconds: b.mode === 'boost' ? '8' : '60',
     winds: b.mode === 'boost' ? '10' : '0',
-    nectars: '100',
-    balloonBlessing: ['blue', 'rbc'].includes(b.profile) ? '75' : b.mode === 'boost' ? '60' : '35',
+    nectars: String(100 * expected.nectars),
+    balloonBlessing: String(expected.blessing),
     pollenPerSecond: 'Auto'
   };
   const grid = el(p, 'div', 'grid grid-cols-2 gap-3');

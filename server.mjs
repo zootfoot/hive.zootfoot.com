@@ -299,6 +299,18 @@ const server = http.createServer(async (req, res) => {
   return handler(req, res, current ? VERSIONED_CFG : SERVE_CFG);
 });
 
+// A proxy keeps idle connections open for a while (Traefik, which Coolify uses, for 90 seconds). If Node closed them
+// first, a request sent at that moment would fail.
+server.keepAliveTimeout = 95_000;
+server.headersTimeout = 100_000;
+
+// On a redeploy, finish the requests that are running before stopping.
+for (const signal of ['SIGTERM', 'SIGINT'])
+  process.once(signal, () => {
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 8000).unref(); // Docker kills the process after 10
+  });
+
 const PORT = parseInt(process.env.PORT || '3000', 10);
 server.listen(PORT, '::', () => {
   console.log(`hive.zootfoot.com listening on [::]:${PORT}`);

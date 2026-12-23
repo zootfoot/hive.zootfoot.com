@@ -13,7 +13,8 @@
   "HC330": {
     "name": "Triangle Trap",
     "note": "Enemies caught in Triangulate are Impaled — strong combat/RBC value",
-    "traits": { "combat": 2.5 }
+    "traits": { "combat": 2.5 },
+    "profiles": ["rbc", "rbc-red", "attack"]
   },
   "HC340": {
     "name": "Floating Wish",

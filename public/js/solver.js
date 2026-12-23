@@ -375,7 +375,8 @@ function assignBeequips(layout, target, catalog, level) {
   return { layout: best.layout, gear: best.gear, spend: best.spend, gearReason: reason };
 }
 
-function solveUpgradeStatic(o, ctx) {
+// first: replacements to make before any others, as { index, bee, gifted, mutation }.
+function solveUpgradeStatic(o, ctx, first = []) {
   const { patterns, metadata, solverData } = ctx;
   const size = o.current_hive.length;
   const limits = o.upgrade || {};
@@ -411,6 +412,8 @@ function solveUpgradeStatic(o, ctx) {
     changed.add(index);
     changes.push({ index, from_bee: from, to_bee: bee, gifted, mutation });
   }
+
+  for (const { index, ...want } of first) if (canAdd(want.bee)) replace(index, want);
 
   // For limited upgrades, try inexpensive completions of partial combos.
   // Existing gifts and mutations never change for free.
@@ -657,23 +660,73 @@ function withinLimits(plan, o) {
   );
 }
 
+// Put each owned beequip on a bee that can wear it, or any free bee so its hive bonus still counts.
+export function attachUserGear(layout, gear, items) {
+  const out = layout.map((b) => ({ ...b }));
+  gear.forEach((g, j) => {
+    const free = out.filter((b) => b.gear == null);
+    const rule = items[g.item];
+    const host =
+      free.find(
+        (b) =>
+          rule?.hosts.includes(b.bee) &&
+          (!rule.gifted || b.gifted !== false) &&
+          (!rule.mutation || (rule.mutation === true ? b.mutation : b.mutation === rule.mutation))
+      ) || free[0];
+    if (host) host.gear = j;
+  });
+  return out;
+}
+
+// Puts bees in the empty slots of a hive, following the build for its goal. These don't count as replacements, but the
+// limits by rarity do apply. Basic Bees have no limit, so every slot can be filled.
+function fillEmpty(o, ctx) {
+  const { metadata, solverData } = ctx;
+  const target = solveInBrowser({ ...o, size: o.current_hive.length, current_hive: null }, ctx);
+  const hive = o.current_hive.slice();
+  const left = { ...o.upgrade.by_rarity };
+  const rarity = (bee) => metadata[bee]?.rarity;
+  const hasRoom = (bee) => (left[rarity(bee)] ?? 1) > 0;
+  const owned = countBees(hive);
+  const missing = [];
+  target.layout.forEach((cell, i) => (owned[cell.bee] > 0 ? owned[cell.bee]-- : missing.push({ cell, i })));
+  const put = (i, { bee, gifted = true, mutation = null }) => {
+    hive[i] = { bee, gifted, mutation };
+    if (rarity(bee) in left) left[rarity(bee)]--;
+  };
+  // Bees whose own slot is free go first.
+  missing.sort((a, b) => Boolean(hive[a.i].bee) - Boolean(hive[b.i].bee));
+  for (const { cell, i } of missing) {
+    const slot = hive[i].bee ? hive.findIndex((b) => !b.bee) : i;
+    if (slot >= 0 && hasRoom(cell.bee)) put(slot, cell);
+  }
+  const points = firstCopy(goalScores(solverData, target.profile, target.mode).bees);
+  const others = Object.keys(points)
+    .filter((bee) => rarity(bee) && rarity(bee) !== 'Event' && bee !== 'Digital')
+    .sort((a, b) => points[b] - points[a]);
+  hive.forEach((b, i) => {
+    if (!b.bee) put(i, { bee: others.find(hasRoom) || 'Basic' });
+  });
+  return { ...o, current_hive: hive, upgrade: { ...o.upgrade, by_rarity: left } };
+}
+
 // The best plan for an uploaded hive. solveInBrowser works towards a precomputed build, which can
 // be worse than what the user already has, so compare several plans with value(plan) and keep the best.
 // The candidates include changing nothing, and earlier plans that still fit, so allowing more never hurts.
-export async function solveUpgrade(o, ctx, value, { ownGear, earlier = [] } = {}) {
+// from: 'build' works towards the precomputed build, 'hive' only improves the hive as it is. They can run side by side;
+// without it both are done.
+export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from } = {}) {
+  if (o.current_hive.some((b) => !b.bee)) {
+    o = fillEmpty(o, ctx);
+    earlier = []; // they don't say which bees filled a slot, so those could be over a rarity limit set since
+  }
   const max = Math.min(o.upgrade.max_slot_changes, o.current_hive.length);
   const swaps = o.upgrade.max_swaps;
-  const pause = () => new Promise((done) => setTimeout(done)); // let the page redraw
   const steps = (plan) => plan.upgrade_plan.changes.length + plan.upgrade_plan.swaps.length;
-  let best = null;
-  const consider = (plan) => {
-    const entry = { plan, value: value(plan) };
-    if (!best || entry.value > best.value || (entry.value === best.value && steps(plan) < steps(best.plan)))
-      best = entry;
-    return entry;
-  };
+  // Points settle a tie in value, because the honey estimate can't see every combo. Then fewer steps win.
+  const compare = (a, b) => a.value - b.value || a.plan.points - b.plan.points || steps(b.plan) - steps(a.plan);
   const withOwnGear = (plan) => {
-    if (!ownGear?.gear.length || ownGear.gear.length > o.slots) return;
+    if (!ownGear?.gear.length || ownGear.gear.length > o.slots) return null;
     const layout = ownGear.attach(plan.layout.map(({ gear, ...cell }) => cell));
     const own = {
       ...plan,
@@ -682,45 +735,156 @@ export async function solveUpgrade(o, ctx, value, { ownGear, earlier = [] } = {}
       spend: 0,
       gearReason: 'These are the beequips from your account.'
     };
-    consider({ ...own, ...scoreHive({ ...own, blooms: o.blooms }, ctx.solverData) });
+    return { ...own, ...scoreHive({ ...own, blooms: o.blooms }, ctx.solverData) };
+  };
+  let best = null;
+  let roomy = null; // the best plan with a replacement left to use
+  // Every plan is also tried with the user's own beequips. Otherwise only the unchanged hive would get their value.
+  // Except while improving a plan: then only the kind of beequips it already has, which takes half the time.
+  const consider = (base, like) => {
+    const own = withOwnGear(base);
+    const both = own ? (base.gear.length ? [base, own] : [own]) : [base];
+    const same = like && both.filter((plan) => (plan === own) === (like.plan !== like.base));
+    const [entry] = (same?.length ? same : both)
+      .map((plan) => ({ base, plan, value: value(plan) }))
+      .sort((a, b) => compare(b, a));
+    if (!best || compare(entry, best) > 0) best = entry;
+    if (base.upgrade_plan.changes.length < max && (!roomy || compare(entry, roomy) > 0)) roomy = entry;
+    return entry;
   };
   const solve = (max_slot_changes, max_swaps) =>
     solveInBrowser({ ...o, upgrade: { ...o.upgrade, max_slot_changes, max_swaps } }, ctx);
 
   for (const plan of earlier) if (withinLimits(plan, o)) consider({ ...plan, slots: o.slots, budget: o.budget });
-  const unchanged = solve(0, 0);
-  consider(unchanged);
-  withOwnGear(unchanged);
+  consider(solve(0, 0));
+  if (from !== 'build') improve(consider(solve(0, swaps)));
+  if (from === 'hive') return best.plan;
 
   const tried = [];
   for (const n of [0, 1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30].filter((n) => n < max).concat(max)) {
-    await pause();
     tried.push(consider(solve(n, swaps)));
   }
 
   // Undo the replacements that don't pay off in the most promising plans.
-  tried.sort((a, b) => b.value - a.value);
+  tried.sort((a, b) => compare(b, a));
   for (const start of new Set([tried[0], tried[1], tried.find((t) => t.plan.upgrade_plan.changes.length > 5)])) {
     if (!start || start.plan.upgrade_plan.changes.length > 15) continue;
     let current = start;
     for (const change of start.plan.upgrade_plan.changes) {
-      await pause();
       const { changes, swaps: moves } = current.plan.upgrade_plan;
       const plan = finishUpgrade(
         o,
         ctx,
-        start.plan,
+        start.base,
         changes.filter((c) => c !== change),
         moves.map((s) => [s.index, s.other])
       );
       const repeated = Object.keys(plan.counts).some((b) => ctx.metadata[b]?.rarity === 'Event' && plan.counts[b] > 1);
       if (repeated) continue;
       const next = consider(plan);
-      if (next.value >= current.value) current = next;
+      if (compare(next, current) >= 0) current = next;
     }
   }
-  withOwnGear(best.plan);
+  if (roomy) improve(roomy);
   return best.plan;
+
+  // The plans above only work towards the precomputed build. This takes the best one with room and replaces one more
+  // bee at a time while that helps: with a bee the goal wants more of, or with the last bee a combo needs.
+  function improve(current) {
+    const { bees, combos } = goalScores(ctx.solverData, current.plan.profile, current.plan.mode);
+    const rarity = (bee) => ctx.metadata[bee]?.rarity;
+    const copy = (bee, n) => bees[bee]?.[Math.min(n, bees[bee].length - 1)] || 0; // points of the copy after n others
+    const removed = new Set(
+      o.current_hive.filter((b) => b.editedFrom && b.editedFrom !== b.bee).map((b) => b.editedFrom)
+    );
+    let spare = null; // the bees in the hive, the one it loses the least without first
+    for (let round = 0; round < 5; round++) {
+      const { base, plan } = current;
+      let next = current;
+      const attempt = (candidate) => {
+        const entry = consider(candidate, current);
+        if (compare(entry, next) > 0) next = entry;
+      };
+      const { changes, swaps: moves, used } = base.upgrade_plan;
+      if (changes.length >= max) return;
+      const grid = startingGrid(o.current_hive);
+      const origin = [...grid.keys()]; // where the bee in each slot of the plan comes from
+      for (const { index, to_bee: bee, gifted, mutation } of changes) grid[index] = { bee, gifted, mutation };
+      for (const { index, other } of moves) [origin[index], origin[other]] = [origin[other], origin[index]];
+      const counts = countBees(grid);
+
+      if (!spare) {
+        const without = [];
+        for (const bee of Object.keys(counts)) {
+          const layout = plan.layout.slice();
+          layout.splice(
+            layout.findIndex((c) => c.bee === bee),
+            1
+          );
+          without.push({ bee, value: value({ ...plan, layout, counts: countBees(layout) }) });
+        }
+        spare = without.sort((a, b) => b.value - a.value).map((s) => s.bee);
+      }
+
+      const canAdd = (bee) =>
+        !removed.has(bee) &&
+        (used.by_rarity[rarity(bee)] || 0) < (o.upgrade.by_rarity?.[rarity(bee)] ?? Infinity) &&
+        (rarity(bee) !== 'Event' || !counts[bee]) &&
+        (bee !== 'Digital' || o.digital);
+      const comboOf = new Map(plan.active.flatMap((c) => c.cells.map((i) => [origin[i], c.id])));
+      const changed = new Set(changes.map((c) => c.index));
+      // Slots to give up for something worth this many points. The honey estimate doesn't see what every bee
+      // does, so points have to agree. Event bees are hard to get back, so they have to be worth far less.
+      const slotsFor = (points, needs = {}) =>
+        spare.flatMap((bee) => {
+          if (!(counts[bee] > (needs[bee] || 0))) return [];
+          const slots = [...grid.keys()].filter((i) => grid[i].bee === bee && !grid[i].editedFrom && !changed.has(i));
+          const index = slots.find((i) => !comboOf.has(i)) ?? slots[0];
+          const loss = copy(bee, counts[bee] - 1) + (combos[comboOf.get(index)] || 0);
+          return index !== undefined && loss < points * (rarity(bee) === 'Event' ? 0.5 : 1) ? [index] : [];
+        });
+
+      const wanted = Object.keys(bees)
+        .filter(canAdd)
+        .sort((a, b) => copy(b, counts[b] || 0) - copy(a, counts[a] || 0));
+      for (const bee of wanted.slice(0, 4)) {
+        const slots = slotsFor(copy(bee, counts[bee] || 0)).filter((i) => grid[i].bee !== bee);
+        for (const index of slots.slice(0, 3)) {
+          const change = { index, from_bee: grid[index].bee, to_bee: bee, gifted: true, mutation: null };
+          const pairs = moves.map((s) => [s.index, s.other]);
+          attempt(finishUpgrade(o, ctx, base, [...changes, change], pairs));
+        }
+      }
+
+      const oneShort = [];
+      for (const p of ctx.patterns) {
+        if (!(combos[p.id] > 0) || plan.active.some((c) => c.id === p.id)) continue;
+        const free = new Set(grid.keys());
+        const missing = p.slots.filter((slot) => {
+          const i = [...free].find(
+            (i) =>
+              grid[i].bee === slot.bee &&
+              (!slot.gifted || grid[i].gifted) &&
+              (!p.mutation || grid[i].mutation === p.mutation)
+          );
+          return i === undefined || !free.delete(i);
+        });
+        if (missing.length !== 1 || !canAdd(missing[0].bee)) continue;
+        const { bee } = missing[0];
+        const [index] = slotsFor(combos[p.id] + copy(bee, counts[bee] || 0), countBees(p.slots));
+        if (index !== undefined)
+          oneShort.push({ id: p.id, add: { index, bee, gifted: true, mutation: p.mutation || null } });
+      }
+      oneShort.sort((a, b) => combos[b.id] - combos[a.id]);
+      const first = changes.map(({ index, to_bee: bee, gifted, mutation }) => ({ index, bee, gifted, mutation }));
+      for (const { add } of oneShort.slice(0, 8)) {
+        const upgrade = { ...o.upgrade, max_slot_changes: changes.length + 1 };
+        attempt(solveUpgradeStatic({ ...o, upgrade }, ctx, [...first, add]));
+      }
+      if (next === current) return;
+      current = next;
+    }
+  }
 }
 
 // Support alts take over some of a blue hive's Tadpole, Fuzzy and Tabby work, which frees
@@ -803,13 +967,15 @@ export function solveInBrowser(o, ctx) {
   if (profile === 'blue' && o.alts) layout = adaptToAlts(layout, o.alts, solverData.altRules, patterns);
 
   if (profile !== 'early' && o.blooms?.perMinute > 0) {
-    layout = refineLayout(
+    const refined = refineLayout(
       layout,
       patterns,
       metadata,
       comboWeights(solverData, profile, mode, o.blooms),
       firstCopy(goalScores(solverData, profile, mode).bees)
     );
+    // Only for Flower Power. Without it the build's own bees make more honey.
+    if (matchCombos(refined, patterns).some((c) => c.id === FLOWER_POWER)) layout = refined;
   }
 
   // Trim gear to requested slot & budget caps

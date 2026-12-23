@@ -29,15 +29,20 @@ data/        snapshots the scripts read and write
 | Research database                   | `python -m research.build`                                                       | everything above                       | `data/hive.sqlite`, `data/tables/`, `data/browse.html`                         |
 | Items and bee stats                 | `python -m sources.items`                                                        | `data/wiki/`, `data/hive.sqlite`       | `../public/data/items.json`, `bees.json`, `../public/img/items/`               |
 | Meta builds                         | `python -m optimizer.sweep`                                                      | `data/hive.sqlite`, `data/prices.json` | `../public/data/builds.json`, `scores.json`                                    |
+| Red, blue and white builds by honey | `node scripts/polish-builds.mjs` from the repo root, once after a sweep          | `../public/data/`                      | `../public/data/builds.json`                                                   |
 | Scores only, after changing weights | `python -m optimizer.sweep scores`                                               | `data/hive.sqlite`                     | `../public/data/scores.json`                                                   |
 | Beequip rolls for browser plans     | `python -m optimizer.export_beequips`                                            | `data/hive.sqlite`, `data/prices.json` | `../public/data/beequips.json`                                                 |
 | Scanner model                       | `python -m scanner.train_detector`, then `python -m scanner.export_static_model` | `data/hive_cnn.pt`, your screenshots   | `../models/hive_cnn.onnx`, `hive_cnn_meta.json` (not committed)                |
 
 For a combo update alone, `node scripts/refresh-combos.mjs <source_url>` from the repo root is enough.
 
-Training screenshots are not in the repo. Put labelled hive screenshots in a folder and set `HIVE_SCREENSHOTS` to it before running the scanner training.
+`npm run reports` starts a local page for collecting macro reports to check the honey estimate against. Paste the pictures and the message; they are saved to `data/reports/` (not committed).
 
-Scoring rules live in Python only. After changing weights in `model.py`, `scenario.py` or `support.py`, run the full sweep so the builds and scores stay in step; `npm test` fails if they don't.
+Recordings of the game can be checked the same way. `python -m scanner.read_video boost.mp4` reads the honey counter and the buff icons once a second, and prints honey an hour and how much of the time each buff was on. It needs [Tesseract](https://github.com/tesseract-ocr/tesseract) and `data/buff_icons.npz`, which is not in the repo.
+
+Training screenshots are not in the repo. Put labelled hive screenshots in a folder and set `HIVE_SCREENSHOTS` to it before running the scanner training. The export step also trains on `data/labelled_cells.npz` when it exists: cells cut from real screenshots, with the right bee for each.
+
+Scoring rules live in Python only. After changing weights in `model.py`, `scenario.py` or `support.py`, run the full sweep and `polish-builds.mjs` so the builds and scores stay in step; `npm test` fails if they don't.
 
 Tests: `python -m unittest optimizer.test_scenario`, and `python -m optimizer.test_optimizer` after a sweep.
 

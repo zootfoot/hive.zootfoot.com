@@ -104,7 +104,8 @@ def marginal(b, p, mode, t, q, prior, gifted):
         'Diamond': 1.18 * t['convert'] * t['diamond_scale'],
         'Carpenter': .88 * t['marks'] * t['carpenter_boost'],
         'Fuzzy': 1.25 * t['pollen'],
-        'Vicious': 4.0 * t['combat'],
+        # Nothing to fight while boosting. The red guide only runs Vicious for RBC (red-v5 1350, 1404-1407).
+        'Vicious': 0 if mode == 'boost' and p in ('red', 'blue', 'white') else 4.0 * t['combat'],
         'Lion': .5 * t['combat'],
         'Digital': 1.75 * t['token'] + .9 * t['combat'],
         'Bear': 1.7 * t['pollen'],
@@ -210,13 +211,15 @@ def roll_points(label, t, p, q):
         m = re.search(r'(\d+(?:\.\d+)?)(?:-\d+(?:\.\d+)?)?\s+(?:' + s + r')\b', text)
         return float(m[1]) if m else 0.0
 
+    # Red and white convert in the field, so what a roll does at the hive is worth nothing to them.
+    at_hive = 0 if p in ('red', 'white', 'rbc-red') else .085 * stat('crah') + .125 * stat('hah')
     values = {
         'pollen': .13 * stat('bap|bee ability pollen') + .26 * stat('bar') + .028 * stat('ar') + .07 * stat('bgp|bee gather pollen'),
         'red': .115 * stat('rp|red pollen') + .018 * stat('red gather amount') + .35 * ('red boost' in text),
         'blue': .09 * stat('bfc') + .35 * ('blue boost' in text),
         'white': .085 * stat('wfc') + .018 * stat('white gather amount') + .12 * stat('white pollen') + .35 * ('white boost' in text),
         'cap': .115 * stat('cap|capacity'),
-        'convert': .085 * stat('crah') + .009 * stat('convert amount') + .125 * stat('hah')
+        'convert': at_hive + .009 * stat('convert amount')
                    + .18 * ('1.01x convert rate' in text) + .05 * stat('convert rate'),
         'crit': .065 * stat('ctp|critical power') + .32 * ('focus' in text),
         'supercrit': .125 * stat('scp') + .48 * stat('scc'),

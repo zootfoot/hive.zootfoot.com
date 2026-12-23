@@ -5,10 +5,10 @@ import { renderEstimate } from './estimate.js';
 import { Hive } from './hive.js';
 import { emptyHive, plannerReady, profileChanged, showStale, syncWorkspace } from './plan.js';
 import { goalScores, inferHiveGoal } from './solver.js';
-import { data, meta, statsView, swap } from './state.js';
+import { beesOf, data, meta, statsView, swap } from './state.js';
 import { renderHiveStats } from './stats-view.js';
 import { matchCombos, rosterCombos, swapComboIn, swapComboOut } from './swaps.js';
-import { $, EDIT_HINT, el, lockHiveSize, metrics, setStatus, showEditing } from './ui.js';
+import { $, EDIT_HINT, el, lockHiveSize, metrics, playstyle, setStatus, showEditing } from './ui.js';
 
 function beeChip(parent, d, b, i) {
   const span = el(parent, 'span', 'inline-flex items-center gap-1.5');
@@ -51,7 +51,7 @@ export function openHive(hive, scanResult) {
   swap.history = [];
   $('editor').hidden = true;
   setStatus('');
-  $('uploadLabel').textContent = 'Replace screenshot';
+  $('uploadLabel').textContent = 'Upload new screenshot';
   $('compareScan').setAttribute('aria-pressed', 'false');
   $('dropHint').hidden = true;
   swap.scan = scanResult;
@@ -65,6 +65,19 @@ export function openHive(hive, scanResult) {
 
   return review();
 }
+
+$('startHive').onclick = async () => {
+  await plannerReady;
+  // editedFrom is only for bees that replaced one the user really has.
+  const slot = { bee: null, gifted: false, mutation: null, editedFrom: null };
+  const size = Math.min(50, Math.max(1, Math.round(+$('size').value) || 50));
+  await openHive(
+    Array.from({ length: size }, () => ({ ...slot })),
+    null
+  );
+  setScanEdit(true);
+  openEditor(0, null, false);
+};
 
 async function scan(dataUrl, corners = null) {
   $('rescan').disabled = true;
@@ -208,16 +221,16 @@ $('clearHive').onclick = () => {
   emptyHive();
 };
 
-// Slot editor
-export async function openEditor(i, e) {
+// Slot editor. On a phone it is far above the bee palette, so using the palette doesn't scroll to it.
+export async function openEditor(i, e, scroll = true) {
   if (e?.shiftKey && swap.editing != null && swap.editing !== i) return swapSlots(swap.editing, i);
   const d = await data;
   swap.editing = i;
   $('editor').hidden = false;
   $('editorTitle').textContent = 'Slot ' + Hive.where(i);
   const b = swap.hive[i];
-  $('editBee').value = b.bee;
-  $('editGifted').checked = b.gifted;
+  $('editBee').value = b.bee || '';
+  $('editGifted').checked = b.gifted || !b.bee;
   $('editMutation').value = b.mutation || '';
   const guesses = $('guesses');
   guesses.replaceChildren();
@@ -232,7 +245,9 @@ export async function openEditor(i, e) {
   }
   await render();
   Hive.focus($('hive'), [i]);
-  $('editor').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  // Drawing the hive again drops the keyboard focus.
+  if (e?.type === 'keydown') $('editBee').focus({ preventScroll: true });
+  if (scroll) $('editor').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 // Every edit to the uploaded hive goes through here so it can be undone.
 function changeHive(edit) {
@@ -245,7 +260,8 @@ function changeHive(edit) {
 }
 export function setSlot(i, { bee, gifted, mutation }) {
   changeHive((hive) => {
-    hive[i] = { editedFrom: hive[i].editedFrom || hive[i].bee, bee, gifted, mutation };
+    const { editedFrom = hive[i].bee } = hive[i];
+    hive[i] = bee ? { editedFrom, bee, gifted, mutation } : { editedFrom, bee: null, gifted: false, mutation: null };
     swap.scan?.check.delete(i);
   });
 }
@@ -263,7 +279,7 @@ export function swapSlots(i, j) {
 }
 function saveEdit() {
   setSlot(swap.editing, {
-    bee: $('editBee').value,
+    bee: $('editBee').value || null,
     gifted: $('editGifted').checked,
     mutation: $('editMutation').value || null
   });
@@ -289,6 +305,7 @@ $('scanUndo').onclick = () => {
 
 data
   .then((d) => {
+    $('editBee').add(new Option('Empty', ''));
     for (const bee of Object.keys(d.bees).sort()) $('editBee').add(new Option(bee, bee));
     $('editMutation').add(new Option('None', ''));
     for (const m of new Set(d.combos.map((c) => c.mutation).filter(Boolean))) $('editMutation').add(new Option(m, m));
@@ -325,7 +342,7 @@ async function render() {
   const combos = $('combos');
   combos.replaceChildren();
   const activeIds = new Set(active.map((c) => c.id));
-  const weights = goalScores(d.scores, $('profile').value, $('mode').value).combos;
+  const weights = goalScores(d.scores, $('profile').value, playstyle.value).combos;
   for (const c of active) {
     const li = comboItem(combos, d, c, () => Hive.focus(svg, c.cells, [c.id]));
     const rm = el(li.querySelector('div > div'), 'button', 'btn ml-auto py-0.5 text-xs', 'Remove');
@@ -381,8 +398,9 @@ async function render() {
   $('compareScan').hidden = !swap.scan?.dataUrl;
   $('originalImage').hidden = $('compareScan').hidden || $('compareScan').getAttribute('aria-pressed') !== 'true';
   $('comboTitle').hidden = combos.hidden = !combos.children.length;
+  const bees = beesOf(swap.hive).length;
   metrics($('swapMetrics'), [
-    ['Bees', swap.hive.length],
+    ['Bees', bees < swap.hive.length ? bees + '/' + swap.hive.length : bees],
     ['Combos', active.length],
     ['To review', check.length]
   ]);

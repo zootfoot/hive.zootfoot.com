@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data'
 OUT_ONNX = ROOT.parent / 'models' / 'hive_cnn.onnx'
 OUT_META = ROOT.parent / 'models' / 'hive_cnn_meta.json'
+REAL_CELLS = DATA / 'labelled_cells.npz'  # optional: images (n, 64, 64, 3) in BGR, bees, gifted
 
 
 def render_hard_cell(cls_name, bee_meta, decals, beequips, rng, size=64):
@@ -65,6 +66,24 @@ def convert_onnx_fp16_weights(onnx_path):
     return onnx_path.stat().st_size
 
 
+def export(model, classes):
+    # Export clean ONNX graph for static browser-local inference via onnxruntime-web
+    OUT_ONNX.parent.mkdir(parents=True, exist_ok=True)
+    cpu_model = model.cpu().eval()
+    dummy = torch.randn(1, 3, 64, 64)
+    torch.onnx.export(
+        cpu_model, dummy, str(OUT_ONNX),
+        input_names=['input'],
+        output_names=['species_logits', 'gifted_logit'],
+        dynamic_axes={'input': {0: 'batch'}, 'species_logits': {0: 'batch'}, 'gifted_logit': {0: 'batch'}},
+        opset_version=14,
+        do_constant_folding=True,
+    )
+    sz = convert_onnx_fp16_weights(OUT_ONNX)
+    OUT_META.write_text(json.dumps(dict(classes=classes, input_size=64, version='v3-real-hives'), indent=2), encoding='utf8')
+    print(f"\nExported browser ONNX model: {OUT_ONNX} ({sz/1e6:.2f} MB) + {OUT_META.name}")
+
+
 def main():
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     classes, bee_meta, decals, beequips = td.load_assets()
@@ -84,6 +103,12 @@ def main():
             imgs.append(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))
             labels.append(ci)
             gifteds.append(float(g))
+    if REAL_CELLS.exists():
+        real = np.load(REAL_CELLS)
+        for _ in range(4):  # there are few of them, so repeat them to count for more
+            imgs.extend(real['images'][:, :, :, ::-1])
+            labels.extend(classes.index(b) for b in real['bees'])
+            gifteds.extend(real['gifted'].astype(float))
     imgs = np.stack(imgs, axis=0)
     print(f"Rendered {len(labels)} hard-augmented cells in {time.time()-t0:.1f}s. Fine-tuning 10 epochs on {device}...")
 
@@ -117,21 +142,7 @@ def main():
     # Save updated PyTorch weights
     torch.save(dict(classes=classes, state_dict={k: v.cpu() for k, v in model.state_dict().items()}), td.MODEL_PATH)
 
-    # Export clean ONNX graph for static browser-local inference via onnxruntime-web
-    OUT_ONNX.parent.mkdir(parents=True, exist_ok=True)
-    cpu_model = model.cpu().eval()
-    dummy = torch.randn(1, 3, 64, 64)
-    torch.onnx.export(
-        cpu_model, dummy, str(OUT_ONNX),
-        input_names=['input'],
-        output_names=['species_logits', 'gifted_logit'],
-        dynamic_axes={'input': {0: 'batch'}, 'species_logits': {0: 'batch'}, 'gifted_logit': {0: 'batch'}},
-        opset_version=14,
-        do_constant_folding=True,
-    )
-    sz = convert_onnx_fp16_weights(OUT_ONNX)
-    OUT_META.write_text(json.dumps(dict(classes=classes, input_size=64, version='v2-music-fix'), indent=2), encoding='utf8')
-    print(f"\nExported browser ONNX model: {OUT_ONNX} ({sz/1e6:.2f} MB) + {OUT_META.name}")
+    export(model, classes)
 
 
 if __name__ == '__main__':

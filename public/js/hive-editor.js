@@ -183,8 +183,12 @@ data.then((d) => {
     $('hive'),
     () => swap.editing,
     (i, spec) => {
+      const wasEmpty = !swap.hive[i].bee;
       setSlot(i, spec);
-      if (swap.editing != null) openEditor(i);
+      if (swap.editing == null) return;
+      // Move on to the next empty slot, so a hive can be filled by clicking one bee after another.
+      const next = wasEmpty ? swap.hive.findIndex((b, j) => j > i && !b.bee) : -1;
+      openEditor(next < 0 ? i : next, null, false);
     }
   );
 });

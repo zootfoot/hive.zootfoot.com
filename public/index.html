@@ -147,7 +147,14 @@
                   </section>
                 </div>
                 <label class="label">Goal<select id="profile" class="input"></select></label>
-                <label class="label">Playstyle<select id="mode" class="input"></select></label>
+                <fieldset id="playstyle">
+                  <legend class="label">Playstyle</legend>
+                  <div class="seg">
+                    <label><input type="radio" name="mode" value="boost" checked class="sr-only" />Boosting</label>
+                    <label><input type="radio" name="mode" value="macro" class="sr-only" />Pattern macro</label>
+                    <label><input type="radio" name="mode" value="ai" class="sr-only" />AI gather</label>
+                  </div>
+                </fieldset>
 
                 <div class="grid grid-cols-2">
                   <label class="label"
@@ -323,10 +330,23 @@
         </aside>
         <section id="emptyHive" class="min-w-0 space-y-3">
           <div class="board space-y-3">
+            <div class="flex">
+              <button id="startHive" type="button" class="btn primary ml-auto">
+                <svg
+                  viewBox="0 0 24 24"
+                  class="size-4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" /></svg
+                ><span>Edit hive</span>
+              </button>
+            </div>
             <svg id="emptyGrid" aria-label="Empty hive" class="mx-auto w-full max-w-md"></svg>
-            <p class="text-center text-sm text-stone-400">
-              Upload a hive or choose Optimize to build one from scratch.
-            </p>
           </div>
         </section>
         <section hidden id="buildPreview" class="min-w-0 space-y-3">
@@ -336,7 +356,6 @@
                 <button type="button" id="showOriginal" aria-pressed="false">Your hive</button>
                 <button type="button" id="planShown" aria-pressed="true">Plan</button>
               </div>
-              <span id="metaTitle" class="text-sm font-medium text-stone-300" aria-live="polite"></span>
               <button id="outlineToggle" class="btn ml-auto" aria-pressed="true">Combos</button>
               <button id="gearToggle" class="btn" aria-pressed="true">Gear</button>
               <button id="undo" class="btn" hidden>Undo</button>

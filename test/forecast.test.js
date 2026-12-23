@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { data } from './data.js';
-import { predictHive as run, setBadgeData } from '../public/js/forecast.js';
+import { predictHive as run, setBadgeData, tokenInterval } from '../public/js/forecast.js';
 setBadgeData(data('badges'));
 const b = { size: 50, active: [{ id: 'HC356' }], blooms: { perMinute: 50, burst: 50, collection: 1 } };
 const field = { pollenPerSecond: 1, capacity: 1e10, amulets: [{ type: 'Star', stats: { instantConversion: 100 } }] };
@@ -32,9 +32,10 @@ for (const profile of ['red', 'blue', 'white']) {
 const stars = ['Scorching Star', 'Pop Star', 'Gummy Star', 'Star Saw'];
 const geared = run(
   {
-    counts: { Spicy: 10, Tadpole: 10 },
+    counts: { Spicy: 10, Tadpole: 10, Rad: 2 }, // every 30th Red Boost token brings Scorching Star
     gear: [{ grants: ['Melody'] }],
     pickup: 1,
+    mode: 'boost', // stingers and gumdrops bring Star Saw and Gummy Star
     alts: { gumdrop: 2 },
     amulets: [{ type: 'Star', passives: stars }]
   },
@@ -45,4 +46,92 @@ assert.equal(
   run({}, { ...field, amulets: [{ type: 'Moon', stats: { instantConversion: 100, honeyPerPollen: 100 } }] }).hourly,
   run({}, field).hourly * 2
 );
+// Two more mark stacks for a quarter less duration only pay off with plenty of marks on the field.
+const fleeting = data('combos').find((c) => c.name === 'Fleeting Marks');
+const marksGain = (counts) => {
+  const honey = (active) => run({ counts, active, profile: 'red', mode: 'boost' }, { hours: 8, range: false }).hourly;
+  return honey([fleeting]) / honey([]);
+};
+assert.ok(marksGain({ Vector: 12, Carpenter: 2 }) > 1.03);
+assert.ok(marksGain({ Vector: 2 }) < 1);
 console.log('Forecast tests passed');
+
+// Double ability rate halves the cooldowns and doubles the chance. The 4 seconds a bee gathers stay.
+assert.equal(tokenInterval([, 45, 15, 1 / 3], 1), 49 + 19 * 2);
+assert.equal(tokenInterval([, 45, 15, 1 / 3], 2), 22.5 + 4 + (7.5 + 4) * 0.5);
+
+// Honey At Hive does nothing for honey converted in the field, so a red boost gains nothing from it.
+{
+  const build = { ...candidates.find((c) => c.profile === 'red' && c.mode === 'boost'), gear: [] };
+  const ring = { item: 'Candy Ring', roll: '{HB} 9 HaH', grants: [] };
+  assert.equal(run({ ...build, gear: [ring] }).hourly, run(build).hourly);
+  for (const { roll, scores } of data('beequips').rolls)
+    if (/^(\{HB\} )?[\d.]+ (HaH|CRaH)$/.test(roll)) assert.ok(!scores['red/boost'] && !scores['white/boost'], roll);
+}
+
+// A plain blue macro hive, against the 0.04T to 0.13T an hour players report at level 15 and 1.4T to 2T at level 20.
+// The amulets aren't filled in, so it may be off by a factor 2, but not the 10 times the estimate used to be.
+{
+  const counts = {
+    Buoyant: 14,
+    Tadpole: 10,
+    Music: 4,
+    Vector: 4,
+    Fuzzy: 3,
+    Diamond: 3,
+    Bubble: 3,
+    Cobalt: 2,
+    Bucko: 2
+  };
+  Object.assign(counts, { Baby: 1, Bear: 1, Gummy: 1, Tabby: 1, Photon: 1 });
+  const layout = Object.entries(counts).flatMap(([bee, n]) => Array(n).fill({ bee, gifted: true }));
+  const macro = (level) =>
+    run({ layout, counts, level, mode: 'macro', profile: 'blue', size: 50 }, { hours: 8 }).hourly;
+  const [low, high] = [macro(15) / 1e12, macro(20) / 1e12];
+  assert.ok(low > 0.03 && low < 0.5, `level 15: ${low}T`);
+  assert.ok(high > 0.7 && high < 4, `level 20: ${high}T`);
+}
+
+// Core bees, hive bonuses and bees that used to be ignored all have to be worth something.
+{
+  const honey = (build, swaps) => {
+    const left = { ...swaps };
+    const layout = build.layout.map(({ bee, mutation }) => {
+      const [to, n] = left[bee] || [];
+      if (n) left[bee] = [to, n - 1];
+      return { bee: n ? to : bee, gifted: true, mutation };
+    });
+    const counts = {};
+    for (const { bee } of layout) counts[bee] = (counts[bee] || 0) + 1;
+    return run({ ...build, layout, counts, gear: [], active: [] }, { hours: 12, range: false }).hourly;
+  };
+  const best = (profile, mode) =>
+    candidates.find((c) => c.profile === profile && c.mode === mode && c.slots === 13 && c.budget === 1000);
+  const red = best('red', 'boost');
+  for (const bee of ['Spicy', 'Precise', 'Vector'])
+    assert.ok(honey(red, { [bee]: ['Basic', 6] }) < 0.9 * honey(red, {}), bee);
+  const blue = best('blue', 'macro');
+  for (const bee of ['Buoyant', 'Tadpole']) assert.ok(honey(blue, { [bee]: ['Basic', 5] }) < honey(blue, {}), bee);
+
+  // One of each on top of a hive of Basic Bees, against another Basic Bee, with luck kept out by Basic having no tokens.
+  const counts = (bee) => ({ Basic: 45, [bee]: 5 });
+  const plain = run({ counts: { Basic: 50 }, profile: 'red', mode: 'ai' }, { hours: 12, range: false }).hourly;
+  for (const bee of ['Tabby', 'Digital', 'Crimson', 'Windy'])
+    assert.ok(
+      run({ counts: counts(bee), profile: 'red', mode: 'ai' }, { hours: 12, range: false }).hourly > plain,
+      bee
+    );
+
+  // Fire Bees from Inferno don't convert the bag by themselves, which once made Spicy Bee great in a white hive.
+  const white = best('white', 'ai');
+  assert.ok(honey(white, { Vector: ['Spicy', 3] }) < 1.6 * honey(white, { Vector: ['Basic', 3] }));
+
+  // An unknown tool or an empty slot must not break the estimate.
+  const lone = { layout: [{ bee: null }, { bee: 'Basic', gifted: false }], profile: 'red' };
+  for (const tool of [{ name: 'Unknown' }, { collect: 1, patches: 1, time: 0 }])
+    assert.ok(run(lone, { tool, range: false }).hourly > 0);
+
+  // Luck moves an estimate by a few percent, and a hive never beats itself.
+  const same = run(red, { hours: 8, range: false });
+  assert.ok(same.noise > 0 && same.noise < 0.1);
+}

@@ -152,6 +152,18 @@ def _verify_homography_score(rim_full, M, W_img, H_img):
     return score * (0.5 + 0.5 * in_bounds)
 
 
+def _row_contrast(rim, M, row):
+    """How much more honeycomb there is on the rims of this row's cells than inside them."""
+    def mean(radius):
+        pts = np.array([
+            [CANON_CENTERS[(c, row)][0] + radius * math.cos(math.radians(a)), CANON_CENTERS[(c, row)][1] + radius * math.sin(math.radians(a))]
+            for c in range(1, 6) for a in range(0, 360, 30)
+        ], dtype=np.float32).reshape(-1, 1, 2)
+        xy = cv2.perspectiveTransform(pts, M).astype(np.float32)
+        return float(cv2.remap(rim, xy, None, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0).mean())
+    return mean(CANON_R * 0.93) - mean(CANON_R * 0.45)
+
+
 def _detect_hex_candidates_multiscale(bgr):
     """Return top candidate scale detections (pts, r_full) across the full radius spectrum."""
     H0, W0 = bgr.shape[:2]
@@ -537,6 +549,10 @@ def detect_hive_homography(bgr):
         box = np.array([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], dtype=np.float32)
         M = cv2.getPerspectiveTransform(CANON_CORNERS, box)
         return M, box, dict(detected_cells=len(pts), inliers=0, fallback=True)
+
+    # Hives fill from the bottom, so a bottom row without honeycomb means a part-filled top row was left out.
+    if _row_contrast(rim_work, S_work @ best_M, 1) < 0.58 * _row_contrast(rim_work, S_work @ best_M, 2):
+        best_M = best_M @ np.array([[1.0, 0.0, 0.0], [0.0, 1.0, -CANON_PITCH], [0.0, 0.0, 1.0]])
 
     corners_img = cv2.perspectiveTransform(CANON_CORNERS.reshape(-1, 1, 2), best_M).reshape(4, 2).astype(np.float32)
     return best_M, corners_img, best_info
