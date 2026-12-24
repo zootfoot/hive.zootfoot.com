@@ -172,27 +172,8 @@ function readForm() {
   return o;
 }
 
-// Settings that match a precomputed build exactly use it as is; anything else adapts the nearest one.
-function exactRow(o) {
-  const hasBlueAlts =
-    o.profile === 'blue' && ((o.alts?.tadpole || 0) > 0 || (o.alts?.fuzzy || 0) > 0 || (o.alts?.hybrid || 0) > 0);
-  return (
-    !o.current_hive &&
-    !o.blooms.perMinute &&
-    !hasBlueAlts &&
-    meta.rows.find(
-      (r) =>
-        ['profile', 'mode', 'budget', 'slots', 'size', 'level'].every((k) => r[k] === o[k]) &&
-        (!r.stage || r.stage === o.stage) &&
-        r.digital_available === o.digital &&
-        DRIVES.every((k) => r.drives.counts[k] === o.drives[k])
-    )
-  );
-}
 async function solve(o) {
-  const d = await data,
-    row = exactRow(o);
-  if (row) return { ...row, amulets: o.amulets, alts: o.alts, badges: o.badges, equipment: o.equipment };
+  const d = await data;
   const ctx = {
     rows: meta.rows,
     patterns: d.combos,
@@ -200,7 +181,13 @@ async function solve(o) {
     solverData: d.scores,
     beequips: d.beequips
   };
-  if (!o.current_hive) return solveInBrowser(o, ctx);
+  // Without a hive, plan for an empty one, so it's tuned to the account too.
+  const noHive = !o.current_hive;
+  if (noHive) {
+    const size = Math.min(50, Math.max(1, Math.round(o.size) || 50));
+    const current_hive = Array.from({ length: size }, () => ({ bee: null, gifted: false, mutation: null }));
+    o = { ...o, current_hive, upgrade: { max_slot_changes: size, max_swaps: 0, by_rarity: {} } };
+  }
 
   const gear = account.read().beequips;
   const key = JSON.stringify([{ ...o, upgrade: 0, slots: 0, budget: 0 }, gear, meta.assume]);
@@ -213,10 +200,19 @@ async function solve(o) {
     gear,
     earlier: earlier.plans
   };
-  const found = await inBackground(['build', 'hive'].map((from) => ({ ...job, from })));
+  const jobs = ['build', 'hive'].map((from) => ({ ...job, from }));
+  // With no limit on replacements, a hive can become anything an empty one can.
+  const { max_slot_changes, max_swaps, by_rarity } = o.upgrade;
+  const open = Math.min(max_slot_changes, ...Object.values(by_rarity)) >= o.current_hive.length;
+  if (open && max_swaps && o.current_hive.every((b) => b.bee && !b.editedFrom))
+    jobs.push(...jobs.map((j) => ({ ...j, scratch: true })));
+  const found = await inBackground(jobs);
   if (!found) return null;
   const [{ plan }] = found.sort((a, b) => b.value - a.value || b.plan.points - a.plan.points);
-  earlier.plans.push(plan);
+  if (noHive) {
+    delete plan.upgrade_plan;
+    plan.control = solveInBrowser({ ...o, current_hive: null }, ctx).control; // the plan may come from another playstyle's build
+  } else earlier.plans.push(plan);
   return plan;
 }
 // Runs every job in a worker of its own. Gives null as soon as the bees change, because the plans would be for the old ones.
@@ -247,12 +243,13 @@ async function inBackground(jobs) {
 // Plans already found for the same hive, goal and account, so raising a limit never gives a worse one.
 let earlier = { key: null, plans: [] };
 
-// The inputs a plan was made from. The account only matters when upgrading a hive, or for a blue hive's alts.
+// The inputs a plan was made from.
 function planInputs({ current_hive, upgrade, amulets, badges, equipment, alts, ...settings }, isUpgrade) {
+  const acc = [amulets, badges, equipment, alts, account.read().beequips, meta.assume];
   return JSON.stringify([
     settings,
     settings.profile === 'blue' && alts,
-    isUpgrade && [upgrade, amulets, badges, equipment, alts, account.read().beequips, meta.assume],
+    isUpgrade ? [upgrade, ...acc] : acc,
     swap.hive?.map((b) => [b.bee, b.gifted, b.mutation])
   ]);
 }
@@ -549,8 +546,12 @@ function renderRoster(d, svg) {
   }
   const control = $('control');
   control.replaceChildren();
-  const changes = Object.entries(b.control?.changes || {}).filter(([, v]) => v);
-  if (!b.control || b.upgrade_plan) el(control, 'p', '', 'Only shown for precomputed hives.');
+  const without = b.control?.counts || {};
+  const changes = Object.keys({ ...without, ...b.counts })
+    .map((k) => [k, (b.counts[k] || 0) - (without[k] || 0)])
+    .filter(([, v]) => v);
+  if (!b.control || b.upgrade_plan || b.size !== 50)
+    el(control, 'p', '', 'Only shown for 50-slot plans made without your hive.');
   else if (!changes.length) el(control, 'p', '', 'Same bees either way.');
   else {
     const row = el(control, 'div', 'flex flex-wrap gap-1.5');
@@ -642,16 +643,15 @@ function renderSlotCompare() {
   const text = (slots, r) =>
     slots + ' beequips: ' + (+r.spend).toLocaleString('en-US') + ' signs, ' + (+r.points).toFixed(1) + ' points';
   for (const slots of [...new Set([13, 15, b.slots])].sort((x, y) => x - y)) {
-    const o = { ...readForm(), slots };
-    const row = exactRow(o);
     if (slots === b.slots) el(box, 'span', 'chip', text(slots, b)).setAttribute('aria-pressed', 'true');
-    else if (row) el(box, 'span', 'chip', text(slots, row));
     else {
       const btn = el(box, 'button', 'chip', 'Try ' + slots + ' beequips');
       btn.type = 'button';
       btn.onclick = async () => {
-        const r = await solve(o);
-        if (ticket === meta.ticket) btn.textContent = text(slots, r);
+        btn.disabled = true;
+        btn.textContent = 'Trying ' + slots + ' beequips…';
+        const r = await solve({ ...readForm(), slots });
+        if (r && ticket === meta.ticket) btn.textContent = text(slots, r);
       };
     }
   }

@@ -2,12 +2,12 @@
 import { predictHive, setBadgeData } from './forecast.js';
 import { attachUserGear, solveUpgrade } from './solver.js';
 
-onmessage = ({ data: { o, ctx, badges, account, gear, earlier, from } }) => {
+onmessage = ({ data: { o, ctx, badges, account, gear, earlier, from, scratch } }) => {
   setBadgeData(badges);
   // Honey hives are compared by the honey estimate, attack and RBC hives by points.
   const honey = ['red', 'blue', 'white'].includes(o.profile);
   const value = honey ? (build) => predictHive(build, { ...account, range: false }).hourly : (build) => build.points;
   const attach = (layout) => attachUserGear(layout, gear, ctx.beequips.items);
-  const plan = solveUpgrade(o, ctx, value, { ownGear: { gear, attach }, earlier, from });
+  const plan = solveUpgrade(o, ctx, value, { ownGear: { gear, attach }, earlier, from, scratch });
   postMessage({ plan, value: value(plan) });
 };

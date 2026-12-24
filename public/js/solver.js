@@ -1,6 +1,6 @@
 // Meta builds in the browser: adapts the nearest precomputed build to your settings,
 // or upgrades your own hive within swap and replacement limits.
-import { matchCombos, planSwaps } from './swaps.js';
+import { hiveSteps, matchCombos, planSwaps } from './swaps.js';
 
 const FLOWER_POWER = 'HC356';
 const CANDLESTACK = 'HC427'; // boosts flames, so it does nothing without a Spicy Bee
@@ -250,16 +250,21 @@ function fitGear(layout, target, slots, budget) {
   return trimGear(cells, target.gear, slots, budget);
 }
 
+// Rolls of the same kind only differ in their numbers.
+const rollKind = (g) => g.item + '/' + g.roll.replace(/[\d.]+/g, '#');
+
 // Assign rolls to actual bees. Item copies share a cap, and each bee can
 // hold one roll. Reverse edges let a later roll displace an earlier one.
-function assignBeequips(layout, target, catalog, level) {
+// keepGear: take the kinds of rolls the target has, whatever other ones score.
+function assignBeequips(layout, target, catalog, level, keepGear) {
   const { items, native, rolls } = catalog;
   const budget = Math.floor(target.budget * 100 + 1e-7);
   const goal = target.profile + '/' + target.mode;
   const cells = layout.map(({ gear, ...b }) => b);
   const limit = Math.min(target.slots, cells.length);
   const groups = new Map();
-  const preferred = new Set(target.gear.map((g) => g.item + '/' + g.roll));
+  const name = keepGear ? rollKind : (g) => g.item + '/' + g.roll;
+  const preferred = new Set(target.gear.map(name));
   for (const { scores, ...g } of rolls) {
     const rule = items[g.item],
       points = scores[goal];
@@ -274,7 +279,7 @@ function assignBeequips(layout, target, catalog, level) {
     });
     if (!hosts.length) continue;
     if (!groups.has(g.item)) groups.set(g.item, []);
-    const value = points + (preferred.has(g.item + '/' + g.roll) ? 0.25 : 0);
+    const value = points + (preferred.has(name(g)) ? (keepGear ? 10 : 0.25) : 0);
     groups.get(g.item).push({ roll: { ...g, points }, hosts, price, value });
   }
   const names = [...groups.keys()];
@@ -598,7 +603,8 @@ function solveUpgradeStatic(o, ctx, first = []) {
 }
 
 // Turn replacements and swaps into a finished plan. Changes apply first, by slot in the original hive.
-function finishUpgrade(o, ctx, target, changes, pairs, keepHosts = false) {
+// keepHosts only uses the target's beequips. keepGear takes the same kinds, with the best numbers that fit the budget.
+function finishUpgrade(o, ctx, target, changes, pairs, keepHosts = false, keepGear = false) {
   const { patterns, metadata, solverData } = ctx;
   const grid = startingGrid(o.current_hive);
   const by_rarity = {};
@@ -620,7 +626,7 @@ function finishUpgrade(o, ctx, target, changes, pairs, keepHosts = false) {
   const { layout, gear, spend, gearReason } =
     keepHosts || !ctx.beequips
       ? fitGear(grid, target, target.slots, target.budget)
-      : assignBeequips(grid, target, ctx.beequips, target.level);
+      : assignBeequips(grid, target, ctx.beequips, target.level, keepGear);
   const active = matchCombos(layout, patterns);
   return {
     ...target,
@@ -714,8 +720,50 @@ function fillEmpty(o, ctx) {
 // be worse than what the user already has, so compare several plans with value(plan) and keep the best.
 // The candidates include changing nothing, and earlier plans that still fit, so allowing more never hurts.
 // from: 'build' works towards the precomputed build, 'hive' only improves the hive as it is. They can run side by side;
-// without it both are done.
-export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from } = {}) {
+// without it both are done. scratch: plan for an empty hive instead and work out the steps to it.
+export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from, scratch } = {}) {
+  if (scratch) {
+    const slot = { bee: null, gifted: false, mutation: null };
+    const plan = solveUpgrade({ ...o, current_hive: o.current_hive.map(() => slot) }, ctx, value, { ownGear, from });
+    const steps = hiveSteps(o.current_hive, plan.layout);
+    const swaps = steps.filter((s) => s.swap);
+    // Not reachable, so change nothing. The other plans stay within the limit.
+    if (swaps.length > o.upgrade.max_swaps) return solveInBrowser({ ...o, upgrade: { max_slot_changes: 0 } }, ctx);
+    const changes = steps.filter((s) => !s.swap);
+    const by_rarity = {};
+    for (const { to_bee } of changes) {
+      const { rarity } = ctx.metadata[to_bee];
+      by_rarity[rarity] = (by_rarity[rarity] || 0) + 1;
+    }
+    const used = { slot_changes: changes.length, swaps: swaps.length, by_rarity };
+    const before_combos = matchCombos(o.current_hive, ctx.patterns);
+    return { ...plan, upgrade_plan: { changes, swaps, before_combos, used } };
+  }
+  const empty = o.current_hive.every((b) => !b.bee);
+  // A ready-made build with its own beequips, less what the limits by rarity don't allow.
+  const readyMade = (ctx) => {
+    const target = solveInBrowser({ ...o, size: o.current_hive.length, current_hive: null }, ctx);
+    return finishUpgrade(fillEmpty(o, ctx), ctx, target, [], [], true);
+  };
+  const nearest = empty && readyMade(ctx);
+  if (empty) {
+    // Every bee is still to be placed, so replacing or moving one costs nothing.
+    o = { ...o, upgrade: { ...o.upgrade, max_slot_changes: o.current_hive.length, max_swaps: o.current_hive.length } };
+    // Any build for the goal can fill an empty hive, and the one closest to the settings isn't always the best for the
+    // account. Side by side, 'build' starts from the best one and 'hive' from the next one with other bees.
+    const starts = new Map(); // by bees, because many builds only differ in beequips
+    for (const row of ctx.rows.filter((row) => row.profile === o.profile)) {
+      const only = { ...ctx, rows: [row] };
+      const filled = { ...fillEmpty(o, only), upgrade: { max_slot_changes: 0 } };
+      const bees = filled.current_hive.map((b) => b.bee + b.mutation).join();
+      if (starts.has(bees)) continue;
+      const plan = solveInBrowser(filled, only);
+      starts.set(bees, { only, value: value(plan), points: plan.points });
+    }
+    const [first, second] = [...starts.values()].sort((a, b) => b.value - a.value || b.points - a.points);
+    ctx = ((from === 'hive' && second) || first).only;
+  }
+  const ready = empty && readyMade(ctx);
   if (o.current_hive.some((b) => !b.bee)) {
     o = fillEmpty(o, ctx);
     earlier = []; // they don't say which bees filled a slot, so those could be over a rarity limit set since
@@ -757,8 +805,14 @@ export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from } = {}
 
   for (const plan of earlier) if (withinLimits(plan, o)) consider({ ...plan, slots: o.slots, budget: o.budget });
   consider(solve(0, 0));
+  if (empty) {
+    consider(nearest);
+    consider(ready);
+    improve(upgradeGear(), true);
+    return upgradeGear().plan;
+  }
   if (from !== 'build') improve(consider(solve(0, swaps)));
-  if (from === 'hive') return best.plan;
+  if (from === 'hive') return upgradeGear().plan;
 
   const tried = [];
   for (const n of [0, 1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30].filter((n) => n < max).concat(max)) {
@@ -786,11 +840,19 @@ export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from } = {}
     }
   }
   if (roomy) improve(roomy);
-  return best.plan;
+  return upgradeGear().plan;
+
+  // Spends what is left of the budget on better numbers for the beequips of the best plan.
+  function upgradeGear() {
+    const { changes, swaps } = best.base.upgrade_plan;
+    const pairs = swaps.map((s) => [s.index, s.other]);
+    consider(finishUpgrade(o, ctx, best.base, changes, pairs, false, true));
+    return best;
+  }
 
   // The plans above only work towards the precomputed build. This takes the best one with room and replaces one more
   // bee at a time while that helps: with a bee the goal wants more of, or with the last bee a combo needs.
-  function improve(current) {
+  function improve(current, keepGear) {
     const { bees, combos } = goalScores(ctx.solverData, current.plan.profile, current.plan.mode);
     const rarity = (bee) => ctx.metadata[bee]?.rarity;
     const copy = (bee, n) => bees[bee]?.[Math.min(n, bees[bee].length - 1)] || 0; // points of the copy after n others
@@ -852,7 +914,7 @@ export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from } = {}
         for (const index of slots.slice(0, 3)) {
           const change = { index, from_bee: grid[index].bee, to_bee: bee, gifted: true, mutation: null };
           const pairs = moves.map((s) => [s.index, s.other]);
-          attempt(finishUpgrade(o, ctx, base, [...changes, change], pairs));
+          attempt(finishUpgrade(o, ctx, base, [...changes, change], pairs, false, keepGear));
         }
       }
 
@@ -879,7 +941,10 @@ export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from } = {}
       const first = changes.map(({ index, to_bee: bee, gifted, mutation }) => ({ index, bee, gifted, mutation }));
       for (const { add } of oneShort.slice(0, 8)) {
         const upgrade = { ...o.upgrade, max_slot_changes: changes.length + 1 };
-        attempt(solveUpgradeStatic({ ...o, upgrade }, ctx, [...first, add]));
+        const plan = solveUpgradeStatic({ ...o, upgrade }, ctx, [...first, add]);
+        const { changes: all, swaps } = plan.upgrade_plan;
+        const pairs = swaps.map((s) => [s.index, s.other]);
+        attempt(keepGear ? finishUpgrade(o, ctx, base, all, pairs, false, true) : plan);
       }
       if (next === current) return;
       current = next;

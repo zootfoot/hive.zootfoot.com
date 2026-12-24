@@ -306,6 +306,56 @@ test('empty slots are filled for free, within the limits by rarity', async () =>
   assert.equal(source[0].bee, null, 'the hive itself is left alone');
 });
 
+test('an empty hive gets at least the ready-made build, whatever the replacement limit', () => {
+  const current_hive = Array.from({ length: 50 }, () => ({ bee: null, gifted: false, mutation: null }));
+  const upgrade = { max_slot_changes: 0, max_swaps: 0, by_rarity: {} };
+  // Fewer signs than the best build for this goal, where the ready-made one used to win.
+  const options = { ...defaults, profile: 'rbc-red', slots: 15, budget: 300 };
+  const points = (b) => b.points;
+  const ready = points(solveInBrowser(options, { ...ctx, beequips: data('beequips') }));
+  for (const from of ['build', 'hive']) {
+    const o = { ...options, current_hive, upgrade };
+    assert.ok(points(solveUpgrade(o, { ...ctx, beequips: data('beequips') }, points, { from })) >= ready - 1e-9, from);
+  }
+  // A value that only another playstyle's build has shows that those are tried too.
+  const ai = ctx.rows.find((r) => r.profile === 'red' && r.mode === 'ai' && r.slots === 13 && r.budget === 1000);
+  const like = (b) => -Object.keys(ai.counts).reduce((n, k) => n + Math.abs(ai.counts[k] - (b.counts[k] || 0)), 0);
+  const o = { ...defaults, profile: 'red', mode: 'boost', budget: 1000, slots: 13, current_hive, upgrade };
+  assert.ok(like(solveUpgrade(o, ctx, like)) === 0);
+});
+
+test('with no limits a hive gets the same plan as an empty one, within its swaps', () => {
+  const source = ctx.rows.find((r) => r.profile === 'blue').layout.map(bee);
+  const empty = source.map(() => ({ bee: null, gifted: false, mutation: null }));
+  const run = (current_hive, max_swaps, scratch) => {
+    const upgrade = { max_slot_changes: 50, max_swaps, by_rarity: {} };
+    const o = { ...defaults, profile: 'red', current_hive, upgrade };
+    return solveUpgrade(o, ctx, (b) => b.points, { from: 'build', scratch });
+  };
+  const plan = run(source, 50, true);
+  assert.equal(plan.points, run(empty, 0).points);
+  replay(source, plan);
+  assert.ok(plan.upgrade_plan.swaps.length <= 50);
+  const few = plan.upgrade_plan.swaps.length - 1;
+  assert.ok(few >= 0);
+  assert.deepEqual(run(source, few, true).layout.map(bee), source, 'too few swaps leaves the hive alone');
+});
+
+test('a budget above that of the ready-made builds buys better rolls', () => {
+  const beequips = data('beequips');
+  const current_hive = Array.from({ length: 50 }, () => ({ bee: null, gifted: false, mutation: null }));
+  const upgrade = { max_slot_changes: 0, max_swaps: 0, by_rarity: {} };
+  const plan = (budget) => {
+    const o = { ...defaults, profile: 'red', mode: 'boost', slots: 13, budget, current_hive, upgrade };
+    return solveUpgrade(o, { ...ctx, beequips }, (b) => b.points, { from: 'build' });
+  };
+  const [small, big] = [plan(1000), plan(2100)];
+  const lipBalm = ({ gear }) => gear.find((g) => g.item === 'Camphor Lip Balm').roll;
+  assert.ok(big.spend > 1500 && big.spend <= 2100, String(big.spend));
+  assert.ok(big.points > small.points);
+  assert.notEqual(lipBalm(big), lipBalm(small));
+});
+
 test('an earlier plan that filled empty slots does not get past a new rarity limit', () => {
   const current_hive = Array.from({ length: 30 }, () => ({ bee: null, gifted: false, mutation: null }));
   const plan = (by_rarity, earlier) => {
