@@ -238,7 +238,12 @@ def roll_points(label, t, p, q):
         # Blue macro does not spend 100+ signs on Red/White Super-Crit gear
         values['supercrit'] = 0.0
     if p == 'red':
+        # Amulets already bring Precise Bees to the 90 attack a flower can use, and Rose Headband is only for
+        # boosts in Rose (red-v5 102-112, 764).
+        values['combat'] = 0.0
+        values['convert'] -= .009 * stat('convert amount')
         m = re.search(r'(1\.\d+)\s*pepper patch pollen', text)
         if m:
-            values['red'] += 14 * (float(m[1]) - 1)
+            # 1.06 is worth as much as the best Super-Crit Power roll, 11 on Pink Shades (red-v5 1033).
+            values['red'] += 26 * (float(m[1]) - 1)
     return sum(t[k] * v for k, v in values.items())

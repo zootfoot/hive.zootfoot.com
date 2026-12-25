@@ -830,12 +830,8 @@ export function predictHive(build = {}, options = {}) {
     if (name === 'Focus' && effects.includes('+1 Max Focus')) max++;
     if (name === 'Red Boost' && (effects.includes('+1 Max Color') || effects.includes('+1 Max Red Boost'))) max++;
     if (name === 'Blue Boost' && (effects.includes('+1 Max Color') || effects.includes('+1 Max Blue Boost'))) max++;
-    const durMult =
-      (name === 'Focus' && effects.includes('+10% Focus Duration')) ||
-      (name === 'Melody' && effects.includes('+10% Melody Duration')) ||
-      (name === 'Baby Love' && effects.includes('+10% Baby Love Duration'))
-        ? 1.1
-        : 1.0;
+    const longer = effects.match(new RegExp(`\\+(\\d+)% ${name} Duration`));
+    const durMult = 1 + Number(longer?.[1] ?? 0) / 100;
     const mark = name === 'Pollen Mark' || name === 'Honey Mark';
     let markDur = 1;
     if (mark) {

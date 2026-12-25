@@ -354,10 +354,10 @@ test('a budget above that of the ready-made builds buys better rolls', () => {
     return solveUpgrade(o, { ...ctx, beequips }, (b) => b.points, { from: 'build' });
   };
   const [small, big] = [plan(1000), plan(2100)];
-  const lipBalm = ({ gear }) => gear.find((g) => g.item === 'Camphor Lip Balm').roll;
+  const shades = ({ gear }) => gear.find((g) => g.item === 'Pink Shades').roll;
   assert.ok(big.spend > 1500 && big.spend <= 2100, String(big.spend));
   assert.ok(big.points > small.points);
-  assert.notEqual(lipBalm(big), lipBalm(small));
+  assert.notEqual(shades(big), shades(small));
 });
 
 test('a combo that needs several new bees is found, unless the limit is too low', () => {

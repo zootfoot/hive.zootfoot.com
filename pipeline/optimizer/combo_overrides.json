@@ -37,6 +37,11 @@
     "note": "Bear Morph lobs Inspire",
     "traits": { "pollen": 1.25 }
   },
+  "HC366": {
+    "name": "Unexpected Surprise",
+    "note": "+20% Capacity + Bombs have only a 0.5% chance to lob Inspire",
+    "traits": { "cap": 1.2, "pollen": 0.15 }
+  },
   "HC387": {
     "name": "Happy Cat",
     "note": "Scratch pollinates flowers + lobs Inspire",
@@ -49,12 +54,12 @@
   },
   "HC391": {
     "name": "Hyper Pop",
-    "note": "Melody spawns 3 Bubbles — strong Pop Star charge",
-    "traits": { "bubble": 1.45 }
+    "note": "+10% Bubble Pollen + Melody spawns 2 Bubbles — strong Pop Star charge",
+    "traits": { "bubble": 1.2 }
   },
   "HC405": {
     "name": "Rock Star",
-    "note": "Melody grants +25% Super-Crit Power + 50% chance to summon a Shooting Star",
+    "note": "Melody grants +25% Super-Crit Power + 50% chance to spawn a Shooting Star",
     "traits": { "supercrit": 1.15, "pollen": 0.95 }
   },
   "HC415": {
@@ -86,5 +91,10 @@
     "name": "Candlestack",
     "note": "Bomb Combo grants +10% Flame Pollen per stack",
     "traits": { "flame": 1.45 }
+  },
+  "HC471": {
+    "name": "Frog's Farewell",
+    "note": "+10% Bubble and Bomb Pollen, Frogs lob Blue Bomb+, and Gifted Frogs have only a 5% chance to lob Inspire",
+    "traits": { "bubble": 0.5, "bomb": 0.7, "pollen": 0.25 }
   }
 }

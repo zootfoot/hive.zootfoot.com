@@ -79,6 +79,17 @@ assert.equal(tokenInterval([, 45, 15, 1 / 3], 2), 22.5 + 4 + (7.5 + 4) * 0.5);
     if (/^(\{HB\} )?[\d.]+ (HaH|CRaH)$/.test(roll)) assert.ok(!scores['red/boost'] && !scores['white/boost'], roll);
 }
 
+// The red guide has no Thumbtack at all, wears Rose Headband only in Rose, and calls Camphor Lip Balm mandatory.
+{
+  const red = candidates.filter((b) => b.profile === 'red' && b.budget);
+  for (const { mode, slots, budget, gear } of red) {
+    const items = gear.map((g) => g.item);
+    const build = `${mode} ${slots} slots ${budget}`;
+    assert.ok(!items.includes('Thumbtack') && !items.includes('Rose Headband'), build);
+    assert.ok(items.includes('Camphor Lip Balm'), build);
+  }
+}
+
 // A plain blue macro hive, against the 0.04T to 0.13T an hour players report at level 15 and 1.4T to 2T at level 20.
 // The amulets aren't filled in, so it may be off by a factor 2, but not the 10 times the estimate used to be.
 {

@@ -1,6 +1,6 @@
 {
-  "fetched": "2026-12-22T10:41:11.920604+00:00",
-  "html_sha256": "12e9dff149d946239aa92c39bdf47810249d286e4b12c4c89f56ac6f5cdfcabc",
+  "fetched": "2026-12-25T12:34:09.505604+00:00",
+  "html_sha256": "3a3da5dc00fe58237cb0b91c435f4202d3922a79e5bef1e82e22874d06d4bae1",
   "combos": [
     {
       "color": "#ffffff",
@@ -750,19 +750,19 @@
         {
           "gifted": true,
           "bee": "Fire",
-          "c": 2,
-          "r": 1
+          "c": 1,
+          "r": 3
         },
         {
           "gifted": true,
           "bee": "Fuzzy",
           "c": 2,
-          "r": 2
+          "r": 1
         },
         {
           "gifted": true,
           "bee": "Demon",
-          "c": 3,
+          "c": 2,
           "r": 2
         }
       ],
@@ -1013,7 +1013,7 @@
     {
       "color": "#f3492d",
       "name": "The Synthesizers",
-      "effect": "+10% Melody Duration",
+      "effect": "+20% Melody Duration",
       "id": "HC329",
       "level": 1,
       "slots": [
@@ -2268,9 +2268,10 @@
       "mutation": null
     },
     {
+      "mutation": "Critical Chance",
       "color": "#ffffff",
       "name": "Unexpected Surprise",
-      "effect": "+25% Capacity",
+      "effect": "+20% Capacity\nBombs have a 0.5% chance to lob Inspire",
       "id": "HC366",
       "level": 1,
       "slots": [
@@ -2297,8 +2298,7 @@
         "Type": "WhiteBalloon",
         "Amount": 1,
         "Category": "Eggs"
-      },
-      "mutation": null
+      }
     },
     {
       "color": "#f3492d",
@@ -3111,9 +3111,10 @@
       "mutation": null
     },
     {
+      "mutation": "Energy",
       "color": "#ff82c8",
       "name": "Hyper Pop",
-      "effect": "Melody spawns 3 Bubbles on the field",
+      "effect": "+10% Bubble Pollen\nMelody spawns 2 Bubbles on the field",
       "id": "HC391",
       "level": 1,
       "slots": [
@@ -3140,8 +3141,7 @@
         "Type": "PinkBalloon",
         "Amount": 5,
         "Category": "Eggs"
-      },
-      "mutation": null
+      }
     },
     {
       "color": "#4bf6e0",
@@ -3533,7 +3533,7 @@
     {
       "color": "#f3492d",
       "name": "Courage",
-      "effect": "+5 Brave Bee Attack",
+      "effect": "+4 Brave Bee Attack",
       "id": "HC403",
       "level": 1,
       "slots": [
@@ -3612,13 +3612,13 @@
       "mutation": "Critical Chance",
       "color": "#6eff60",
       "name": "Rock Star",
-      "effect": "Melody grants +25% Super-Crit Power\nMelody has a 50% chance to summon a Shooting Star",
+      "effect": "Melody grants +25% Super-Crit Power\nMelody has a 50% chance to spawn a Shooting Star",
       "id": "HC405",
       "level": 1,
       "slots": [
         {
           "gifted": true,
-          "bee": "Music",
+          "bee": "Buoyant",
           "c": 1,
           "r": 2
         },
@@ -3957,19 +3957,19 @@
         {
           "gifted": false,
           "bee": "Bubble",
-          "c": 2,
-          "r": 1
+          "c": 1,
+          "r": 3
         },
         {
           "gifted": false,
           "bee": "Bubble",
           "c": 2,
-          "r": 2
+          "r": 1
         },
         {
           "gifted": false,
           "bee": "Demo",
-          "c": 3,
+          "c": 2,
           "r": 2
         }
       ],
@@ -4189,24 +4189,24 @@
           "gifted": false,
           "bee": "Demo",
           "c": 1,
-          "r": 2
-        },
-        {
-          "gifted": false,
-          "bee": "Carpenter",
-          "c": 2,
           "r": 1
         },
         {
           "gifted": false,
           "bee": "Honey",
-          "c": 2,
+          "c": 1,
           "r": 2
         },
         {
           "gifted": false,
           "bee": "Bomber",
-          "c": 3,
+          "c": 2,
+          "r": 1
+        },
+        {
+          "gifted": false,
+          "bee": "Carpenter",
+          "c": 2,
           "r": 2
         }
       ],
@@ -4562,20 +4562,20 @@
         },
         {
           "gifted": false,
+          "bee": "Demo",
+          "c": 1,
+          "r": 3
+        },
+        {
+          "gifted": false,
           "bee": "Bomber",
           "c": 2,
           "r": 1
         },
         {
           "gifted": false,
-          "bee": "Demo",
-          "c": 2,
-          "r": 2
-        },
-        {
-          "gifted": false,
           "bee": "Precise",
-          "c": 3,
+          "c": 2,
           "r": 2
         }
       ],
@@ -5621,7 +5621,7 @@
     {
       "mutation": "Convert Rate",
       "color": "#ff82c8",
-      "name": "Quick Converters",
+      "name": "Hive Hustle",
       "effect": "x1.2 Convert Rate at Hive",
       "id": "HC463",
       "level": 1,
@@ -5904,7 +5904,7 @@
       "mutation": "Gather Amount",
       "color": "#bda4ff",
       "name": "Frog's Farewell",
-      "effect": "+10% Bubble Pollen\n+10% Bomb Pollen\nFrogs lob Blue Bomb+ when they despawn",
+      "effect": "+10% Bubble Pollen\n+10% Bomb Pollen\nFrogs lob Blue Bomb+ when they despawn\nGifted Frogs have a 5% chance to lob Inspire when they despawn",
       "id": "HC471",
       "level": 1,
       "slots": [
@@ -6008,7 +6008,7 @@
     {
       "color": "#ffffff",
       "name": "Yellow Magic Orchestra",
-      "effect": "Melody grants +10% Honey From Tokens\nMelody has a 25% chance to lob Honey Gift",
+      "effect": "Melody grants +25% Honey From Tokens\nMelody has a 25% chance to lob Honey Gift",
       "id": "HC474",
       "level": 1,
       "slots": [
@@ -6315,7 +6315,7 @@
       "mutation": "Gather Amount",
       "color": "#4bf6e0",
       "name": "Sprout Slayers",
-      "effect": "x2 damage to Sprouts",
+      "effect": "+10% Bee Gather Pollen\nx2 Damage to Sprouts",
       "id": "HC482",
       "level": 1,
       "slots": [
@@ -7194,6 +7194,7 @@
       "mutation": null
     },
     {
+      "mutation": "Movespeed",
       "color": "#ff9632",
       "name": "Fleeting Marks",
       "effect": "+2 Max Pollen Mark Stacks\n+2 Max Honey Mark Stacks\nx0.75 Pollen Mark Duration\nx0.75 Honey Mark Duration",
@@ -7201,25 +7202,25 @@
       "level": 1,
       "slots": [
         {
-          "gifted": false,
+          "gifted": true,
           "bee": "Carpenter",
           "c": 1,
           "r": 2
         },
         {
-          "gifted": false,
+          "gifted": true,
           "bee": "Precise",
           "c": 2,
           "r": 1
         },
         {
-          "gifted": false,
+          "gifted": true,
           "bee": "Hasty",
           "c": 3,
           "r": 2
         },
         {
-          "gifted": false,
+          "gifted": true,
           "bee": "Vector",
           "c": 3,
           "r": 3
@@ -7229,8 +7230,7 @@
         "Type": "Whirligig",
         "Amount": 20,
         "Category": "Eggs"
-      },
-      "mutation": null
+      }
     }
   ],
   "bees": {

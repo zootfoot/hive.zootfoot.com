@@ -158,7 +158,8 @@ def parse_effect_traits(effect_text):
             is_penalty = bool(re.search(r'\bx0\.\d+|\-\d+%', l))
             sign = -1.0 if is_penalty else 1.0
             if 'focus duration' in l or 'melody duration' in l:
-                traits['crit'] += sign * (1.2 if is_penalty else 0.50)
+                m = re.search(r'\+(\d+)%', l)
+                traits['crit'] += -1.2 if is_penalty else 0.05 * float(m[1] if m else 10)
             elif 'baby love duration' in l:
                 traits['pollen'] += sign * (0.9 if is_penalty else 0.55)
             elif 'color boost duration' in l:
