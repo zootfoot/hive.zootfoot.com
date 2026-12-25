@@ -149,7 +149,7 @@ def parse_effect_traits(effect_text):
             elif kind == 'haste':
                 traits['token'] += 0.45 * cnt
             elif kind == 'field boost':
-                traits['pollen'] += 0.95 * cnt
+                traits['field'] += 2.5 * cnt  # x1.18 pollen, like the x1.05 lines above
             elif kind in ('pollen mark', 'honey mark'):
                 traits['marks'] += 0.55 * cnt
 

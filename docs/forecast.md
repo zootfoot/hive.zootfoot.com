@@ -52,7 +52,7 @@ Load `public/js/forecast.js` and call `predictHive(build, options)`. Run `npm te
 ### Modeled Bee Swarm Simulator layers
 
 - **Playstyle context (`boost` vs `ai` vs `macro`)**:
-  - **Manual / Boost** models 4× Field Boost, Field Winds (default ×10), boost consumables (Super Smoothie, Extracts, Oil/Enzymes/Tropical Drink, Cloud Vials, Jelly Beans), 5× Nectars, Balloon Blessing, Sticker Stack, Bloom Petals, and active Star Passive growth (Scorching Star fed by Flames/Dark Flames, Gummy Star fed by Goo).
+  - **Manual / Boost** models 4× Field Boost (a fifth stack with Fertile Fields adds about 18%), Field Winds (default ×10), boost consumables (Super Smoothie, Extracts, Oil/Enzymes/Tropical Drink, Cloud Vials, Jelly Beans), 5× Nectars, Balloon Blessing, Sticker Stack, Bloom Petals, and active Star Passive growth (Scorching Star fed by Flames/Dark Flames, Gummy Star fed by Goo).
   - **AI Gather / Pattern Macro** omits expensive boost consumables (no Loaded Dice, Smoothie, Winds, or Stinger spam) while keeping sustainable buffs: Nectars, Balloon Blessing, Sticker Stack, Bubble Bloat (Blue), and playstyle-specific token pickup (AI targeting ≈ 0.6 vs Pattern Macro ≈ 0.7 for tokens that last 4 seconds, more for those that last 8).
 - **Additive vs Multiplicative Stat Buckets**:
   - General Pollen, Color Pollen, Bee Gather Pollen, Field Pollen, and Flame/Bubble/Mark Pollen combine additively inside the pollen stat bucket (matching BSS mechanics) rather than stacking exponentially.

@@ -60,6 +60,8 @@ def traits(p, mode, q):
         t['flame'] *= q
     if p == 'blue':
         t['instant'] = 0.0
+    if mode == 'boost' and p != 'attack':  # only a boost keeps the field at the stack limit
+        t['field'] = .38 if p.startswith('rbc') else 1.0
     return t
 
 

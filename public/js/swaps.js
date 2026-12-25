@@ -24,15 +24,33 @@ const PER_COMBO = 3; // placements per combo per state, so one combo can't fill 
 // weights: combo id -> value; combos without a weight are kept when possible but never chased.
 function planSwaps(layout, patterns, maxSwaps, weights = {}) {
   const value = (id) => (weights[id] || 0) + 0.01;
-  const total = (active) => active.reduce((s, c) => s + value(c.id), 0);
+  // This runs hundreds of times per plan. So bees are numbers here, what fits where is looked up, and combos the hive
+  // doesn't have the bees for are left out, because swaps never change which bees there are.
+  const kinds = new Map(layout.map((b) => [kind(b), b]));
+  const numbers = [...kinds.keys()];
+  const combos = patterns
+    .filter((p) => hasRosterFor(layout, p, true))
+    .map((p) => ({
+      ...p,
+      slots: p.slots.map((slot) => [...kinds.values()].map((b) => fits(b, slot, p.mutation)))
+    }));
   const state = (grid, swaps, locked) => {
-    const active = matchCombos(grid, patterns);
-    return { grid, swaps, locked, active, score: total(active) };
+    const taken = new Set();
+    const activeIds = new Set();
+    let score = 0;
+    for (const p of combos) {
+      const cells = p.places.find((ids) => ids.every((i, j) => p.slots[j][grid[i]] && !taken.has(i)));
+      if (!cells) continue;
+      for (const i of cells) taken.add(i);
+      activeIds.add(p.id);
+      score += value(p.id);
+    }
+    return { grid, swaps, locked, activeIds, inCombo: taken, score };
   };
   const better = (a, b) =>
     a.score > b.score + 1e-9 || (Math.abs(a.score - b.score) <= 1e-9 && a.swaps.length < b.swaps.length);
 
-  function place(s, cand, inCombo) {
+  function place(s, cand) {
     const grid = s.grid.slice();
     const swaps = s.swaps.slice();
     const locked = new Set(s.locked);
@@ -41,16 +59,16 @@ function planSwaps(layout, patterns, maxSwaps, weights = {}) {
       const x = cand.ids[j];
       const slot = cand.p.slots[j];
       locked.add(x);
-      if (fits(grid[x], slot, cand.p.mutation)) continue;
+      if (slot[grid[x]]) continue;
       if (swaps.length >= maxSwaps) return null;
       // Two misplaced bees inside the pattern can be fixed by one swap.
       let donor = -1,
         bestRank = -1;
       for (let y = 0; y < grid.length; y++) {
-        if (locked.has(y) || !fits(grid[y], slot, cand.p.mutation)) continue;
+        if (locked.has(y) || !slot[grid[y]]) continue;
         const other = target.get(y);
-        if (other && fits(grid[y], other, cand.p.mutation)) continue;
-        const rank = other && fits(grid[x], other, cand.p.mutation) ? 3 : other ? 2 : inCombo.has(y) ? 0 : 1;
+        if (other?.[grid[y]]) continue;
+        const rank = other?.[grid[x]] ? 3 : other ? 2 : s.inCombo.has(y) ? 0 : 1;
         if (rank > bestRank) {
           donor = y;
           bestRank = rank;
@@ -61,26 +79,27 @@ function planSwaps(layout, patterns, maxSwaps, weights = {}) {
       [grid[x], grid[donor]] = [grid[donor], grid[x]];
       swaps.push([x, donor]);
     }
-    return state(grid, swaps, locked);
+    return { grid, swaps, locked };
   }
 
-  const start = state(layout.slice(), [], new Set());
+  const start = state(
+    layout.map((b) => numbers.indexOf(kind(b))),
+    [],
+    new Set()
+  );
   let best = start;
   let beam = maxSwaps > 0 ? [start] : [];
   while (beam.length) {
     const next = new Map();
     for (const s of beam) {
       const left = maxSwaps - s.swaps.length;
-      const activeIds = new Set(s.active.map((c) => c.id));
-      const inCombo = new Set(s.active.flatMap((c) => c.cells));
       const cands = [];
-      for (const p of patterns) {
-        if (activeIds.has(p.id) || !(weights[p.id] > 0)) continue;
+      for (const p of combos) {
+        if (s.activeIds.has(p.id) || !(weights[p.id] > 0)) continue;
         for (const ids of p.places) {
           if (ids.some((i) => i >= s.grid.length || s.locked.has(i))) continue;
           let need = 0;
-          for (let j = 0; j < ids.length && need <= 2 * left; j++)
-            if (!fits(s.grid[ids[j]], p.slots[j], p.mutation)) need++;
+          for (let j = 0; j < ids.length && need <= 2 * left; j++) if (!p.slots[j][s.grid[ids[j]]]) need++;
           if (need && need <= 2 * left) cands.push({ p, ids, key: value(p.id) / need });
         }
       }
@@ -90,17 +109,27 @@ function planSwaps(layout, patterns, maxSwaps, weights = {}) {
       for (const c of cands) {
         if (tried >= TRIES) break;
         if ((perCombo[c.p.id] = (perCombo[c.p.id] || 0) + 1) > PER_COMBO) continue;
-        const t = place(s, c, inCombo);
+        const t = place(s, c);
         if (!t) continue;
         tried++;
-        const key = t.grid.map((b) => b.bee + (b.gifted === false ? '' : '*') + (b.mutation || '')).join();
-        if (!next.has(key) || better(t, next.get(key))) next.set(key, t);
+        // The same hive has the same score, so then only fewer swaps are better.
+        const key = t.grid.join();
+        const same = next.get(key);
+        if (!same || t.swaps.length < same.swaps.length) next.set(key, state(t.grid, t.swaps, t.locked));
       }
     }
     beam = [...next.values()].sort((a, b) => (better(a, b) ? -1 : better(b, a) ? 1 : 0)).slice(0, BEAM);
     for (const t of beam) if (better(t, best)) best = t;
   }
-  return { before: start.active, after: best.active, layout: best.grid, swaps: best.swaps, score: best.score };
+  const grid = layout.slice();
+  for (const [x, y] of best.swaps) [grid[x], grid[y]] = [grid[y], grid[x]];
+  return {
+    before: matchCombos(layout, patterns),
+    after: matchCombos(grid, patterns),
+    layout: grid,
+    swaps: best.swaps,
+    score: best.score
+  };
 }
 
 // Check if grid's roster has enough copies of each bee (and optionally mutation) for pattern p.
@@ -242,6 +271,11 @@ function swapComboOut(layout, patterns, removeId, weights = {}) {
   return best;
 }
 
+// Whether a step gives the slot another bee, or gifts the one in it. A new mutation alone doesn't count, because the game
+// lets you roll for the one you want. hive: the one the steps start from.
+const isReplacement = (hive, { index, to_bee, gifted }) =>
+  hive[index].bee !== to_bee || (hive[index].gifted !== false) !== (gifted !== false);
+
 // Bees that are the same in this way are interchangeable.
 const kind = (b) => [b.bee, b.gifted !== false, b.mutation || ''].join('|');
 
@@ -256,8 +290,15 @@ function hiveSteps(from, to, known = []) {
   const wrong = (i) => kind(grid[i]) !== goal[i];
 
   const steps = [];
-  // Replace in the right slot if possible, then prefer changing the gift or mutation of the same bee.
-  for (const allowed of [(i, j) => i === j, (i, j) => grid[i].bee === to[j].bee, () => true])
+  const remutes = (i, j) => !isReplacement(grid, { index: i, to_bee: to[j].bee, gifted: to[j].gifted });
+  // Bees that only need another mutation go first, because those are free. Then replace in the right slot if possible.
+  for (const allowed of [
+    (i, j) => i === j && remutes(i, j),
+    remutes,
+    (i, j) => i === j,
+    (i, j) => grid[i].bee === to[j].bee,
+    () => true
+  ])
     for (let i = 0; i < grid.length; i++) {
       if (!wrong(i) || extra[kind(grid[i])] <= 0) continue;
       const j = to.findIndex((_, j) => extra[goal[j]] < 0 && allowed(i, j));
@@ -316,4 +357,4 @@ function hiveSteps(from, to, known = []) {
   return known.length <= steps.length && replay.every((b, i) => kind(b) === goal[i]) ? known : steps;
 }
 
-export { hiveSteps, matchCombos, planSwaps, rosterCombos, swapComboIn, swapComboOut };
+export { hiveSteps, isReplacement, matchCombos, planSwaps, rosterCombos, swapComboIn, swapComboOut };

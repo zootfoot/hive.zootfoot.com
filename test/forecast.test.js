@@ -47,6 +47,16 @@ assert.equal(
   run({}, field).hourly * 2
 );
 // Two more mark stacks for a quarter less duration only pay off with plenty of marks on the field.
+// A fifth stack of field boost: 100% more on top of 400%, 55% from winds and 10% from stamps, and the first 100%.
+const fertile = data('combos').find((c) => c.name === 'Fertile Fields');
+for (const [mode, gain] of [
+  ['boost', 1 + 1 / 5.65],
+  ['macro', 1]
+]) {
+  const pollen = (active) =>
+    run({ profile: 'red', mode, size: 50, counts: { Precise: 50 }, active }).breakdown.fieldAndBoostMult;
+  assert.ok(Math.abs(pollen([fertile]) / pollen([]) - gain) < 0.01, mode);
+}
 const fleeting = data('combos').find((c) => c.name === 'Fleeting Marks');
 const marksGain = (counts) => {
   const honey = (active) => run({ counts, active, profile: 'red', mode: 'boost' }, { hours: 8, range: false }).hourly;

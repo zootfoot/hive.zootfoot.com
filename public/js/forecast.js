@@ -891,7 +891,10 @@ export function predictHive(build = {}, options = {}) {
     const sizeScale = size / 50;
     base = scale * (level / 20) ** (fitted ? 5.7 : 1.9);
 
-    fieldMult = num(options.fieldMultiplier, isBoost ? 4 : color === 'blue' && tadEff >= 2 ? 1.45 : 1);
+    // The red guide counts field pollen as 400% for a full boost, 5.5% for each wind and 10% for stamps, all added up.
+    const extraBoost = isBoost ? Number(effects.match(/\+(\d+) Max Field Boost Stacks/)?.[1] ?? 0) : 0;
+    const boosted = 4 * (1 + extraBoost / (5.1 + 0.055 * winds));
+    fieldMult = num(options.fieldMultiplier, isBoost ? boosted : color === 'blue' && tadEff >= 2 ? 1.45 : 1);
     const windMult = 1 + winds * 0.045;
     const consumableMult = isBoost && !isEarly ? 1.65 : 1.0;
     const stickerPollenMult = 1 + 0.25 * stickerStack;

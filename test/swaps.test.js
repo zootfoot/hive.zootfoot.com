@@ -1,7 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { data } from './data.js';
-import { hiveSteps, matchCombos, planSwaps, rosterCombos, swapComboIn, swapComboOut } from '../public/js/swaps.js';
+import {
+  hiveSteps,
+  isReplacement,
+  matchCombos,
+  planSwaps,
+  rosterCombos,
+  swapComboIn,
+  swapComboOut
+} from '../public/js/swaps.js';
 const patterns = data('combos');
 const builds = data('builds');
 const { comboScores } = data('scores');
@@ -126,4 +134,9 @@ test('steps take one swap per pair, and known steps are kept only while they are
   assert.deepEqual(hiveSteps(from, from, known), []);
   const [mutated] = hiveSteps(from, [{ ...from[0], mutation: 'Attack' }, ...from.slice(1)]);
   assert.deepEqual([mutated.from_bee, mutated.to_bee, mutated.mutation], ['Spicy', 'Spicy', 'Attack']);
+  assert.ok(!isReplacement(from, mutated));
+  assert.ok(isReplacement(from, { ...mutated, gifted: false }));
+  // The Spicy Bee is mutated and moved, rather than replaced along with the bee in the slot that needs it.
+  const moved = hiveSteps(from, [from[4], ...from.slice(1, 4), { ...from[0], mutation: 'Attack' }]);
+  assert.equal(moved.filter((s) => !s.swap && isReplacement(from, s)).length, 0);
 });

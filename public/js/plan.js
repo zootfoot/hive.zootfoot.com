@@ -6,7 +6,7 @@ import { Hive } from './hive.js';
 import { goalScores, solveInBrowser } from './solver.js';
 import { changed, countOf, custom, data, DRIVES, loadJSON, meta, PICKUP, saves, statsView, swap } from './state.js';
 import { renderHiveStats } from './stats-view.js';
-import { hiveSteps, matchCombos, rosterCombos, swapComboIn, swapComboOut } from './swaps.js';
+import { hiveSteps, isReplacement, matchCombos, rosterCombos, swapComboIn, swapComboOut } from './swaps.js';
 import {
   $,
   bloomSettings,
@@ -206,6 +206,7 @@ async function solve(o) {
   const open = Math.min(max_slot_changes, ...Object.values(by_rarity)) >= o.current_hive.length;
   if (open && max_swaps && o.current_hive.every((b) => b.bee && !b.editedFrom))
     jobs.push(...jobs.map((j) => ({ ...j, scratch: true })));
+  if (o.current_hive.some((b) => b.bee)) jobs.push({ ...job, from: 'combo' });
   const found = await inBackground(jobs);
   if (!found) return null;
   const [{ plan }] = found.sort((a, b) => b.value - a.value || b.plan.points - a.plan.points);
@@ -267,14 +268,15 @@ function limitsLeft(o, { bees }) {
   if (!swap.hive || !meta.working) return o;
   const steps = hiveSteps(swap.hive, meta.working);
   const placed = steps.filter((s) => !s.swap);
-  const added = placed.map((s) => bees[s.to_bee].rarity);
+  const replaced = placed.filter((s) => isReplacement(swap.hive, s));
+  const added = replaced.map((s) => bees[s.to_bee].rarity);
   const left = (limit, used) => Math.max(0, limit - used);
   const { max_slot_changes, max_swaps, by_rarity } = o.upgrade;
   return {
     ...o,
     upgrade: {
-      max_slot_changes: left(max_slot_changes, placed.filter((s) => s.from_bee).length),
-      max_swaps: left(max_swaps, steps.length - added.length),
+      max_slot_changes: left(max_slot_changes, replaced.filter((s) => s.from_bee).length),
+      max_swaps: left(max_swaps, steps.length - placed.length),
       by_rarity: Object.fromEntries(
         Object.entries(by_rarity).map(([k, limit]) => [k, left(limit, added.filter((r) => r === k).length)])
       )
@@ -590,9 +592,12 @@ function renderUpgrade(svg) {
     const swaps = steps.filter((s) => s.swap).length;
     const done = steps.filter((s) => meta.done.has(stepKey(s))).length;
     const fills = steps.filter((s) => !s.from_bee).length;
+    const mutations = steps.filter((s) => !s.swap && swap.hive?.[s.index] && !isReplacement(swap.hive, s)).length;
     $('upgradeUsed').textContent =
       (fills ? fills + ' add · ' : '') +
-      `${steps.length - swaps - fills} replace · ${swaps} swap · ${done} of ${steps.length} done`;
+      `${steps.length - swaps - fills - mutations} replace · ` +
+      (mutations ? mutations + ' mutate · ' : '') +
+      `${swaps} swap · ${done} of ${steps.length} done`;
   };
   summary();
   const beeTile = (parent, name, pos, gifted = false) => {

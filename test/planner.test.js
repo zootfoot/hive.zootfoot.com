@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { data } from './data.js';
-import { matchCombos } from '../public/js/swaps.js';
+import { hiveSteps, isReplacement, matchCombos } from '../public/js/swaps.js';
 import { inferHiveGoal, solveInBrowser, solveUpgrade } from '../public/js/solver.js';
 import { predictHive, setBadgeData } from '../public/js/forecast.js';
 const ctx = {
@@ -239,8 +239,12 @@ test('allowing more swaps, replacements or signs never lowers the honey estimate
     last = honey(plan);
     earlier.push(plan);
     const { changes, swaps, used } = plan.upgrade_plan;
-    assert.ok(changes.length <= max_slot_changes && swaps.length <= max_swaps && plan.spend <= budget, label);
+    assert.equal(used.slot_changes, changes.filter((c) => isReplacement(source, c)).length);
+    assert.ok(used.slot_changes <= max_slot_changes && swaps.length <= max_swaps && plan.spend <= budget, label);
     assert.ok(!used.by_rarity.Event);
+    const steps = hiveSteps(source, plan.layout);
+    const replaced = steps.filter((s) => !s.swap && isReplacement(source, s)).length;
+    if (steps.filter((s) => s.swap).length <= max_swaps) assert.ok(used.slot_changes <= replaced, label);
     if (plan.spend) replay(source, plan);
   }
 });
@@ -260,7 +264,7 @@ test('an upgrade counts owned beequips in every plan and adds the one bee a good
   const plan = solveUpgrade({ ...options, upgrade }, { ...ctx, beequips: catalog }, honey, { ownGear });
   assert.ok(plan.active.some((c) => c.name === 'Fleeting Marks'));
   assert.equal(plan.gear.length, 2);
-  assert.ok(plan.upgrade_plan.changes.length <= 1 && plan.upgrade_plan.swaps.length <= 25);
+  assert.ok(plan.upgrade_plan.used.slot_changes <= 1 && plan.upgrade_plan.swaps.length <= 25);
   replay(source, plan);
 });
 
@@ -354,6 +358,35 @@ test('a budget above that of the ready-made builds buys better rolls', () => {
   assert.ok(big.spend > 1500 && big.spend <= 2100, String(big.spend));
   assert.ok(big.points > small.points);
   assert.notEqual(lipBalm(big), lipBalm(small));
+});
+
+test('a combo that needs several new bees is found, unless the limit is too low', () => {
+  const FERTILE = 'HC496'; // Basic, Bear, Festive and Fuzzy, all with Gather Amount
+  const red = ctx.rows.find((r) => r.profile === 'red' && r.mode === 'boost' && r.slots === 13 && r.budget === 1000);
+  const others = ['Basic', 'Bear', 'Festive', 'Fuzzy'];
+  const source = red.layout
+    .map(bee)
+    .map((b) => ({ ...b, mutation: null, bee: others.includes(b.bee) ? 'Spicy' : b.bee }));
+  source[7].bee = 'Bear'; // only needs the mutation, which doesn't count as a replacement
+  const has = (plan) => plan.active.some((c) => c.id === FERTILE);
+  const plan = (max_slot_changes, from = 'combo') => {
+    const upgrade = { max_slot_changes, max_swaps: 50, by_rarity: {} };
+    const o = { ...defaults, profile: 'red', mode: 'boost', current_hive: source, upgrade };
+    return solveUpgrade(o, ctx, (b) => (has(b) ? 1 : 0), { from });
+  };
+  const three = plan(3);
+  assert.ok(has(three));
+  replay(source, three);
+  assert.equal(three.upgrade_plan.used.slot_changes, 3);
+  assert.equal(three.layout.filter((b) => b.bee === 'Bear').length, 1);
+  assert.ok(!has(plan(2)));
+  // With the bees already there it takes no replacements, not even when one isn't gifted.
+  others.forEach((bee, i) => (source[i * 9 + 7].bee = bee));
+  source[7].gifted = false;
+  const none = plan(0, 'hive');
+  assert.ok(has(none));
+  replay(source, none);
+  assert.equal(none.upgrade_plan.used.slot_changes, 0);
 });
 
 test('an earlier plan that filled empty slots does not get past a new rarity limit', () => {
