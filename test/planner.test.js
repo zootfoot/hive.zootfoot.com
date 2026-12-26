@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { data } from './data.js';
-import { hiveSteps, isReplacement, matchCombos } from '../public/js/swaps.js';
+import { hiveSteps, isReplacement, matchCombos, withLocks } from '../public/js/swaps.js';
 import { attachUserGear, inferHiveGoal, solveInBrowser, solveUpgrade } from '../public/js/solver.js';
 import { predictHive, setBadgeData } from '../public/js/forecast.js';
 const ctx = {
@@ -430,6 +430,43 @@ test('locked bees and combos survive every kind of plan', () => {
     );
     assert.ok(plan.upgrade_plan.used.slot_changes > 0, from);
   }
+});
+
+test('a bee kept without its slot stays in the hive but can move', () => {
+  const { layout } = ctx.rows.find((r) => r.profile === 'red' && r.mode === 'boost');
+  const hive = layout.map(bee);
+  const active = matchCombos(hive, ctx.patterns);
+  const counts = (h) => h.filter((b) => b.bee === 'Gummy').length;
+  assert.equal(counts(hive), 0);
+  // In the middle of the best combo's place, so a good plan has to move it.
+  const at = active[0].cells[0];
+  const gummy = { index: at, bee: 'Gummy', gifted: false, mutation: null };
+  hive[at] = { bee: 'Gummy', gifted: false, mutation: null };
+  const options = { ...defaults, profile: 'red', mode: 'boost', budget: 0, slots: 0 };
+  const run = (from, max_slot_changes, locks) =>
+    solveUpgrade(
+      {
+        ...options,
+        current_hive: withLocks(hive, locks),
+        upgrade: { max_slot_changes, max_swaps: 20, by_rarity: {} }
+      },
+      ctx,
+      (p) => p.points - 50 * counts(p.layout), // gives it up whenever it may
+      { from }
+    );
+  assert.equal(counts(run('build', 10, []).layout), 0);
+  const moved = [];
+  for (const [from, n] of [
+    ['build', 50],
+    ['hive', 10],
+    ['combo', 10]
+  ]) {
+    const plan = run(from, n, [{ ...gummy, anywhere: true }]);
+    assert.equal(counts(plan.layout), 1, from);
+    moved.push(plan.layout[at].bee !== 'Gummy');
+    assert.equal(run(from, n, [gummy]).layout[at].bee, 'Gummy', from);
+  }
+  assert.ok(moved.includes(true));
 });
 
 test('Always combos are in every plan and Never combos in none', () => {

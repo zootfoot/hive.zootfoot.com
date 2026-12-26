@@ -688,11 +688,12 @@ function usedBy(hive, changes, swaps, metadata) {
 }
 
 // The user put this bee here or locked it, so it isn't replaced.
-const keptBee = (cell) => Boolean(cell.editedFrom || cell.locked);
+const keptBee = (cell) => Boolean(cell.editedFrom || cell.locked || cell.kept);
 const startingGrid = (hive) =>
-  hive.map(({ bee, gifted, mutation, editedFrom, locked }) => ({
+  hive.map(({ bee, gifted, mutation, editedFrom, locked, kept }) => ({
     ...(editedFrom && { editedFrom }),
     ...(locked && { locked }),
+    ...(kept && { kept }),
     bee,
     gifted: gifted !== false,
     mutation: mutation || null
@@ -886,7 +887,14 @@ export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from, scrat
   const lockedCombos = matchCombos(o.current_hive, ctx.patterns).filter((c) =>
     c.cells.some((i) => o.current_hive[i].locked === c.id)
   );
+  // A bee with `kept` can be in any slot.
+  const keptKinds = o.current_hive.filter((b) => b.kept || b.locked).map(sameKind);
+  const keepsBees = (layout) => {
+    const kinds = layout.map(sameKind);
+    return keptKinds.every((kind) => kinds.includes(kind) && kinds.splice(kinds.indexOf(kind), 1));
+  };
   const keepsLocks = ({ layout, active }) =>
+    (!keptKinds.length || keepsBees(layout)) &&
     lockedSlots.every((i) => sameKind(layout[i]) === sameKind(o.current_hive[i])) &&
     lockedCombos.every(({ id }) => active.some((c) => c.id === id));
   // Every plan is also tried with the user's own beequips. Otherwise only the unchanged hive would get their value.

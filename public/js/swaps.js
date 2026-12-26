@@ -390,19 +390,32 @@ function arrangeCombos(layout, patterns, maxSwaps, weights, { want = [], skip = 
 // The hive with every lock in place. A lock is { index, bee, gifted, mutation, combo }: this bee stays in this slot. It
 // can come from a plan that moved or added the bee, so then that is done first. plan: the bees of that plan.
 function withLocks(hive, locks, plan = hive) {
-  const grid = hive.map(({ locked, ...b }) => b);
-  const settled = new Set(locks.filter((l) => sameKind(grid[l.index]) === sameKind(l)).map((l) => l.index));
+  const grid = hive.map(({ locked, kept, ...b }) => b);
+  const slots = locks.filter((l) => !l.anywhere);
+  const settled = new Set(slots.filter((l) => sameKind(grid[l.index]) === sameKind(l)).map((l) => l.index));
   const count = (list, bee) => list.filter((b) => b.bee === bee).length;
-  for (const { index, combo, ...bee } of locks) {
+  const find = (ok) => grid.findIndex((b, i) => !settled.has(i) && ok(b));
+  // The slot with this bee, or else the one that gets it.
+  const slotFor = (bee) => {
+    let from = find((b) => sameKind(b) === sameKind(bee));
+    if (from < 0) from = find((b) => b.bee === bee.bee && (b.gifted !== false) === (bee.gifted !== false));
+    if (from < 0) from = find((b) => count(grid, b.bee) > count(plan, b.bee)); // a bee the plan gave up
+    return from;
+  };
+  for (const { index, combo, ...bee } of slots) {
     if (!settled.has(index)) {
-      const find = (ok) => grid.findIndex((b, i) => !settled.has(i) && ok(b));
-      let from = find((b) => sameKind(b) === sameKind(bee));
-      if (from < 0) from = find((b) => b.bee === bee.bee && (b.gifted !== false) === (bee.gifted !== false));
-      if (from < 0) from = find((b) => count(grid, b.bee) > count(plan, b.bee)); // a bee the plan gave up
+      const from = slotFor(bee);
       if (from >= 0) [grid[index], grid[from]] = [grid[from], grid[index]];
       settled.add(index);
     }
     grid[index] = { ...(sameKind(grid[index]) === sameKind(bee) ? grid[index] : bee), locked: combo || true };
+  }
+  for (const { index, anywhere, ...bee } of locks) {
+    if (!anywhere) continue;
+    const from = !settled.has(index) && sameKind(grid[index]) === sameKind(bee) ? index : slotFor(bee);
+    if (from < 0) continue;
+    grid[from] = { ...(sameKind(grid[from]) === sameKind(bee) ? grid[from] : bee), kept: true };
+    settled.add(from);
   }
   return grid;
 }

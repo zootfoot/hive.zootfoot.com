@@ -37,13 +37,18 @@ const RULES = [
   [null, 'Auto', 'Optimize decides'],
   ['never', 'Never', 'Optimize keeps this combo out of every plan']
 ];
-// The Always / Auto / Never switch on a combo card. note: why the plan breaks the rule.
-export function ruleSwitch(li, { id, name }, note) {
+// What a card says while its combo breaks the rule. failed: Optimize couldn't follow it. pending: it hasn't yet.
+const NOTES = {
+  always: { failed: "Doesn't fit within your limits", pending: 'Optimize to add it' },
+  never: { failed: "Couldn't be avoided within your limits", pending: 'Optimize to remove it' }
+};
+// The Always / Auto / Never switch on a combo card. active: the hive has the combo.
+export function ruleSwitch(li, { id, name }, active, state) {
   const row = el(li.querySelector('div'), 'div', 'mt-2 flex flex-wrap items-center gap-2');
   const seg = el(row, 'div', 'seg');
   seg.setAttribute('role', 'group');
   seg.setAttribute('aria-label', 'Use ' + name);
-  const reason = note && el(row, 'span', 'text-xs text-amber-300', note);
+  const note = el(row, 'span', 'text-xs text-amber-300 empty:hidden');
   const buttons = RULES.map(([rule, label, title]) => {
     const button = el(seg, 'button', 'px-2 py-0.5 text-xs', label);
     button.type = 'button';
@@ -52,27 +57,25 @@ export function ruleSwitch(li, { id, name }, note) {
       e.stopPropagation();
       for (const key of ['always', 'never']) custom[key] = custom[key].filter((x) => x !== id);
       if (rule) custom[rule].push(id);
-      if (reason) reason.remove();
-      press();
+      press('pending');
       document.dispatchEvent(new CustomEvent('ruleschange'));
     };
     return button;
   });
-  const press = () =>
-    buttons.forEach((button, i) => {
-      const [rule] = RULES[i];
-      const on = rule ? custom[rule].includes(id) : !custom.always.includes(id) && !custom.never.includes(id);
-      button.setAttribute('aria-pressed', String(on));
-    });
-  press();
+  const press = (now) => {
+    const current = custom.always.includes(id) ? 'always' : custom.never.includes(id) ? 'never' : null;
+    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(RULES[i][0] === current)));
+    note.textContent = (current === (active ? 'never' : 'always') && NOTES[current][now]) || '';
+  };
+  press(state);
 }
 
-// The combos a hive doesn't have: the ones with a rule, then the ones its bees can make. The search finds all of them.
-// view keeps what is open and typed. note: shown at an Always combo.
-export function otherCombos(list, d, { layout, active, weights, title, view, place, note }) {
+// The combos a hive doesn't have: the Always ones, then a list of those its bees can make and the Never ones. The search
+// finds all of them. view keeps what is open and typed. state: see ruleSwitch.
+export function otherCombos(list, d, { layout, active, weights, title, view, place, state }) {
   const on = new Set(active.map((c) => c.id));
   const possible = new Map(rosterCombos(layout, d.combos).map((c) => [c.pattern.id, c]));
-  const add = (parent, pattern, why) => {
+  const add = (parent, pattern) => {
     const { ready } = possible.get(pattern.id) || {};
     const can = possible.has(pattern.id);
     const tag = !can ? 'Needs other bees' : ready ? pattern.mutation || undefined : 'Needs ' + pattern.mutation;
@@ -88,23 +91,25 @@ export function otherCombos(list, d, { layout, active, weights, title, view, pla
         ? 'Rearrange bees in this roster to activate this combo'
         : 'Rearrange bees and apply ' + pattern.mutation + ' mutation to activate';
     }
-    ruleSwitch(li, pattern, why);
+    ruleSwitch(li, pattern, false, state);
   };
-  const off = (id) => !on.has(id) && d.comboById[id];
-  for (const id of custom.always.filter(off)) add(list, d.comboById[id], note);
-  for (const id of custom.never.filter(off)) add(list, d.comboById[id]);
+  const always = new Set(custom.always);
+  const never = new Set(custom.never);
+  for (const id of always) if (!on.has(id) && d.comboById[id]) add(list, d.comboById[id]);
 
-  const ruled = new Set([...custom.always, ...custom.never]);
   const rest = d.combos
-    .filter((c) => !on.has(c.id) && !ruled.has(c.id))
+    .filter((c) => !on.has(c.id) && !always.has(c.id))
     .map((pattern) => ({ pattern, ...possible.get(pattern.id) }))
     .sort(
       (a, x) =>
-        Number(x.ready ?? -1) - Number(a.ready ?? -1) || (weights[x.pattern.id] || 0) - (weights[a.pattern.id] || 0)
+        Number(never.has(a.pattern.id)) - Number(never.has(x.pattern.id)) ||
+        Number(x.ready ?? -1) - Number(a.ready ?? -1) ||
+        (weights[x.pattern.id] || 0) - (weights[a.pattern.id] || 0)
     );
   const details = el(el(list, 'li', 'pt-2'), 'details');
   details.open = Boolean(view.rosterCombosOpen);
-  const count = rest.filter(({ pattern }) => possible.has(pattern.id)).length;
+  const listed = ({ id }) => possible.has(id) || never.has(id);
+  const count = rest.filter(({ pattern }) => listed(pattern)).length;
   el(details, 'summary', 'cursor-pointer text-sm font-medium text-stone-300', `${title} (${count})`);
   const filter = el(details, 'input', 'input mt-2');
   filter.type = 'search';
@@ -117,8 +122,7 @@ export function otherCombos(list, d, { layout, active, weights, title, view, pla
     if (!details.open) return;
     const q = filter.value.trim().toLowerCase();
     for (const { pattern } of rest) {
-      if (q ? (pattern.name + '\n' + pattern.effect).toLowerCase().includes(q) : possible.has(pattern.id))
-        add(found, pattern);
+      if (q ? (pattern.name + '\n' + pattern.effect).toLowerCase().includes(q) : listed(pattern)) add(found, pattern);
     }
     if (!found.children.length) el(found, 'li', 'text-sm text-stone-400', 'No matching combos.');
   };

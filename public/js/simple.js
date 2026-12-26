@@ -83,7 +83,7 @@ function toggle({ id, name }, on) {
   meta.inputs = inputs();
   if (active.has(id) === on) return;
   $('pickNote').textContent = on
-    ? `${name} doesn't fit within your Slot-Swappers${meta.locks.length ? ' and locked slots' : ''}.`
+    ? `${name} doesn't fit within your Slot-Swappers${lockedSlots(swap.hive).size ? ' and locked slots' : ''}.`
     : `${name} stays, because no other combo needs its bees.`;
 }
 $('resetPicks').onclick = () => {

@@ -3,7 +3,7 @@ import { comboItem, otherCombos, ruleSwitch } from './combo-item.js';
 import { detectHiveInBrowser } from './detector.js';
 import { renderEstimate } from './estimate.js';
 import { Hive } from './hive.js';
-import { dropLocks, lockedSlots, setLock } from './locks.js';
+import { dropLocks, lockedBees, lockOf, setLock } from './locks.js';
 import { emptyHive, forgetHive, plannerReady, profileChanged, showStale, syncWorkspace } from './plan.js';
 import { goalScores, inferHiveGoal } from './solver.js';
 import { beesOf, data, meta, statsView, swap } from './state.js';
@@ -292,7 +292,7 @@ function saveEdit() {
   });
 }
 $('editBee').onchange = $('editGifted').onchange = $('editMutation').onchange = saveEdit;
-$('editLock').onchange = () => setLock(swap.hive, [swap.editing], $('editLock').checked);
+$('editLock').onchange = () => setLock(swap.hive, swap.editing, $('editLock').value);
 document.addEventListener('lockschange', () => {
   if (!$('swapView').hidden) render();
 });
@@ -334,13 +334,13 @@ async function render() {
   Hive.renderHive(svg, swap.hive, {
     active,
     marks,
-    locked: lockedSlots(swap.hive),
+    locked: lockedBees(swap.hive),
     outlines: $('scanOutlines').getAttribute('aria-pressed') === 'true',
     onPick: openEditor
   });
   if (swap.editing != null) {
     Hive.focus(svg, [swap.editing]);
-    $('editLock').checked = lockedSlots(swap.hive).has(swap.editing);
+    $('editLock').value = lockOf(swap.hive, swap.editing);
     $('editLock').disabled = !swap.hive[swap.editing].bee;
   }
 
@@ -372,7 +372,7 @@ async function render() {
       const res = swapComboOut(swap.hive, d.combos, c.id, weights);
       if (res) changeHive((hive) => hive.splice(0, hive.length, ...res.layout));
     };
-    ruleSwitch(li, c);
+    ruleSwitch(li, c, true);
   }
   otherCombos(combos, d, {
     layout: swap.hive,

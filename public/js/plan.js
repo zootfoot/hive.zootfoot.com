@@ -3,7 +3,7 @@ import { account, accountReady } from './account/account.js';
 import { comboItem, otherCombos, ruleSwitch } from './combo-item.js';
 import { accountOptions, digitalDrives, HOURS, renderEstimate, renderTuning } from './estimate.js';
 import { Hive } from './hive.js';
-import { dropLocks, lockedSlots, setLock, unlockAll } from './locks.js';
+import { dropLocks, lockedBees, lockedSlots, lockOf, setLock, unlockAll } from './locks.js';
 import { goalScores, solveInBrowser } from './solver.js';
 import { changed, countOf, custom, data, DRIVES, loadJSON, meta, PICKUP, saves, statsView, swap } from './state.js';
 import { renderHiveStats } from './stats-view.js';
@@ -166,7 +166,7 @@ function drivesChanged() {
 function startHive() {
   // Looking at the original for comparison must not discard edits.
   const bees = meta.working || swap.hive;
-  return bees && meta.locks.length ? withLocks(bees, meta.locks, meta.build?.layout) : bees;
+  return bees && withLocks(bees, meta.locks, meta.build?.layout);
 }
 
 export function readForm() {
@@ -242,7 +242,7 @@ async function solve(o) {
   // With no limit on replacements, a hive can become anything an empty one can.
   const { max_slot_changes, max_swaps, by_rarity } = o.upgrade;
   const open = Math.min(max_slot_changes, ...Object.values(by_rarity)) >= o.current_hive.length;
-  if (open && max_swaps && o.current_hive.every((b) => b.bee && !b.editedFrom && !b.locked))
+  if (open && max_swaps && o.current_hive.every((b) => b.bee && !b.editedFrom && !b.locked && !b.kept))
     jobs.push(...jobs.map((j) => ({ ...j, scratch: true })));
   if (o.current_hive.some((b) => b.bee)) jobs.push({ ...job, from: 'combo' });
   // Often it's better to only buy what is missing.
@@ -310,7 +310,7 @@ function planInputs({ current_hive, upgrade, amulets, badges, equipment, alts, .
 }
 export function showStale() {
   const b = meta.build;
-  const keepsLocks = () => meta.locks.every((lock) => sameKind(b.layout[lock.index]) === sameKind(lock));
+  const keepsLocks = () => lockedBees(b.layout).size === meta.locks.length;
   const stale =
     b && (!swap.hive || swap.planned) && (meta.inputs !== planInputs(readForm(), !!b.upgrade_plan) || !keepsLocks());
   const broken = b?.unmet && !stale && !meta.edited && !meta.history.length;
@@ -322,7 +322,7 @@ export function showStale() {
   if ($('stalePlan').textContent !== text) $('stalePlan').textContent = text;
   const { length } = meta.locks;
   $('lockLine').hidden = !length;
-  $('lockCount').textContent = length + (length === 1 ? ' locked slot' : ' locked slots');
+  $('lockCount').textContent = length + (length === 1 ? ' locked bee' : ' locked bees');
   changed();
   return stale;
 }
@@ -372,7 +372,7 @@ async function solveMeta() {
   let working = meta.working;
   if (result?.unmet && working && swap.hive && unchanged()) {
     const own = ownEdits();
-    const current_hive = meta.locks.length ? withLocks(own, meta.locks, meta.build?.layout) : own;
+    const current_hive = withLocks(own, meta.locks, meta.build?.layout);
     const again = await solve(limitsLeft({ ...options, current_hive }, d));
     if (!again || again.unmet < result.unmet) {
       result = again;
@@ -465,7 +465,7 @@ async function renderMeta() {
     active: b.active,
     gear: b.gear,
     level: b.level,
-    locked: lockedSlots(b.layout),
+    locked: lockedBees(b.layout),
     outlines: meta.outlines,
     showGear: meta.gear,
     onPick: pick
@@ -498,7 +498,7 @@ async function renderMeta() {
       const res = swapComboOut(b.layout, d.combos, c.id, weights);
       if (res) change((layout) => layout.splice(0, layout.length, ...res.layout));
     };
-    ruleSwitch(li, c, fresh && custom.never.includes(c.id) ? "Couldn't be avoided within your limits" : '');
+    ruleSwitch(li, c, true, fresh ? 'failed' : 'pending');
   }
   if (!b.active.length) el(combos, 'li', 'text-sm text-stone-400', 'No active combos.');
 
@@ -508,7 +508,7 @@ async function renderMeta() {
     weights,
     title: 'Possible with this roster',
     view: meta,
-    note: fresh ? "Doesn't fit within your limits" : '',
+    state: fresh ? 'failed' : 'pending',
     place({ id }, ready) {
       const res = swapComboIn(b.layout, d.combos, id, weights, !ready);
       if (!res) return;
@@ -718,9 +718,9 @@ function renderSlotCompare() {
 const canLock = () => Boolean(swap.hive || meta.working);
 function showLock(i) {
   $('metaEditLock').closest('label').hidden = !canLock();
-  $('metaEditLock').checked = lockedSlots(meta.build.layout).has(i);
+  $('metaEditLock').value = lockOf(meta.build.layout, i);
 }
-$('metaEditLock').onchange = () => setLock(meta.build.layout, [meta.editing], $('metaEditLock').checked);
+$('metaEditLock').onchange = () => setLock(meta.build.layout, meta.editing, $('metaEditLock').value);
 $('unlockAll').onclick = unlockAll;
 document.addEventListener('ruleschange', showStale);
 document.addEventListener('lockschange', () => {

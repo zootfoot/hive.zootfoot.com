@@ -150,8 +150,12 @@
                           ><input id="editGifted" type="checkbox" class="size-4 accent-amber-400" />Gifted</label
                         >
                       </div>
-                      <label class="flex items-center gap-2 text-sm text-stone-300"
-                        ><input id="editLock" type="checkbox" class="size-4 accent-amber-400" />Keep in this slot</label
+                      <label class="label"
+                        >When optimizing<select id="editLock" class="input">
+                          <option value="">Can be replaced</option>
+                          <option value="bee">Keep this bee</option>
+                          <option value="slot">Keep it in this slot</option>
+                        </select></label
                       >
                     </div>
                   </section>
@@ -412,8 +416,12 @@
               <label class="flex items-center gap-2 pb-2 text-sm text-stone-300"
                 ><input id="metaEditGifted" type="checkbox" class="size-4 accent-amber-400" />Gifted</label
               >
-              <label class="col-span-full flex items-center gap-2 text-sm text-stone-300"
-                ><input id="metaEditLock" type="checkbox" class="size-4 accent-amber-400" />Keep in this slot</label
+              <label class="label col-span-full"
+                >When optimizing<select id="metaEditLock" class="input">
+                  <option value="">Can be replaced</option>
+                  <option value="bee">Keep this bee</option>
+                  <option value="slot">Keep it in this slot</option>
+                </select></label
               >
             </div>
             <div class="advanced flex flex-wrap justify-center gap-2">
