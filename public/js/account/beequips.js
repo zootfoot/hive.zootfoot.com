@@ -131,7 +131,12 @@ function editBeequip(ctx, index = -1) {
 
     // Stats this beequip is known to roll come first; the rest stay one click away.
     const usual = new Set(
-      rolls.flatMap((r) => Object.keys(splitRoll(r.roll).values)).concat(Object.keys(draft.values))
+      rolls
+        .flatMap((r) => Object.keys(splitRoll(r.roll).values))
+        .concat(
+          Object.keys(draft.values),
+          ROLL_STATS.filter((s) => s.hive && rule.stats?.includes(s.label)).map((s) => s.id)
+        )
     );
     const more = h('details', 'space-y-3');
     more.open = !usual.size;

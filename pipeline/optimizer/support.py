@@ -6,6 +6,11 @@ STAGES={'starter':(20,6,2),'developing':(25,7,5),'established':(35,9,None)}
 NATIVE={'Token Link':'Exhausted Music Rage Shocked','Haste':'Hasty Ninja Photon Shocked',
  'Melody':'Music','Baby Love':'Baby Tadpole','Honey Mark':'Festive Honey Carpenter',
  'Focus':'Commander Looker Music','Blue Boost':'Bucko Cool Diamond Frosty Tadpole'}
+# Bees that know an ability some beequips ask for, from the Ability Tokens page.
+ABILITY_TAGS={'Boost':'Rad Riley Shy Bucko Cool Diamond Frosty Tadpole Windy',
+ 'Blue Bomb':'Bumble Bubble Buoyant Frosty Ninja Vicious',
+ 'Bomb':'Rascal Demon Shy Fire Festive Bumble Bubble Buoyant Frosty Ninja Vicious '
+        'Bomber Commander Exhausted Demo Lion Fuzzy'}
 def drive_stats(drives):
     d={k:0 for k in DRIVES}
     d.update(drives or {})
@@ -38,6 +43,8 @@ def wiki_rules(db,items):
         data=m[1]
         rarities=re.search(r'Rarities\s*=\s*\{([^}]+)',data)
         if rarities:items[name]['rarities']=re.findall(r'"(\w+)"',rarities[1])
+        tag=re.search(r'AbilityTags\s*=\s*\{\s*"([^"]+)"',data)
+        if tag:items[name]['types']=ABILITY_TAGS[tag[1]].split()
         base=data.split('Upgrades =')[0].partition('Abilities =')[2]
         rules[name]=[s for s in re.findall(r'Name = "([^"]+)"',base) if s in NATIVE]
     return rules

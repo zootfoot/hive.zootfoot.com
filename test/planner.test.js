@@ -463,3 +463,12 @@ test('a plan keeps the beequips it has to and only buys others when it may', () 
   assert.deepEqual([left.gear.length, left.gearLeft], [2, 1]);
   assert.match(left.gearReason, /1 of your beequips/);
 });
+
+test('every beequip can be listed, and the ready-made builds only put them on bees that can wear them', () => {
+  for (const name of ['Poinsettia', 'Snowglobe', 'Electric Candle', 'Pink Eraser', 'Demon Talisman'])
+    assert.ok(catalog.items[name], name);
+  assert.ok(!catalog.items.Poinsettia.hosts.includes('Spicy') && catalog.items.Poinsettia.hosts.includes('Tadpole'));
+  for (const { layout, gear } of ctx.rows)
+    for (const { bee, gear: j } of layout)
+      if (j != null) assert.ok(catalog.items[gear[j].item].hosts.includes(bee), gear[j].item + ' on ' + bee);
+});
