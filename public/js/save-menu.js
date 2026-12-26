@@ -60,7 +60,11 @@ async function restore() {
   if (!meta.rows.length) return; // The site data didn't load, and the page already says so.
   const { bees } = await data;
   try {
-    const { hive, review, plan, parked, locks, picks } = readSave(saves.save, bees);
+    const { hive, review, plan, parked, picks, ...read } = readSave(saves.save, bees);
+    // Combos used to be locked in their slots. Now they are set to Always, unless the user has since chosen Never.
+    const locks = read.locks.filter((lock) => !lock.combo);
+    for (const { combo } of read.locks)
+      if (combo && ![...custom.always, ...custom.never].includes(combo)) custom.always.push(combo);
     const showHive = async () => {
       if (hive) await openHive(hive, review && { ...review, check: new Set(review.check) });
       Object.assign(meta, { parked, locks, picks }); // opening a hive clears these

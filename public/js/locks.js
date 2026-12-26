@@ -8,12 +8,9 @@ const holds = (layout, lock) => sameKind(layout[lock.index]) === sameKind(lock);
 export const lockedSlots = (layout) =>
   new Set(meta.locks.filter((lock) => holds(layout, lock)).map((lock) => lock.index));
 
-// Older saves can have a locked combo. Unlocking one of its bees unlocks the combo.
 function unlock(cells) {
-  const freed = meta.locks.filter((lock) => cells.includes(lock.index));
-  if (!freed.length) return;
-  const combos = new Set(freed.map((lock) => lock.combo).filter(Boolean));
-  meta.locks = meta.locks.filter((lock) => !freed.includes(lock) && !combos.has(lock.combo));
+  if (meta.locks.some((lock) => cells.includes(lock.index)))
+    meta.locks = meta.locks.filter((lock) => !cells.includes(lock.index));
 }
 export function setLock(layout, cells, on) {
   unlock(cells);

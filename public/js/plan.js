@@ -310,20 +310,21 @@ function planInputs({ current_hive, upgrade, amulets, badges, equipment, alts, .
 }
 export function showStale() {
   const b = meta.build;
-  const keepsLocks = () =>
-    meta.locks.every(
-      (lock) =>
-        sameKind(b.layout[lock.index]) === sameKind(lock) &&
-        (!lock.combo || b.active.some((c) => c.id === lock.combo && c.cells.includes(lock.index)))
-    );
+  const keepsLocks = () => meta.locks.every((lock) => sameKind(b.layout[lock.index]) === sameKind(lock));
   const stale =
     b && (!swap.hive || swap.planned) && (meta.inputs !== planInputs(readForm(), !!b.upgrade_plan) || !keepsLocks());
-  const text = stale ? 'This plan is out of date. Optimize to update it.' : '';
+  const broken = b?.unmet && !stale && !meta.edited && !meta.history.length;
+  const text = stale
+    ? 'This plan is out of date. Optimize to update it.'
+    : broken
+      ? 'Not every Always and Never fits within your limits. See the combos.'
+      : '';
   if ($('stalePlan').textContent !== text) $('stalePlan').textContent = text;
   const { length } = meta.locks;
   $('lockLine').hidden = !length;
   $('lockCount').textContent = length + (length === 1 ? ' locked slot' : ' locked slots');
   changed();
+  return stale;
 }
 for (const type of ['input', 'change']) document.querySelector('.rail').addEventListener(type, showStale);
 
@@ -348,12 +349,36 @@ export function limitsLeft(o, { bees }) {
   };
 }
 
+// An edited plan can have used up the limits, so it can't follow a new Always or Never. This is the uploaded hive with
+// only the bees the user put in, to start from instead.
+function ownEdits() {
+  const grid = swap.hive.map((b) => ({ ...b }));
+  meta.working.forEach(({ gear, c, r, ...bee }, i) => {
+    if (!bee.editedFrom) return;
+    const free = (b) => b.bee === bee.editedFrom && !b.editedFrom;
+    const from = free(grid[i]) ? i : grid.findIndex(free);
+    grid[from < 0 ? i : from] = bee;
+  });
+  return grid;
+}
+
 async function solveMeta() {
   if (!meta.rows?.length) return;
   const options = readForm();
   const inputs = planInputs(options, !!options.current_hive);
   const unchanged = watchHive();
-  const result = await solve(limitsLeft(options, await data));
+  const d = await data;
+  let result = await solve(limitsLeft(options, d));
+  let working = meta.working;
+  if (result?.unmet && working && swap.hive && unchanged()) {
+    const own = ownEdits();
+    const current_hive = meta.locks.length ? withLocks(own, meta.locks, meta.build?.layout) : own;
+    const again = await solve(limitsLeft({ ...options, current_hive }, d));
+    if (!again || again.unmet < result.unmet) {
+      result = again;
+      working = own.some((b) => b.editedFrom) ? own : null;
+    }
+  }
   // The page stays usable meanwhile, so the bees may have been edited, replaced or cleared since.
   if (!result || !unchanged()) {
     earlier = { key: null, plans: [] };
@@ -362,6 +387,7 @@ async function solveMeta() {
     return;
   }
   meta.inputs = inputs;
+  meta.working = working;
   $('clearHive').hidden = false;
   swap.planned = !!swap.hive;
   swap.editing = null;
@@ -426,7 +452,8 @@ async function renderMeta() {
   ]);
   $('undo').hidden = !meta.history.length;
   showEditing($('editMode'), meta.mode === 'edit');
-  showStale();
+  // The rules only say something about the plan as Optimize made it.
+  const fresh = !showStale() && !edited;
   $('metaPalette').hidden = meta.mode !== 'edit';
   $('outlineToggle').setAttribute('aria-pressed', String(meta.outlines));
   $('gearToggle').setAttribute('aria-pressed', String(meta.gear));
@@ -460,8 +487,6 @@ async function renderMeta() {
   const original = swap.hive ? matchCombos(swap.hive, d.combos) : b.upgrade_plan?.before_combos || [];
   const before = new Set(original.map((c) => c.id));
   const weights = goalScores(d.scores, b.profile, b.mode).combos;
-  // The rules only say something about the plan as Optimize made it.
-  const fresh = !edited && !$('stalePlan').textContent;
   for (const c of b.active) {
     const added = b.upgrade_plan && !before.has(c.id);
     const li = comboItem(combos, d, c, () => Hive.focus(svg, c.cells, [c.id]), added ? 'New' : undefined);
