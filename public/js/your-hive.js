@@ -4,11 +4,11 @@ import { detectHiveInBrowser } from './detector.js';
 import { renderEstimate } from './estimate.js';
 import { Hive } from './hive.js';
 import { dropLocks, lockedBees, lockOf, setLock } from './locks.js';
-import { emptyHive, forgetHive, plannerReady, profileChanged, showStale, syncWorkspace } from './plan.js';
+import { emptyHive, forgetHive, plannerReady, planHolds, profileChanged, showStale, syncWorkspace } from './plan.js';
 import { goalScores, inferHiveGoal } from './solver.js';
 import { beesOf, data, meta, statsView, swap } from './state.js';
 import { renderHiveStats } from './stats-view.js';
-import { matchCombos, swapComboIn, swapComboOut } from './swaps.js';
+import { matchCombos, swapComboIn, swapComboOut, takeStep } from './swaps.js';
 import { $, EDIT_HINT, el, lockHiveSize, metrics, playstyle, setStatus, showEditing } from './ui.js';
 
 function beeChip(parent, d, b, i) {
@@ -47,7 +47,6 @@ export function openHive(hive, scanResult) {
   const screenshot = scanResult?.dataUrl;
   forgetHive();
   meta.working = null;
-  meta.done = new Set();
   // Older saves have every corrected slot marked as one to keep. Only locks do that here now.
   swap.hive = hive.map(({ editedFrom, ...b }) => b);
   swap.editing = null;
@@ -251,28 +250,29 @@ export async function openEditor(i, e, scroll = true) {
   if (e?.type === 'keydown') $('editBee').focus({ preventScroll: true });
   if (scroll) $('editor').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
-// Edits to a plan were for the hive as it was.
+// Edits to a plan were for the hive as it was, unless it only came closer to that plan.
 function forgetEdits() {
+  if (swap.planned && meta.build && planHolds()) return;
   meta.working = null;
   if (meta.parked) meta.parked = { ...meta.parked, working: null };
 }
 // Every edit to the uploaded hive goes through here so it can be undone.
-function changeHive(edit) {
+function changeHive(edit, step = false) {
   const { hive, scan } = swap;
-  swap.history.push({ hive, check: new Set(scan?.check), guesses: [...(scan?.guesses || [])] });
+  swap.history.push({ hive, check: new Set(scan?.check), guesses: [...(scan?.guesses || [])], step });
   swap.hive = structuredClone(hive);
-  forgetEdits();
   edit(swap.hive);
+  forgetEdits();
   dropLocks(hive, swap.hive);
   return render();
 }
-export function setSlot(i, { bee, gifted, mutation }) {
+export function setSlot(i, { bee, gifted, mutation }, step) {
   changeHive((hive) => {
     hive[i] = bee ? { bee, gifted, mutation } : { bee: null, gifted: false, mutation: null };
     swap.scan?.check.delete(i);
-  });
+  }, step);
 }
-export function swapSlots(i, j) {
+export function swapSlots(i, j, step) {
   changeHive((hive) => {
     [hive[i], hive[j]] = [hive[j], hive[i]];
     if (!swap.scan) return;
@@ -281,8 +281,16 @@ export function swapSlots(i, j) {
     const [a, b] = [check.delete(i), check.delete(j)];
     if (a) check.add(j);
     if (b) check.add(i);
-  });
+  }, step);
   if (swap.editing != null) openEditor(j);
+}
+// Does a step of the plan to the uploaded hive, and gives the steps that are left.
+export function doStep(steps, step) {
+  swap.editing = null;
+  const { hive, steps: left } = takeStep(swap.hive, steps, step);
+  if (step.swap) swapSlots(step.index, step.other, true);
+  else setSlot(step.index, hive[step.index], true);
+  return left;
 }
 function saveEdit() {
   setSlot(swap.editing, {
@@ -306,14 +314,15 @@ $('scanEdit').onclick = () => {
   setScanEdit(!swap.edit);
   closeEditor();
 };
-$('scanUndo').onclick = () => {
+export function undoHive() {
   const { hive, check, guesses } = swap.history.pop();
   dropLocks(swap.hive, hive);
   swap.hive = hive;
   forgetEdits();
   if (swap.scan) Object.assign(swap.scan, { check, guesses });
   closeEditor();
-};
+}
+$('scanUndo').onclick = undoHive;
 
 data
   .then((d) => {

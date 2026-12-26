@@ -286,6 +286,45 @@ function swapComboOut(layout, patterns, removeId, weights = {}) {
 const isReplacement = (hive, { index, to_bee, gifted }) =>
   hive[index].bee !== to_bee || (hive[index].gifted !== false) !== (gifted !== false);
 
+// The steps that can be done right now, in any order: the others need a swap before them.
+function nextSteps(steps) {
+  const moved = new Set();
+  return steps.filter(({ swap, index, other }) => {
+    if (!swap) return true;
+    const ready = !moved.has(index) && !moved.has(other);
+    moved.add(index).add(other);
+    return ready;
+  });
+}
+
+// Does one of those steps. Gives the hive after it and the steps that are left.
+// A new bee still has to get its mutation, so that becomes a step of its own.
+function takeStep(hive, steps, step) {
+  const { swap, index, other } = step;
+  const grid = [...hive];
+  if (swap) {
+    [grid[index], grid[other]] = [grid[other], grid[index]];
+    const moved = { [index]: other, [other]: index };
+    const left = steps.filter((s) => s !== step);
+    return { hive: grid, steps: left.map((s) => (s.swap ? s : { ...s, index: moved[s.index] ?? s.index })) };
+  }
+  const { to_bee: bee, gifted } = step;
+  const mutate = step.mutation && isReplacement(hive, step);
+  grid[index] = { bee, gifted, mutation: mutate ? null : step.mutation };
+  return { hive: grid, steps: steps.flatMap((s) => (s !== step ? s : mutate ? { ...s, from_bee: bee } : [])) };
+}
+
+// Whether a hive edited since the plan was made still gets there with no more replacements and steps than before.
+// So doing a step of the plan is fine, and so is changing a bee that the plan replaces anyway.
+function followsPlan(before, now, plan) {
+  const cost = (hive) => {
+    const steps = hiveSteps(hive, plan);
+    return [steps.length, steps.filter((s) => !s.swap && isReplacement(hive, s)).length];
+  };
+  const most = cost(before);
+  return cost(now).every((n, i) => n <= most[i]);
+}
+
 // Bees that are the same in this way are interchangeable.
 const sameKind = (b) => [b.bee, b.gifted !== false, b.mutation || ''].join('|');
 
@@ -541,15 +580,18 @@ function tidyHive(layout, patterns, bees, fixed = new Set()) {
 
 export {
   arrangeCombos,
+  followsPlan,
   hiveSteps,
   isReplacement,
   matchCombos,
+  nextSteps,
   planSwaps,
   rosterCombos,
   sameKind,
   stepEnds,
   swapComboIn,
   swapComboOut,
+  takeStep,
   tidyHive,
   withLocks
 };

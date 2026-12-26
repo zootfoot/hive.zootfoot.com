@@ -3,14 +3,17 @@ import assert from 'node:assert/strict';
 import { data } from './data.js';
 import {
   arrangeCombos,
+  followsPlan,
   hiveSteps,
   isReplacement,
   matchCombos,
+  nextSteps,
   planSwaps,
   rosterCombos,
   stepEnds,
   swapComboIn,
   swapComboOut,
+  takeStep,
   tidyHive,
   withLocks
 } from '../public/js/swaps.js';
@@ -195,6 +198,48 @@ test('locked bees never move, and a lock made on a plan is put into the hive fir
   assert.ok(swaps.length);
   assert.ok(swaps.flat().every((i) => !start[i].locked));
   assert.ok(matchCombos(apply(start, swaps), patterns).some((c) => c.id === combo.id));
+});
+
+test('a plan still holds after doing its steps, but not after losing a bee it keeps', () => {
+  const { layout } = builds.find((b) => b.profile === 'red' && b.mode === 'boost');
+  const hive = shuffled(layout, 3);
+  const [out, kept] = [0, 1];
+  hive[out] = { bee: 'Rascal', gifted: false, mutation: null };
+  const steps = hiveSteps(hive, layout);
+  const step = steps.find((s) => !s.swap);
+  const edit = (i, bee) => hive.map((b, k) => (k === i ? bee : b));
+  const gifted = { bee: step.to_bee, gifted: true, mutation: step.mutation };
+  // The editor picks the bee first and gifts it after.
+  assert.ok(followsPlan(hive, edit(step.index, { ...gifted, gifted: false }), layout));
+  const done = edit(step.index, gifted);
+  assert.ok(followsPlan(hive, done, layout));
+  assert.equal(hiveSteps(done, layout).length, steps.length - 1);
+  assert.ok(
+    followsPlan(hive, apply(done, [[hiveSteps(done, layout)[0].index, hiveSteps(done, layout)[0].other]]), layout)
+  );
+  assert.ok(!followsPlan(hive, edit(kept, { bee: 'Rascal', gifted: false, mutation: null }), layout));
+});
+
+test('doing the steps that are offered, in any order, always gets to the plan', () => {
+  for (const [n, { layout }] of builds.filter((b) => b.mode === 'boost' && b.slots === 13).entries()) {
+    const start = shuffled(layout, n + 1).map((b, i) => (i % 9 ? b : { bee: 'Rascal', gifted: false, mutation: null }));
+    let hive = start;
+    let steps = hiveSteps(hive, layout);
+    for (let k = 0; steps.length; k++) {
+      const next = nextSteps(steps);
+      const done = takeStep(hive, steps, next[(k * 7 + n) % next.length]);
+      const left = hiveSteps(done.hive, layout, done.steps);
+      // A bee that still has to get its mutation leaves a step for that.
+      assert.ok(left.length < steps.length || done.steps.length === steps.length);
+      assert.ok(followsPlan(start, done.hive, layout));
+      ({ hive } = done);
+      steps = left;
+    }
+    assert.deepEqual(
+      hive.map((b) => sig([b])),
+      layout.map((b) => sig([b]))
+    );
+  }
 });
 
 test('Prettify keeps the bees, the combos and the locked slots, and puts the same bees and colors together', () => {

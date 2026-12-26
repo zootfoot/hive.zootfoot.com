@@ -34,8 +34,8 @@ export const meta = {
   build: null,
   working: null,
   history: [],
+  before: null, // the plan that the last Optimize replaced, for Undo
   edited: false, // edited before the page was last loaded, so the undo history is gone
-  done: new Set(), // ticked steps, by stepKey in plan.js
   mode: null,
   picked: null,
   editing: null,

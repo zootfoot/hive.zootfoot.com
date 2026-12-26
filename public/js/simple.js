@@ -3,7 +3,17 @@ import { comboItem } from './combo-item.js';
 import { renderEstimate } from './estimate.js';
 import { Hive } from './hive.js';
 import { lockedSlots } from './locks.js';
-import { emptyHive, limitsLeft, mutatedCells, planState, readForm, restorePlan, show, syncWorkspace } from './plan.js';
+import {
+  emptyHive,
+  limitsLeft,
+  mutatedCells,
+  planHolds,
+  planState,
+  readForm,
+  restorePlan,
+  show,
+  syncWorkspace
+} from './plan.js';
 import { arrangeHive, goalScores } from './solver.js';
 import { data, meta, swap } from './state.js';
 import { matchCombos, rosterCombos, tidyHive } from './swaps.js';
@@ -20,9 +30,9 @@ const inputs = () =>
     $('profile').value,
     playstyle.value,
     $('swappers').value,
-    swap.hive.map((b) => [b.bee, b.gifted, b.mutation]),
     meta.locks,
-    meta.picks
+    meta.picks,
+    swap.hive.map((b) => [b.bee, b.gifted, b.mutation]) // last, see planHolds
   ]);
 
 function autoPlan() {
@@ -36,7 +46,7 @@ function autoPlan() {
     return renderPicks();
   }
   const key = inputs();
-  if (meta.build && meta.inputs === key) return;
+  if (meta.build && planHolds(key)) return;
   const o = limitsLeft(readForm(), site);
   const plan = arrangeHive(
     {
@@ -63,7 +73,7 @@ function autoPlan() {
   swap.planned = true;
   $('pickNote').textContent = '';
   syncWorkspace(Boolean(stay));
-  show(plan, [...meta.done]);
+  show(plan);
 }
 document.addEventListener('hivechange', autoPlan);
 
@@ -146,7 +156,7 @@ $('viewMode').oninput = () => {
     const parked = planState(false);
     const { locks } = meta;
     if (!swap.hive) emptyHive();
-    Object.assign(meta, { parked, locks, build: null });
+    Object.assign(meta, { parked, locks, build: null, working: null });
     swap.planned = false;
     return autoPlan();
   }

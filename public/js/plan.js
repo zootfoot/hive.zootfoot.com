@@ -9,9 +9,11 @@ import { changed, countOf, custom, data, DRIVES, loadJSON, meta, PICKUP, saves, 
 import { HiveStats } from './stats.js';
 import { renderHiveStats } from './stats-view.js';
 import {
+  followsPlan,
   hiveSteps,
   isReplacement,
   matchCombos,
+  nextSteps,
   sameKind,
   stepEnds,
   swapComboIn,
@@ -36,6 +38,7 @@ import {
   short,
   showEditing
 } from './ui.js';
+import { doStep, undoHive } from './your-hive.js';
 
 const gearName = (k) => (k === 'Horn Ornament' ? 'Toy Horn' : k);
 const rollText = (r) => r.replaceAll('{HB}', 'Hive').replaceAll('{+Ability from wax}', '').trim();
@@ -73,6 +76,7 @@ export function emptyHive() {
   meta.working = null;
   meta.mode = null;
   meta.history = [];
+  meta.before = null;
   meta.ticket++;
   showStale();
   $('metaHive').replaceChildren();
@@ -310,11 +314,24 @@ function planInputs({ current_hive, upgrade, amulets, badges, equipment, alts, .
     swap.hive?.map((b) => [b.bee, b.gifted, b.mutation])
   ]);
 }
+// Whether the plan still fits the settings and the uploaded hive.
+export function planHolds(inputs = planInputs(readForm(), !!meta.build.upgrade_plan)) {
+  const b = meta.build;
+  if (meta.inputs === inputs) return true;
+  if (!b.upgrade_plan || !swap.hive || !meta.inputs) return false;
+  const [made, now] = [meta.inputs, inputs].map((text) => JSON.parse(text));
+  const [before] = [made.pop(), now.pop()];
+  if (before?.length !== b.layout.length || JSON.stringify(made) !== JSON.stringify(now)) return false;
+  return followsPlan(
+    before.map(([bee, gifted, mutation]) => ({ bee, gifted, mutation })),
+    swap.hive,
+    b.layout
+  );
+}
 export function showStale() {
   const b = meta.build;
   const keepsLocks = () => lockedBees(b.layout).size === meta.locks.length;
-  const stale =
-    b && (!swap.hive || swap.planned) && (meta.inputs !== planInputs(readForm(), !!b.upgrade_plan) || !keepsLocks());
+  const stale = b && (!swap.hive || swap.planned) && (!planHolds() || !keepsLocks());
   const broken = b?.unmet && !stale && !meta.edited && !meta.history.length;
   const text = stale
     ? 'This plan is out of date. Optimize to update it.'
@@ -388,6 +405,11 @@ async function solveMeta() {
       setStatus('The hive changed while optimizing. Optimize again to plan for it.');
     return;
   }
+  const { build, inputs: madeFrom, working: edits, edited, history, before } = meta;
+  const replaced = planState() && {
+    tidy: custom.tidy,
+    plan: { build, inputs: madeFrom, working: edits, edited, history, before }
+  };
   meta.inputs = inputs;
   meta.working = working;
   $('clearHive').hidden = false;
@@ -396,7 +418,8 @@ async function solveMeta() {
   $('editor').hidden = true;
   $('checkList').hidden = true;
   syncWorkspace(false);
-  show(result, swap.hive ? [...meta.done] : []); // the same steps from the same hive stay ticked
+  show(result);
+  meta.before = replaced;
 }
 
 // The plan as it is saved. A plan made for a hive that has since been replaced isn't kept.
@@ -406,7 +429,6 @@ export const planState = (simple = isSimple()) =>
         build: meta.build,
         working: meta.working,
         inputs: meta.inputs,
-        done: [...meta.done],
         edited: meta.edited || meta.history.length > 0,
         madeFor: simple ? null : earlier.key,
         shown: $('swapView').hidden
@@ -421,18 +443,25 @@ export function restorePlan({ build, working, inputs, done, edited, madeFor, sho
   $('clearHive').hidden = false;
   if (working) lockHiveSize(true);
   syncWorkspace(!!swap.hive && !shown);
-  // The first saves stored the position of a ticked step.
-  const { changes = [], swaps = [] } = build.upgrade_plan || {};
-  const steps = [...changes, ...swaps];
-  const keys = done.map((k) => (steps[k] ? stepKey(steps[k]) : k));
-  return show(build, keys, edited);
+  // Older saves have a list of ticked steps. Now those are done to the uploaded hive.
+  if (done?.length && build.upgrade_plan && swap.hive) {
+    const key = (s) => [s.index, s.other ?? '', s.from_bee, s.to_bee, s.mutation || ''].join('|');
+    const hive = [...swap.hive];
+    for (const s of planSteps(build)) {
+      if (!done.includes(key(s))) continue;
+      if (s.swap) [hive[s.index], hive[s.other]] = [hive[s.other], hive[s.index]];
+      else hive[s.index] = { bee: s.to_bee, gifted: s.gifted, mutation: s.mutation };
+    }
+    swap.hive = hive;
+  }
+  return show(build, edited);
 }
 
-export function show(build, done = [], edited = false) {
+export function show(build, edited = false) {
   meta.build = structuredClone(build);
   meta.history = [];
+  meta.before = null;
   meta.edited = edited;
-  meta.done = new Set(done);
   meta.mode = null;
   $('inspect').textContent = '';
   meta.picked = meta.editing = null;
@@ -444,6 +473,20 @@ export function show(build, done = [], edited = false) {
     arrange(d);
     return renderMeta();
   });
+}
+
+function drawPlan(svg) {
+  const b = meta.build;
+  Hive.renderHive(svg, b.layout, {
+    active: b.active,
+    gear: b.gear,
+    level: b.level,
+    locked: lockedBees(b.layout),
+    outlines: meta.outlines,
+    showGear: meta.gear,
+    onPick: pick
+  });
+  if (meta.picked != null) Hive.focus(svg, [meta.picked]);
 }
 
 async function renderMeta() {
@@ -458,7 +501,7 @@ async function renderMeta() {
     ['Signs spent', short(b.spend || 0)],
     ['Combos', b.active.length]
   ]);
-  $('undo').hidden = !meta.history.length;
+  $('undo').hidden = !meta.history.length && !meta.before;
   showEditing($('editMode'), meta.mode === 'edit');
   // The rules only say something about the plan as Optimize made it.
   const fresh = !showStale() && !edited;
@@ -468,16 +511,7 @@ async function renderMeta() {
   $('prettify').setAttribute('aria-pressed', String(Boolean(isSimple() ? meta.picks.tidy : custom.tidy)));
 
   const svg = $('metaHive');
-  Hive.renderHive(svg, b.layout, {
-    active: b.active,
-    gear: b.gear,
-    level: b.level,
-    locked: lockedBees(b.layout),
-    outlines: meta.outlines,
-    showGear: meta.gear,
-    onPick: pick
-  });
-  if (meta.picked != null) Hive.focus(svg, [meta.picked]);
+  drawPlan(svg);
   if (meta.editing != null) showLock(meta.editing);
 
   const keys = $('comboKeys');
@@ -640,8 +674,8 @@ function renderRoster(d, svg) {
 
 // Steps from the uploaded hive to the plan as shown, including manual edits. Without an uploaded hive
 // there are only the optimizer's own steps.
-function planSteps({ upgrade_plan: plan, layout }) {
-  const known = [...plan.changes, ...plan.swaps];
+function planSteps({ upgrade_plan: plan, layout, stepsLeft }) {
+  const known = stepsLeft || [...plan.changes, ...plan.swaps];
   return swap.hive?.length === layout.length ? hiveSteps(swap.hive, layout, known) : known;
 }
 // The slots of the plan with a bee that still has to get its mutation.
@@ -653,29 +687,27 @@ export function mutatedCells(b) {
     swap.hive?.[index]?.bee === to_bee && swap.hive[index].mutation === mutation;
   return new Set(steps.flatMap((s, k) => (s.mutation && !has(s) ? ends[k] : [])));
 }
-// Ticks belong to a step rather than its position, so they survive edits that leave the step in place.
-const stepKey = (s) => [s.index, s.other ?? '', s.from_bee, s.to_bee, s.mutation || ''].join('|');
-
 function renderUpgrade(svg) {
-  const b = meta.build,
-    plan = b.upgrade_plan;
-  $('upgradePlan').hidden = !plan;
-  const changes = $('changes');
-  changes.replaceChildren();
-  if (!plan) return;
+  const b = meta.build;
+  $('upgradePlan').hidden = !b.upgrade_plan;
+  const focused = $('changes').contains(document.activeElement);
+  $('changes').replaceChildren();
+  $('laterChanges').replaceChildren();
+  if (!b.upgrade_plan) return;
   const steps = planSteps(b);
-  const summary = () => {
-    const swaps = steps.filter((s) => s.swap).length;
-    const done = steps.filter((s) => meta.done.has(stepKey(s))).length;
-    const fills = steps.filter((s) => !s.from_bee).length;
-    const mutations = steps.filter((s) => !s.swap && swap.hive?.[s.index] && !isReplacement(swap.hive, s)).length;
-    $('upgradeUsed').textContent =
-      (fills ? fills + ' add · ' : '') +
-      `${steps.length - swaps - fills - mutations} replace · ` +
-      (mutations ? mutations + ' mutate · ' : '') +
-      `${swaps} swap · ${done} of ${steps.length} done`;
-  };
-  summary();
+  // Without an uploaded hive there is nothing to tick the steps off on.
+  const hive = swap.hive?.length === b.layout.length ? swap.hive : null;
+  const onlyMutates = (s) => !s.swap && Boolean(hive?.[s.index].bee) && !isReplacement(hive, s);
+  const swaps = steps.filter((s) => s.swap).length;
+  const fills = steps.filter((s) => !s.from_bee).length;
+  const mutations = steps.filter(onlyMutates).length;
+  $('upgradeUsed').textContent =
+    (fills ? fills + ' add · ' : '') +
+    `${steps.length - swaps - fills - mutations} replace · ` +
+    (mutations ? mutations + ' mutate · ' : '') +
+    `${swaps} swap left`;
+  $('undoStep').hidden = !swap.history.at(-1)?.step;
+
   const beeTile = (parent, name, pos, gifted = false) => {
     const box = el(parent, 'span', 'inline-flex items-center gap-1.5');
     if (name)
@@ -684,39 +716,65 @@ function renderUpgrade(svg) {
     el(metaBox, 'span', 'block text-xs font-medium text-stone-100', name || 'Empty');
     if (pos) el(metaBox, 'span', 'block font-mono text-[10px] text-stone-400', pos);
   };
-  const ends = stepEnds(steps, b.layout.length);
-  steps.forEach((step, k) => {
-    const btn = el(
-      el(changes, 'li'),
-      'label',
-      'flex w-full cursor-pointer items-center gap-2 rounded-lg bg-stone-950/65 px-2.5 py-1.5 ring-1 ring-white/10 hover:ring-amber-400/60 has-checked:opacity-45'
+  const row = (parent, step, ready) => {
+    const line = el(
+      el(parent, 'li'),
+      ready ? 'label' : 'div',
+      'flex w-full items-center gap-2 rounded-lg bg-stone-950/65 px-2.5 py-1.5 ring-1 ring-white/10' +
+        (ready ? ' cursor-pointer hover:ring-amber-400/60' : '')
     );
-    const box = el(btn, 'input', 'size-4 shrink-0 accent-amber-400');
-    box.type = 'checkbox';
-    box.checked = meta.done.has(stepKey(step));
-    box.setAttribute('aria-label', `Step ${k + 1} done: ${step.from_bee || 'Empty'} to ${step.to_bee}`);
-    box.onchange = () => {
-      if (box.checked) meta.done.add(stepKey(step));
-      else meta.done.delete(stepKey(step));
-      summary();
-    };
-    el(btn, 'span', 'w-5 shrink-0 text-right text-xs tabular-nums text-stone-400', k + 1);
-    if (step.swap) {
-      beeTile(btn, step.from_bee, Hive.where(step.index));
-      el(btn, 'span', 'mx-auto text-sm font-bold text-amber-300', '⇄');
-      beeTile(btn, step.to_bee, Hive.where(step.other));
-    } else {
-      beeTile(btn, step.from_bee, Hive.where(step.index));
-      el(btn, 'span', 'mx-auto text-sm font-bold text-emerald-300', '→');
-      beeTile(btn, step.to_bee, step.mutation || (step.gifted ? 'Gifted' : ''), step.gifted);
+    const slots = step.swap ? [step.index, step.other] : [step.index];
+    // The bees that are in the slots now. A bee can be swapped before it is replaced.
+    const [from, to] = ready ? slots.map((i) => hive[i].bee) : [step.from_bee, step.to_bee];
+    if (ready) {
+      const box = el(line, 'input', 'size-4 shrink-0 accent-amber-400');
+      box.type = 'checkbox';
+      box.setAttribute(
+        'aria-label',
+        'Done: ' +
+          (step.swap
+            ? `swap ${from} in ${Hive.where(step.index)} with ${to} in ${Hive.where(step.other)}`
+            : `${from || 'Empty'} in ${Hive.where(step.index)} to ${step.to_bee}`)
+      );
+      box.onchange = () => {
+        b.stepsLeft = doStep(steps, step);
+        renderMeta();
+      };
+      // Shows these slots in the hive as it is now, because the plan has other bees there.
+      line.onmouseenter = () => {
+        Hive.renderHive(svg, hive, { active: [], level: b.level });
+        Hive.focus(svg, slots);
+      };
+      line.onmouseleave = () => drawPlan(svg);
+      box.onfocus = () => box.matches(':focus-visible') && line.onmouseenter();
+      box.onblur = line.onmouseleave;
     }
-    // The hive above shows the finished plan, so light up the bee where it ends up, not where it is during this step.
-    btn.title = ends[k].map((i) => `${b.layout[i].bee} ends up at ${Hive.where(i)}`).join(', ');
-    btn.onmouseenter = box.onfocus = () => Hive.focus(svg, ends[k]);
-    btn.onmouseleave = box.onblur = () => Hive.focus(svg);
-  });
-  if (!steps.length) el(changes, 'li', 'text-sm text-stone-400', 'No bee changes within these limits.');
+    beeTile(line, from, Hive.where(step.index));
+    el(
+      line,
+      'span',
+      'mx-auto text-sm font-bold ' + (step.swap ? 'text-amber-300' : 'text-emerald-300'),
+      step.swap ? '⇄' : '→'
+    );
+    if (step.swap) return beeTile(line, to, Hive.where(step.other));
+    const { mutation, gifted } = step;
+    const first = mutation && !onlyMutates(step) ? 'Gifted, then ' : '';
+    beeTile(line, step.to_bee, mutation ? first + mutation : gifted ? 'Gifted' : '', gifted);
+  };
+  const next = hive ? nextSteps(steps).sort((x, y) => onlyMutates(x) - onlyMutates(y)) : [];
+  const later = steps.filter((s) => !next.includes(s));
+  for (const step of next) row($('changes'), step, true);
+  for (const step of later) row(hive ? $('laterChanges') : $('changes'), step, false);
+  $('changesHint').hidden = !next.length;
+  $('laterBox').hidden = !hive || !later.length;
+  $('laterCount').textContent = `${later.length} more after these`;
+  if (!steps.length) el($('changes'), 'li', 'text-sm text-stone-400', 'Your hive already matches this plan.');
+  if (focused) $('changes').querySelector('input')?.focus({ preventScroll: true });
 }
+$('undoStep').onclick = () => {
+  undoHive();
+  renderMeta();
+};
 
 function renderSlotCompare() {
   const b = meta.build,
@@ -865,15 +923,21 @@ $('editMode').onclick = async () => {
   renderMeta();
 };
 $('undo').onclick = async () => {
-  const d = await data,
-    b = meta.build;
-  if (!meta.history.length) return;
-  const previous = meta.history.pop();
-  dropLocks(b.layout, previous.layout);
-  b.layout = previous.layout;
-  b.loose = previous.loose;
+  const d = await data;
+  const { layout } = meta.build;
+  const previous = meta.history.pop() || meta.before;
+  if (!previous) return;
+  if (previous.plan) {
+    Object.assign(meta, previous.plan);
+    earlier = { key: null, plans: [] }; // those are for the hive and settings of the plan that goes
+    meta.ticket++;
+  } else {
+    Object.assign(meta.build, { layout: previous.layout, loose: previous.loose });
+    meta.working = previous.working;
+  }
+  const b = meta.build;
+  dropLocks(layout, b.layout);
   custom.tidy = Boolean(previous.tidy);
-  meta.working = previous.working;
   lockHiveSize(!!(swap.hive || meta.working));
   meta.picked = meta.editing = null;
   $('metaEditor').hidden = true;

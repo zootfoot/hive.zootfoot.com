@@ -20,7 +20,7 @@ Equipment, amulets and alts follow the selected hive color until you edit them; 
 
 ## Saves
 
-Everything saves in the browser as you go. Each save in the menu at the top of the sidebar has its own hive, account, goal, limits and plan, including the steps you ticked. Screenshots are not kept. Each save is one `localStorage` entry, and the format is described at the top of `public/js/saves.js`.
+Everything saves in the browser as you go. Each save in the menu at the top of the sidebar has its own hive, account, goal, limits and plan. Ticking a step of a plan does it to the uploaded hive, and the steps that are left are worked out again from there. Screenshots are not kept. Each save is one `localStorage` entry, and the format is described at the top of `public/js/saves.js`.
 
 **Export JSON** writes the open save to a file, and importing that file adds a new save. A file with only bees (a layout list, `{"layout": [...]}` or counts like `{"Spicy": 12}`) replaces the hive in the open save instead.
 

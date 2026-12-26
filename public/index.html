@@ -433,7 +433,17 @@
               <h3 class="font-semibold">Changes</h3>
               <p id="upgradeUsed" class="text-xs text-stone-400"></p>
             </div>
+            <div class="mt-1 flex min-h-8 items-center justify-between gap-2">
+              <p id="changesHint" class="text-sm text-stone-300">
+                Do these now, in any order. Tick each one when it's done.
+              </p>
+              <button id="undoStep" type="button" class="btn ml-auto py-1 text-xs" hidden>Undo last step</button>
+            </div>
             <ol id="changes" class="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2"></ol>
+            <details id="laterBox" class="mt-3" hidden>
+              <summary id="laterCount" class="cursor-pointer text-sm text-stone-400"></summary>
+              <ol id="laterChanges" class="mt-2 grid grid-cols-1 gap-1.5 opacity-60"></ol>
+            </details>
           </div>
         </section>
         <section id="swapView" class="min-w-0 space-y-3" hidden>
