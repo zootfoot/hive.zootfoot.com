@@ -48,7 +48,8 @@ export function openHive(hive, scanResult) {
   forgetHive();
   meta.working = null;
   meta.done = new Set();
-  swap.hive = hive;
+  // Older saves have every corrected slot marked as one to keep. Only locks do that here now.
+  swap.hive = hive.map(({ editedFrom, ...b }) => b);
   swap.editing = null;
   swap.history = [];
   $('editor').hidden = true;
@@ -70,8 +71,7 @@ export function openHive(hive, scanResult) {
 
 $('startHive').onclick = async () => {
   await plannerReady;
-  // editedFrom is only for bees that replaced one the user really has.
-  const slot = { bee: null, gifted: false, mutation: null, editedFrom: null };
+  const slot = { bee: null, gifted: false, mutation: null };
   const size = Math.min(50, Math.max(1, Math.round(+$('size').value) || 50));
   await openHive(
     Array.from({ length: size }, () => ({ ...slot })),
@@ -268,8 +268,7 @@ function changeHive(edit) {
 }
 export function setSlot(i, { bee, gifted, mutation }) {
   changeHive((hive) => {
-    const { editedFrom = hive[i].bee } = hive[i];
-    hive[i] = bee ? { editedFrom, bee, gifted, mutation } : { editedFrom, bee: null, gifted: false, mutation: null };
+    hive[i] = bee ? { bee, gifted, mutation } : { bee: null, gifted: false, mutation: null };
     swap.scan?.check.delete(i);
   });
 }
