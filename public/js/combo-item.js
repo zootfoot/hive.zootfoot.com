@@ -1,10 +1,21 @@
 import { Hive } from './hive.js';
-import { custom } from './state.js';
+import { custom, swap } from './state.js';
 import { rosterCombos } from './swaps.js';
 import { el } from './ui.js';
 
-// One combo card: shape preview, name, effect. tag: 'New' | 'Lost' | undefined.
-export function comboItem(list, d, combo, onFocus, tag) {
+// How many bees still need the mutation of a combo, going by the bees in the user's own hive.
+function missingMutations({ slots, mutation }) {
+  const own = (swap.hive || []).filter((b) => b.mutation === mutation).map((b) => b.bee);
+  return slots.filter(({ bee }) => {
+    const i = own.indexOf(bee);
+    if (i >= 0) own.splice(i, 1);
+    return i < 0;
+  }).length;
+}
+
+// One combo card: shape preview, name, mutation, effect. tag: 'New' | 'Lost' | undefined.
+// toMutate: how many of its bees get their mutation from the plan, when that is known.
+export function comboItem(list, d, combo, onFocus, tag, toMutate) {
   const li = el(list, 'li');
   li.dataset.id = combo.id;
   const btn = el(
@@ -28,6 +39,17 @@ export function comboItem(list, d, combo, onFocus, tag) {
         (tag === 'New' ? 'bg-amber-400/15 text-amber-300' : 'bg-stone-700 text-stone-300'),
       tag
     );
+  const { mutation, slots } = d.comboById[combo.id];
+  if (mutation) {
+    const have = slots.length - (toMutate ?? missingMutations({ slots, mutation }));
+    el(
+      body,
+      'span',
+      'mt-0.5 block text-xs text-violet-300',
+      `Needs ${slots.length} ${mutation} mutations` +
+        (have ? `, you have ${have === slots.length ? 'all ' : ''}${have}` : '')
+    );
+  }
   el(body, 'p', 'mt-0.5 whitespace-pre-line text-sm text-stone-400', combo.effect);
   btn.onclick = onFocus;
   return li;
@@ -79,7 +101,7 @@ export function otherCombos(list, d, { layout, active, weights, title, view, pla
   const add = (parent, pattern) => {
     const { ready } = possible.get(pattern.id) || {};
     const can = possible.has(pattern.id);
-    const tag = !can ? 'Needs other bees' : ready ? pattern.mutation || undefined : 'Needs ' + pattern.mutation;
+    const tag = can ? undefined : 'Needs other bees';
     const li = comboItem(parent, d, pattern, can ? () => place(pattern, ready) : null, tag);
     if (can) {
       const button = el(

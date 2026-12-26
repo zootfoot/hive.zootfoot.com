@@ -262,8 +262,7 @@ test('an upgrade counts owned beequips in every plan and adds the one bee a good
   const options = { ...defaults, profile: 'red', mode: 'boost', budget: 0, size: 50, current_hive: source };
   const upgrade = { max_slot_changes: 1, max_swaps: 25, by_rarity: {} };
   const plan = solveUpgrade({ ...options, upgrade }, { ...ctx, beequips: catalog }, honey, { ownGear });
-  // Shy Bee also is the third one to give Red Boost.
-  assert.ok(plan.counts.Shy === 1 && plan.active.some((c) => c.name === 'The Kindlers'));
+  assert.ok(plan.counts.Hasty === 1 && plan.active.some((c) => c.name === 'Fleeting Marks'));
   assert.equal(plan.gear.length, 2);
   assert.ok(plan.upgrade_plan.used.slot_changes <= 1 && plan.upgrade_plan.swaps.length <= 25);
   replay(source, plan);

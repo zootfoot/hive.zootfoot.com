@@ -3,7 +3,7 @@ import { comboItem } from './combo-item.js';
 import { renderEstimate } from './estimate.js';
 import { Hive } from './hive.js';
 import { lockedSlots } from './locks.js';
-import { emptyHive, limitsLeft, planState, readForm, restorePlan, show, syncWorkspace } from './plan.js';
+import { emptyHive, limitsLeft, mutatedCells, planState, readForm, restorePlan, show, syncWorkspace } from './plan.js';
 import { arrangeHive, goalScores } from './solver.js';
 import { data, meta, swap } from './state.js';
 import { matchCombos, rosterCombos, tidyHive } from './swaps.js';
@@ -108,8 +108,10 @@ function renderPicks() {
     return;
   }
   const { active, profile, mode } = meta.build;
+  const mutated = mutatedCells(meta.build);
   const add = (combo, on, tag) => {
-    const li = comboItem(list, site, combo, () => toggle(combo, !on), tag);
+    const toMutate = on && mutated ? combo.cells.filter((i) => mutated.has(i)).length : undefined;
+    const li = comboItem(list, site, combo, () => toggle(combo, !on), tag, toMutate);
     el(
       li.querySelector('div > div'),
       'span',
@@ -131,7 +133,7 @@ function renderPicks() {
     .filter(({ pattern }) => !on.has(pattern.id))
     .sort((a, b) => (weights[b.pattern.id] || 0) - (weights[a.pattern.id] || 0) || Number(b.ready) - Number(a.ready));
   if (others.length) el(list, 'li', 'pt-2 text-sm font-medium text-stone-300', `Also possible (${others.length})`);
-  for (const { pattern, ready } of others) add(pattern, false, ready ? undefined : 'Needs ' + pattern.mutation);
+  for (const { pattern } of others) add(pattern, false);
   // Drawing the list again drops the keyboard focus.
   if (focused) list.querySelector(`[data-id="${focused}"] button`)?.focus({ preventScroll: true });
 }

@@ -2,7 +2,7 @@ import { HiveStats } from '../stats.js';
 import { padlock } from '../ui.js';
 import { button, card, h } from './elements.js';
 
-const { ROLL_STATS, ROLL_ABILITIES, splitRoll, joinRoll } = HiveStats;
+const { ROLL_STATS, ROLL_ABILITIES, splitRoll, joinRoll, withOwnAbilities } = HiveStats;
 const MAX_BEEQUIPS = 15;
 function rollSummary(roll, grants) {
   const { values, abilities, extra } = splitRoll(roll, grants);
@@ -18,12 +18,16 @@ function rollSummary(roll, grants) {
 function editBeequip(ctx, index = -1) {
   const current = ctx.state.beequips[index];
   let item = current?.item || null;
-  let draft = splitRoll(current?.roll, current?.grants);
+  let draft;
+  const fill = (roll, grants) =>
+    (draft = splitRoll(roll, withOwnAbilities({ item, grants }, ctx.beequips.items).grants));
+  fill(current?.roll, current?.grants);
   const dialog = h('dialog', 'card itemPicker space-y-4');
   dialog.setAttribute('aria-label', current ? 'Edit beequip' : 'Add beequip');
   const choose = (name) => {
-    if (name !== item) draft = splitRoll('');
+    const other = name !== item;
     item = name;
+    if (other) fill('');
     paint();
   };
 
@@ -106,7 +110,7 @@ function editBeequip(ctx, index = -1) {
       pickRoll.onchange = () => {
         const r = rolls[pickRoll.value];
         if (!r) return;
-        draft = splitRoll(r.roll, r.grants);
+        fill(r.roll, r.grants);
         paint();
       };
       const l = h('label', 'label', 'Common rolls');
@@ -126,6 +130,7 @@ function editBeequip(ctx, index = -1) {
         },
         draft.abilities.has(a)
       );
+      b.disabled = Boolean(rule.grants?.includes(a)); // it always has this one
       abilities.append(b);
     }
 
@@ -159,7 +164,7 @@ function editBeequip(ctx, index = -1) {
     const foot = h('div', 'flex justify-end gap-2');
     foot.append(
       button('Clear stats', () => {
-        draft = splitRoll('');
+        fill('');
         paint();
       }),
       button('Save beequip', () => {

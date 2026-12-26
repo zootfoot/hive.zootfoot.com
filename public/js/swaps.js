@@ -368,6 +368,20 @@ function hiveSteps(from, to, known = []) {
   return known.length <= steps.length && replay.every((b, i) => kind(b) === goal[i]) ? known : steps;
 }
 
+// For each step, the slots its bees are in once all the steps are done, in the order of from_bee and to_bee. Later swaps can move them again.
+function stepEnds(steps, size) {
+  const end = [...Array(size).keys()];
+  return steps
+    .toReversed()
+    .map(({ swap, index, other }) => {
+      if (!swap) return [end[index]];
+      const ends = [end[other], end[index]];
+      [end[index], end[other]] = [end[other], end[index]];
+      return ends;
+    })
+    .reverse();
+}
+
 // The most valuable combos the bees in a hive can make together: the new mutations that takes, by slot in this hive, and
 // then the swaps. want: ids that go before all others, the last one first; skip: ids not to go for.
 function arrangeCombos(layout, patterns, maxSwaps, weights, { want = [], skip = [] } = {}) {
@@ -491,6 +505,7 @@ export {
   planSwaps,
   rosterCombos,
   sameKind,
+  stepEnds,
   swapComboIn,
   swapComboOut,
   tidyHive,

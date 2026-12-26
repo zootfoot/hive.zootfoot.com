@@ -25,6 +25,7 @@ def export():
             limit=rule['limit'], level=rule['lvl'], gifted=rule['gifted'],
             mutation=rule.get('mutGroup') or rule.get('mut') or None,
             hosts=[b for b in bees if eligible(name, b)],
+            **(dict(grants=rules[name]) if rules[name] else {}),
             **({} if name in priced else dict(stats=[s['stat'] for s in rule['stats'] if s['kind'] == 'hive'])),
         )
         for name, rule in equipment.items() if name in rules

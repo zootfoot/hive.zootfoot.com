@@ -231,6 +231,10 @@ function splitRoll(roll, grants = []) {
   }
   return { values, abilities, extra: extra.join(' + ') };
 }
+// Some beequips always give an ability, like Haste on a Toy Drum, whether or not the user listed it.
+function withOwnAbilities(g, items) {
+  return { ...g, grants: [...new Set([...(items[g.item]?.grants || []), ...(g.grants || [])])] };
+}
 function joinRoll({ values, abilities, extra }) {
   const parts = [...abilities].map((a) => '{+Ability from wax} ' + a);
   for (const s of ROLL_STATS) if (values[s.id]) parts.push(s.id.replace(s.token, values[s.id] + ' ' + s.token));
@@ -385,6 +389,7 @@ export const HiveStats = {
   parseRoll,
   splitRoll,
   joinRoll,
+  withOwnAbilities,
   ROLL_STATS,
   ROLL_ABILITIES,
   SOURCES

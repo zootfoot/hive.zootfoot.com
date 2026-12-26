@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { data } from './data.js';
 import { HiveStats } from '../public/js/stats.js';
-const { hiveStats, parseLine, parseRoll, splitRoll, joinRoll } = HiveStats;
+const { withOwnAbilities, hiveStats, parseLine, parseRoll, splitRoll, joinRoll } = HiveStats;
 const bees = data('bees');
 const items = data('items');
 
@@ -51,6 +51,14 @@ test('capacity: bag plus flat, times percent, times multipliers', () => {
   assert.equal(r.field.Red, r.capacity * 1.5);
   const tool = pick('tools', 'Dark Scythe');
   assert.equal(hiveStats({ layout: [], bees, tool }).pollen.Red, (13 * tool.patches) / 0.5);
+});
+
+test('a beequip has the abilities it always gives, listed or not', () => {
+  const { items } = data('beequips');
+  const grants = (item, listed) => withOwnAbilities({ item, grants: listed }, items).grants;
+  assert.deepEqual(grants('Toy Drum', []), ['Haste']);
+  assert.deepEqual(grants('Whistle', ['Haste', 'Melody']), ['Haste', 'Melody']);
+  assert.deepEqual(grants('Sweatband', []), []);
 });
 
 test('every catalog roll survives the beequip editor', () => {

@@ -1212,6 +1212,7 @@ export function predictHive(build = {}, options = {}) {
     const flameHeat = Array.from({ length: 16 }, (_, stacks) => 1 - Math.exp(-0.27 * stacks));
     // What all sources collect this second. Also sets the part of it that converts by itself, and Star Saw's part.
     let converted = 0,
+      shotShare = 1, // of the usual number of targets, at the last Target Practice
       sawPart = 0;
     function flow(b, honeySurges, pollenSurges, heat, alwaysCrit, scorching, sawing) {
       if (rawOverride) return 1;
@@ -1220,7 +1221,7 @@ export function predictHive(build = {}, options = {}) {
       const triangulated = triangles * (1 + 0.5 * marksHere) * (color === 'white' && b['Pollen Mark'] ? 2 : 1);
       const duped = b.Glitch ? fieldDupes * dupedPollen : hiveDupes;
       const beamed = beams * (color === 'white' && photonGifted ? 1.5 : 1);
-      const red = shots * (1 + 3 * heat);
+      const red = shots * shotShare * (1 + 3 * heat);
       const abilities =
         beamed +
         scratches * (tabbyGifted ? alwaysCrit : 1) +
@@ -1410,7 +1411,12 @@ export function predictHive(build = {}, options = {}) {
         if (k === 'Target Practice') {
           // Each of the 3 targets you run over gives Focus, the others Red Boost, and all 3 a stack of Precision.
           let hits = 0;
-          for (let i = 0; i < 3; i++) if (e.at(turn + 2 + i) < targetHits) hits++;
+          // The red guide leaves out 1 or 2 targets to refresh Red Boost. (guess) One, when it runs low and Precision doesn't.
+          const spare = buffs.Precision === 10 && expires.Precision - t > 10;
+          const low = buffs['Red Boost'] < limits['Red Boost'] || expires['Red Boost'] - t < 5;
+          const aim = isBoost && color === 'red' && spare && low ? 2 : 3;
+          for (let i = 0; i < aim; i++) if (e.at(turn + 2 + i) < targetHits) hits++;
+          shotShare = hits / 3 / targetHits;
           if (hits) grant('Focus', t + lasts.Focus, hits);
           if (hits < 3) grant('Red Boost', t + lasts['Red Boost'], 3 - hits);
           else grant('Precision', t + 60);

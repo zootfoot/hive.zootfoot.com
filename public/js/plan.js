@@ -4,14 +4,16 @@ import { comboItem, otherCombos, ruleSwitch } from './combo-item.js';
 import { accountOptions, digitalDrives, HOURS, renderEstimate, renderTuning } from './estimate.js';
 import { Hive } from './hive.js';
 import { dropLocks, lockedBees, lockedSlots, lockOf, setLock, unlockAll } from './locks.js';
-import { goalScores, solveInBrowser } from './solver.js';
+import { goalScores, scoreHive, solveInBrowser } from './solver.js';
 import { changed, countOf, custom, data, DRIVES, loadJSON, meta, PICKUP, saves, statsView, swap } from './state.js';
+import { HiveStats } from './stats.js';
 import { renderHiveStats } from './stats-view.js';
 import {
   hiveSteps,
   isReplacement,
   matchCombos,
   sameKind,
+  stepEnds,
   swapComboIn,
   swapComboOut,
   tidyHive,
@@ -436,7 +438,9 @@ export function show(build, done = [], edited = false) {
   meta.picked = meta.editing = null;
   $('metaEditor').hidden = true;
   meta.ticket++;
-  return data.then(({ combos }) => {
+  return data.then(({ combos, beequips }) => {
+    // Saves from before these were filled in lack them.
+    meta.build.gear = meta.build.gear.map((g) => HiveStats.withOwnAbilities(g, beequips.items));
     arrange(combos);
     return renderMeta();
   });
@@ -445,6 +449,7 @@ export function show(build, done = [], edited = false) {
 async function renderMeta() {
   const d = await data,
     b = meta.build;
+  b.coverage = scoreHive(b, d.scores).coverage; // edits change it
   const edited = meta.edited || meta.history.length > 0;
   $('export').disabled = false;
   $('score').textContent = !edited && Number.isFinite(b.points) ? b.points.toFixed(2) + ' pts' : '';
@@ -486,12 +491,20 @@ async function renderMeta() {
   if (b.active.length) el(keys, 'button', 'btn', 'Show all').onclick = () => Hive.focus(svg);
   const combos = $('metaCombos');
   combos.replaceChildren();
+  const mutated = mutatedCells(b);
   const original = swap.hive ? matchCombos(swap.hive, d.combos) : b.upgrade_plan?.before_combos || [];
   const before = new Set(original.map((c) => c.id));
   const weights = goalScores(d.scores, b.profile, b.mode).combos;
   for (const c of b.active) {
     const added = b.upgrade_plan && !before.has(c.id);
-    const li = comboItem(combos, d, c, () => Hive.focus(svg, c.cells, [c.id]), added ? 'New' : undefined);
+    const li = comboItem(
+      combos,
+      d,
+      c,
+      () => Hive.focus(svg, c.cells, [c.id]),
+      added ? 'New' : undefined,
+      mutated && c.cells.filter((i) => mutated.has(i)).length
+    );
     const head = li.querySelector('div > div');
     const rm = el(head, 'button', 'btn ml-auto py-0.5 text-xs', 'Remove');
     rm.type = 'button';
@@ -631,6 +644,15 @@ function planSteps({ upgrade_plan: plan, layout }) {
   const known = [...plan.changes, ...plan.swaps];
   return swap.hive?.length === layout.length ? hiveSteps(swap.hive, layout, known) : known;
 }
+// The slots of the plan with a bee that still has to get its mutation.
+export function mutatedCells(b) {
+  if (!b.upgrade_plan) return;
+  const steps = planSteps(b);
+  const ends = stepEnds(steps, b.layout.length);
+  const has = ({ index, to_bee, mutation }) =>
+    swap.hive?.[index]?.bee === to_bee && swap.hive[index].mutation === mutation;
+  return new Set(steps.flatMap((s, k) => (s.mutation && !has(s) ? ends[k] : [])));
+}
 // Ticks belong to a step rather than its position, so they survive edits that leave the step in place.
 const stepKey = (s) => [s.index, s.other ?? '', s.from_bee, s.to_bee, s.mutation || ''].join('|');
 
@@ -662,6 +684,7 @@ function renderUpgrade(svg) {
     el(metaBox, 'span', 'block text-xs font-medium text-stone-100', name || 'Empty');
     if (pos) el(metaBox, 'span', 'block font-mono text-[10px] text-stone-400', pos);
   };
+  const ends = stepEnds(steps, b.layout.length);
   steps.forEach((step, k) => {
     const btn = el(
       el(changes, 'li'),
@@ -687,7 +710,9 @@ function renderUpgrade(svg) {
       el(btn, 'span', 'mx-auto text-sm font-bold text-emerald-300', '→');
       beeTile(btn, step.to_bee, step.mutation || (step.gifted ? 'Gifted' : ''), step.gifted);
     }
-    btn.onmouseenter = box.onfocus = () => Hive.focus(svg, step.swap ? [step.index, step.other] : [step.index]);
+    // The hive above shows the finished plan, so light up the bee where it ends up, not where it is during this step.
+    btn.title = ends[k].map((i) => `${b.layout[i].bee} ends up at ${Hive.where(i)}`).join(', ');
+    btn.onmouseenter = box.onfocus = () => Hive.focus(svg, ends[k]);
     btn.onmouseleave = box.onblur = () => Hive.focus(svg);
   });
   if (!steps.length) el(changes, 'li', 'text-sm text-stone-400', 'No bee changes within these limits.');

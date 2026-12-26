@@ -8,6 +8,7 @@ import {
   matchCombos,
   planSwaps,
   rosterCombos,
+  stepEnds,
   swapComboIn,
   swapComboOut,
   tidyHive,
@@ -115,6 +116,12 @@ test('steps between two hives always lead there, with as few replacements as pos
     assert.deepEqual(
       follow(from, steps),
       to.map((b) => sig([b]))
+    );
+    stepEnds(steps, to.length).forEach((ends, k) =>
+      assert.deepEqual(
+        ends.map((i) => to[i].bee),
+        steps[k].swap ? [steps[k].from_bee, steps[k].to_bee] : [steps[k].to_bee]
+      )
     );
     const spare = from.map((b) => sig([b]));
     for (const b of to) if (spare.includes(sig([b]))) spare.splice(spare.indexOf(sig([b])), 1);

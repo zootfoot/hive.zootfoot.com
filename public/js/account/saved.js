@@ -1,6 +1,9 @@
 // The account in the open save, and which parts of it follow the selected goal.
 import { badgePreset } from './badges.js';
+import { HiveStats } from '../stats.js';
 import { ALTS, AMULETS, PRESETS, SLOTS } from './presets.js';
+
+const { withOwnAbilities } = HiveStats;
 
 // The parts of an account a preset sets, by name, so edits to each can be tracked.
 const fields = (a) => ({
@@ -24,7 +27,8 @@ function load(state, preset, beequips) {
     }));
   state.beequips = (Array.isArray(state.beequips) ? state.beequips : [])
     .filter((g) => beequips.items[g?.item])
-    .map((g) => ({ ...g, roll: String(g.roll || ''), grants: texts(g.grants) }));
+    .map((g) => ({ ...g, roll: String(g.roll || ''), grants: texts(g.grants) }))
+    .map((g) => withOwnAbilities(g, beequips.items));
   state.edits = texts(state.edits);
   // Old presets saved these modifiers even when no support alt was present.
   state.alts = Object.fromEntries(Object.keys(ALTS).map((k) => [k, Number(state.alts?.[k]) || 0]));

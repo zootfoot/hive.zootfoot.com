@@ -35,6 +35,7 @@ These are guesses, marked `(guess)` in the code:
 - seconds between two flowers for a bee, and how many flowers of the other colors count
 - how many flowers a triangle, a beam and a smile token cover
 - how many targets and marks you reach, and the share of Fuzzy and Tadpole tokens you catch
+- that in a red boost you leave out one of the three targets when Red Boost runs low and Precision doesn't
 - how far drives corrupt the field
 - what a boost adds on top: winds, consumables, Bloom Petals and stingers
 - the level of white hives and of every boost

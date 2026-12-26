@@ -186,3 +186,11 @@ assert.equal(tokenInterval([, 45, 15, 1 / 3], 2), 22.5 + 4 + (7.5 + 4) * 0.5);
   };
   assert.ok(gain(4) < 1 && gain(12) > 1.1);
 }
+// Precise Bees keep Red Boost up by themselves: you leave out a target when it runs low.
+{
+  const row = candidates.find((c) => c.profile === 'red' && c.mode === 'boost' && c.slots === 13 && c.budget === 1000);
+  const layout = row.layout.map((x) => (['Riley', 'Shy'].includes(x.bee) ? { ...x, bee: 'Spicy' } : x));
+  const counts = layout.reduce((c, x) => ({ ...c, [x.bee]: (c[x.bee] || 0) + 1 }), {});
+  const { uptime } = run({ ...row, layout, counts }, { hours: 2, range: false });
+  assert.ok(uptime['Red Boost'] > 0.9 && uptime.Precision > 0.95);
+}
