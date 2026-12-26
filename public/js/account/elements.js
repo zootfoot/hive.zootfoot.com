@@ -29,9 +29,9 @@ export function iconTile(label, slug, description, action) {
   const b = h('button', 'iconTile');
   b.type = 'button';
   b.title = description;
-  b.setAttribute('aria-label', label + ' â€” ' + description);
+  b.setAttribute('aria-label', label + ' — ' + description);
   if (slug) b.append(img(slug, 'size-9 object-contain'));
-  else b.append(h('span', 'size-9 text-stone-500', 'â€”'));
+  else b.append(h('span', 'size-9 text-stone-500', '—'));
   b.append(h('span', '', label));
   b.onclick = action;
   return b;

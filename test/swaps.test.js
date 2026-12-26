@@ -2,13 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { data } from './data.js';
 import {
+  arrangeCombos,
   hiveSteps,
   isReplacement,
   matchCombos,
   planSwaps,
   rosterCombos,
   swapComboIn,
-  swapComboOut
+  swapComboOut,
+  tidyHive,
+  withLocks
 } from '../public/js/swaps.js';
 const patterns = data('combos');
 const builds = data('builds');
@@ -80,12 +83,10 @@ test('plans are valid swap sequences on shuffled meta hives', () => {
 });
 
 test('rosterCombos lists possible combos and swapComboIn/Out toggles them cleanly', () => {
-  const build = builds.find((b) => b.profile === 'red' && b.budget === 1000 && b.size === 50);
-  const activeIds = new Set(build.active.map((c) => c.id));
-  const avail = rosterCombos(build.layout, patterns).filter((x) => !activeIds.has(x.pattern.id));
-  assert.ok(avail.length >= 1, 'red roster should have inactive combos available');
-  const readyPick = avail.find((x) => x.ready);
-  assert.ok(readyPick);
+  const unused = ({ layout, active }) =>
+    rosterCombos(layout, patterns).find((x) => x.ready && !active.some((c) => c.id === x.pattern.id));
+  const build = builds.find((b) => b.profile === 'red' && unused(b));
+  const readyPick = unused(build);
   const swappedIn = swapComboIn(build.layout, patterns, readyPick.pattern.id, comboScores['red/boost'], false);
   assert.ok(swappedIn && swappedIn.active.some((c) => c.id === readyPick.pattern.id));
   assert.equal(sig(swappedIn.layout), sig(build.layout), 'pure swap preserves exact roster');
@@ -139,4 +140,68 @@ test('steps take one swap per pair, and known steps are kept only while they are
   // The Spicy Bee is mutated and moved, rather than replaced along with the bee in the slot that needs it.
   const moved = hiveSteps(from, [from[4], ...from.slice(1, 4), { ...from[0], mutation: 'Attack' }]);
   assert.equal(moved.filter((s) => !s.swap && isReplacement(from, s)).length, 0);
+});
+
+test('arranging a hive goes for the combos asked for and leaves out the ones turned off', () => {
+  const { layout } = builds.find((b) => b.profile === 'red' && b.mode === 'boost');
+  const weights = comboScores['red/boost'];
+  const hive = shuffled(layout, 7).map((b) => ({ ...b, mutation: null }));
+  const arrange = (picks) => {
+    const { changes, swaps } = arrangeCombos(hive, patterns, 20, weights, picks);
+    const grid = hive.map((b) => ({ ...b }));
+    for (const { index, from_bee, to_bee, mutation } of changes) {
+      assert.equal(from_bee, to_bee);
+      grid[index].mutation = mutation;
+    }
+    assert.ok(swaps.length <= 20);
+    return new Set(matchCombos(apply(grid, swaps), patterns).map((c) => c.id));
+  };
+  const best = arrange();
+  assert.ok(best.size > 2);
+  const possible = rosterCombos(hive, patterns).map(({ pattern }) => pattern.id);
+  for (const id of possible.filter((id) => !best.has(id)))
+    for (const others of [[], [...best]]) assert.ok(arrange({ want: [...others, id] }).has(id), id);
+  // One the hive already has can stay, because that costs nothing.
+  const before = new Set(matchCombos(hive, patterns).map((c) => c.id));
+  const off = [...best].find((id) => !before.has(id));
+  assert.ok(!arrange({ skip: [off] }).has(off));
+});
+
+test('locked bees never move, and a lock made on a plan is put into the hive first', () => {
+  const { layout } = builds.find((b) => b.profile === 'red' && b.mode === 'boost');
+  const hive = shuffled(layout, 3);
+  const [combo] = matchCombos(layout, patterns);
+  const locks = combo.cells.map((index) => {
+    const { bee, gifted, mutation } = layout[index];
+    return { index, bee, gifted: gifted !== false, mutation: mutation || null, combo: combo.id };
+  });
+  const start = withLocks(hive, locks);
+  assert.equal(sig(start), sig(hive));
+  assert.ok(matchCombos(start, patterns).some((c) => c.id === combo.id));
+  assert.ok(hive.every((b) => !b.locked));
+
+  const single = start.findIndex((b) => !b.locked);
+  start[single] = { ...start[single], locked: true };
+  const weights = Object.fromEntries(patterns.map((p) => [p.id, 1]));
+  const { swaps } = planSwaps(start, patterns, 50, weights);
+  assert.ok(swaps.length);
+  assert.ok(swaps.flat().every((i) => !start[i].locked));
+  assert.ok(matchCombos(apply(start, swaps), patterns).some((c) => c.id === combo.id));
+});
+
+test('Prettify keeps the bees, the combos and the locked slots, and puts the same bees together', () => {
+  // How many neighbours in a row are the same bee.
+  const pairs = (grid) => grid.filter((b, i) => i % 5 && b.bee === grid[i - 1].bee).length;
+  const ids = (grid) => matchCombos(grid, patterns).map((c) => c.id);
+  for (const profile of ['red', 'blue', 'white', 'attack']) {
+    const { layout } = builds.find((b) => b.profile === profile && b.mode === 'boost');
+    const [combo] = matchCombos(layout, patterns);
+    const tidy = tidyHive(layout, patterns);
+    assert.equal(sig(tidy), sig(layout));
+    assert.deepEqual(ids(tidy), ids(layout));
+    assert.ok(pairs(tidy) > pairs(layout), profile);
+    const locked = tidyHive(layout, patterns, new Set(combo.cells.slice(0, 1)));
+    assert.deepEqual(ids(locked), ids(layout));
+    for (const i of combo.cells) assert.equal(locked[i], layout[i]);
+  }
 });

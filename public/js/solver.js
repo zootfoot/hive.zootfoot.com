@@ -1,6 +1,6 @@
 // Meta builds in the browser: adapts the nearest precomputed build to your settings,
 // or upgrades your own hive within swap and replacement limits.
-import { hiveSteps, isReplacement, matchCombos, planSwaps } from './swaps.js';
+import { arrangeCombos, hiveSteps, isReplacement, matchCombos, planSwaps, sameKind } from './swaps.js';
 
 const FLOWER_POWER = 'HC356';
 const CANDLESTACK = 'HC427'; // boosts flames, so it does nothing without a Spicy Bee
@@ -256,12 +256,13 @@ const rollKind = (g) => g.item + '/' + g.roll.replace(/[\d.]+/g, '#');
 // Assign rolls to actual bees. Item copies share a cap, and each bee can
 // hold one roll. Reverse edges let a later roll displace an earlier one.
 // keepGear: take the kinds of rolls the target has, whatever other ones score.
-function assignBeequips(layout, target, catalog, level, keepGear) {
+// taken: slots whose bee already wears something.
+function assignBeequips(layout, target, catalog, level, keepGear, taken = new Set()) {
   const { items, native, rolls } = catalog;
   const budget = Math.floor(target.budget * 100 + 1e-7);
   const goal = target.profile + '/' + target.mode;
   const cells = layout.map(({ gear, ...b }) => b);
-  const limit = Math.min(target.slots, cells.length);
+  const limit = Math.min(target.slots, cells.length - taken.size);
   const groups = new Map();
   const name = keepGear ? rollKind : (g) => g.item + '/' + g.roll;
   const preferred = new Set(target.gear.map(name));
@@ -272,8 +273,7 @@ function assignBeequips(layout, target, catalog, level, keepGear) {
     const price = Math.round(Number(g.high) * 100);
     const hosts = [];
     cells.forEach((b, i) => {
-      if (!rule.hosts.includes(b.bee) || (rule.gifted && !b.gifted)) return;
-      if (rule.mutation && (rule.mutation === true ? !b.mutation : b.mutation !== rule.mutation)) return;
+      if (taken.has(i) || !canWear(rule, b) || !isMutated(rule, b)) return;
       if (g.grants.some((a) => isNative(native, a, b))) return;
       hosts.push(i);
     });
@@ -428,7 +428,8 @@ function solveUpgradeStatic(o, ctx, first = []) {
 
   // For limited upgrades, try inexpensive completions of partial combos.
   // Existing gifts and mutations never change for free.
-  const locked = new Set(grid.flatMap((cell, i) => (cell.editedFrom ? [i] : [])));
+  const locked = new Set(grid.flatMap((cell, i) => (keptBee(cell) ? [i] : [])));
+  const fixed = grid.flatMap((cell, i) => (cell.locked ? [i] : [])); // these can't move either
   if (maxChanges && maxChanges < size) {
     const active = before_combos;
     for (const c of active) if (weights[c.id] > 0) c.cells.forEach((i) => locked.add(i));
@@ -549,8 +550,10 @@ function solveUpgradeStatic(o, ctx, first = []) {
     return moves;
   }
 
-  let moves = maxChanges > 0 && maxSwaps > 0 ? alignSwaps(grid, maxSwaps) : null;
-  if (!moves && maxChanges > spent && maxSwaps > 0) {
+  // The ready-made build is out of reach when it has another bee where one is locked.
+  const canAlign = fixed.every((i) => matches(grid[i], target.layout[i]));
+  let moves = canAlign && maxChanges > 0 && maxSwaps > 0 ? alignSwaps(grid, maxSwaps) : null;
+  if (!moves && canAlign && maxChanges > spent && maxSwaps > 0) {
     // Pin Event/locked/changed bees, swap only those that are out of place,
     // and replace remaining mismatched non-Event slots directly into their post-swap target.
     const perm = Array.from({ length: size }, (_, i) => i);
@@ -635,14 +638,16 @@ function finishUpgrade(o, ctx, target, changes, pairs, keepHosts = false, keepGe
     c.c = (i % 5) + 1;
     c.r = Math.floor(i / 5) + 1;
   });
-  const { layout, gear, spend, gearReason } =
-    keepHosts || !ctx.beequips
+  const { layout, gear, spend, gearReason, gearLeft } = o.keepGear
+    ? keepBeequips(grid, target, o, ctx.beequips)
+    : keepHosts || !ctx.beequips
       ? fitGear(grid, target, target.slots, target.budget)
       : assignBeequips(grid, target, ctx.beequips, target.level, keepGear);
   const active = matchCombos(layout, patterns);
   return {
     ...target,
     gearReason,
+    gearLeft,
     layout,
     active,
     gear,
@@ -669,9 +674,12 @@ function usedBy(hive, changes, swaps, metadata) {
   return { slot_changes: replaced.length, swaps: swaps.length, by_rarity };
 }
 
+// The user put this bee here or locked it, so it isn't replaced.
+const keptBee = (cell) => Boolean(cell.editedFrom || cell.locked);
 const startingGrid = (hive) =>
-  hive.map(({ bee, gifted, mutation, editedFrom }) => ({
-    ...(editedFrom ? { editedFrom } : {}),
+  hive.map(({ bee, gifted, mutation, editedFrom, locked }) => ({
+    ...(editedFrom && { editedFrom }),
+    ...(locked && { locked }),
     bee,
     gifted: gifted !== false,
     mutation: mutation || null
@@ -684,27 +692,60 @@ function withinLimits(plan, o) {
     used.slot_changes <= max_slot_changes &&
     used.swaps <= max_swaps &&
     Object.entries(used.by_rarity).every(([rarity, n]) => n <= (by_rarity[rarity] ?? Infinity)) &&
-    plan.gear.length <= o.slots &&
+    plan.gear.length <= Math.max(o.slots, o.keepGear?.length || 0) &&
     plan.spend <= o.budget + 1e-6
   );
 }
 
-// Put each owned beequip on a bee that can wear it, or any free bee so its hive bonus still counts.
-export function attachUserGear(layout, gear, items) {
-  const out = layout.map((b) => ({ ...b }));
-  gear.forEach((g, j) => {
-    const free = out.filter((b) => b.gear == null);
-    const rule = items[g.item];
+// Whether a bee can wear a beequip. A scan doesn't see mutations, so those only decide who gets it first.
+const canWear = (rule, b) => rule?.hosts.includes(b.bee) && (!rule.gifted || b.gifted !== false);
+const isMutated = (rule, b) =>
+  !rule?.mutation || (rule.mutation === true ? Boolean(b.mutation) : b.mutation === rule.mutation);
+
+// Put each owned beequip on a bee that can wear it. anyBee: or else on any free bee, so its hive bonus still counts.
+export function attachUserGear(layout, gear, { items, native }, anyBee = true) {
+  const out = layout.map(({ gear, ...b }) => b);
+  const hosts = (g) => out.filter((b) => b.gear == null && canWear(items[g.item], b));
+  // The ones with the fewest bees to choose from go first, and the ones with none last.
+  const order = gear.map((g, j) => ({ g, j, choice: hosts(g).length || Infinity }));
+  order.sort((a, b) => (a.choice < b.choice ? -1 : Number(a.choice > b.choice)));
+  for (const { g, j } of order) {
+    const free = hosts(g);
+    const isNew = (b) => !(g.grants || []).some((ability) => isNative(native, ability, b));
     const host =
-      free.find(
-        (b) =>
-          rule?.hosts.includes(b.bee) &&
-          (!rule.gifted || b.gifted !== false) &&
-          (!rule.mutation || (rule.mutation === true ? b.mutation : b.mutation === rule.mutation))
-      ) || free[0];
+      free.find((b) => isMutated(items[g.item], b) && isNew(b)) ||
+      free.find(isNew) ||
+      free[0] ||
+      (anyBee && out.find((b) => b.gear == null));
     if (host) host.gear = j;
-  });
+  }
   return out;
+}
+
+// The beequips the user has, gearLeft counting the locked ones no bee can wear, and new ones in the slots that are left if buyGear says so.
+function keepBeequips(grid, target, { keepGear, buyGear }, catalog) {
+  const worn = attachUserGear(grid, keepGear, catalog, false);
+  const kept = [...worn.keys()].filter((i) => worn[i].gear != null);
+  const gear = kept.map((i) => keepGear[worn[i].gear]);
+  const layout = worn.map(({ gear, ...b }) => b);
+  const left = keepGear.filter((g) => !gear.includes(g));
+  let bought = { layout: layout.map((b) => ({ ...b })), gear: [], spend: 0, gearReason: '' };
+  if (buyGear) {
+    const items = { ...catalog.items };
+    for (const { item } of gear) items[item] = { ...items[item], limit: items[item].limit - 1 };
+    const rest = { ...target, slots: Math.max(0, target.slots - gear.length) };
+    bought = assignBeequips(layout, rest, { ...catalog, items }, target.level, false, new Set(kept));
+  }
+  kept.forEach((i, k) => (bought.layout[i].gear = bought.gear.length + k));
+  const [has, it] = left.length === 1 ? ['has', 'it'] : ['have', 'them'];
+  const gearReason = left.length
+    ? `${left.length} of your beequips ${has} no bee left to wear ${it}.`
+    : buyGear
+      ? bought.gearReason
+      : gear.length
+        ? 'These are the beequips from your account.'
+        : '';
+  return { ...bought, gear: [...bought.gear, ...gear], gearReason, gearLeft: left.filter((g) => g.keep).length };
 }
 
 // Puts bees in the empty slots of a hive, following the build for its goal. These don't count as replacements, but the
@@ -737,6 +778,15 @@ function fillEmpty(o, ctx) {
     if (!b.bee) put(i, { bee: others.find(hasRoom) || 'Basic' });
   });
   return { ...o, current_hive: hive, upgrade: { ...o.upgrade, by_rarity: left } };
+}
+
+// A plan that only moves and mutates the bees in the hive, for the combos in picks. See arrangeCombos.
+export function arrangeHive(o, ctx, picks) {
+  const { patterns, solverData } = ctx;
+  const target = solveInBrowser({ ...o, size: o.current_hive.length, current_hive: null }, ctx);
+  const weights = goalScores(solverData, target.profile, target.mode).combos;
+  const { changes, swaps } = arrangeCombos(o.current_hive, patterns, o.upgrade.max_swaps, weights, picks);
+  return finishUpgrade(o, ctx, target, changes, swaps);
 }
 
 // The best plan for an uploaded hive. solveInBrowser works towards a precomputed build, which can
@@ -793,7 +843,7 @@ export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from, scrat
   // Points settle a tie in value, because the honey estimate can't see every combo. Then fewer steps win.
   const compare = (a, b) => a.value - b.value || a.plan.points - b.plan.points || steps(b.plan) - steps(a.plan);
   const withOwnGear = (plan) => {
-    if (!ownGear?.gear.length || ownGear.gear.length > o.slots) return null;
+    if (!ownGear?.gear.length || ownGear.gear.length > o.slots || o.buyGear === false) return null;
     const layout = ownGear.attach(plan.layout.map(({ gear, ...cell }) => cell));
     const own = {
       ...plan,
@@ -806,6 +856,14 @@ export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from, scrat
   };
   let best = null;
   let roomy = null; // the best plan with a replacement left to use
+  // Another combo can still form over a locked one and take its bees. Such a plan loses to every other.
+  const lockedSlots = o.current_hive.flatMap((b, i) => (b.locked ? [i] : []));
+  const lockedCombos = matchCombos(o.current_hive, ctx.patterns).filter((c) =>
+    c.cells.some((i) => o.current_hive[i].locked === c.id)
+  );
+  const keepsLocks = ({ layout, active }) =>
+    lockedSlots.every((i) => sameKind(layout[i]) === sameKind(o.current_hive[i])) &&
+    lockedCombos.every(({ id }) => active.some((c) => c.id === id));
   // Every plan is also tried with the user's own beequips. Otherwise only the unchanged hive would get their value.
   // Except while improving a plan: then only the kind of beequips it already has, which takes half the time.
   const consider = (base, like) => {
@@ -813,9 +871,12 @@ export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from, scrat
     const both = own ? (base.gear.length ? [base, own] : [own]) : [base];
     const same = like && both.filter((plan) => (plan === own) === (like.plan !== like.base));
     const [entry] = (same?.length ? same : both)
-      .map((plan) => ({ base, plan, value: value(plan) }))
+      .map((plan) => ({ base, plan, value: keepsLocks(plan) ? value(plan) : -Infinity }))
       .sort((a, b) => compare(b, a));
-    if (!best || compare(entry, best) > 0) best = entry;
+    // A plan with a bee for every locked beequip wins from every other, but the search doesn't go after it. Otherwise it
+    // takes the first bee that can wear one, whatever that loses.
+    const missing = best ? (best.plan.gearLeft || 0) - (entry.plan.gearLeft || 0) : 1;
+    if (missing > 0 || (!missing && compare(entry, best) > 0)) best = entry;
     if (base.upgrade_plan.used.slot_changes < max && (!roomy || compare(entry, roomy) > 0)) roomy = entry;
     return entry;
   };
@@ -946,7 +1007,7 @@ export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from, scrat
       const slotsFor = (points, needs = {}) =>
         spare.flatMap((bee) => {
           if (!(counts[bee] > (needs[bee] || 0))) return [];
-          const slots = [...grid.keys()].filter((i) => grid[i].bee === bee && !grid[i].editedFrom && !changed.has(i));
+          const slots = [...grid.keys()].filter((i) => grid[i].bee === bee && !keptBee(grid[i]) && !changed.has(i));
           const index = slots.find((i) => !comboOf.has(i)) ?? slots[0];
           return index !== undefined && loss(index) < points * (rarity(bee) === 'Event' ? 0.5 : 1) ? [index] : [];
         });
@@ -983,7 +1044,7 @@ export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from, scrat
         const add = missing.map(({ bee, gifted }) => {
           const cost = (i) => (gifted && !grid[i].gifted ? 2 : 0) + (comboOf.has(i) ? 1 : 0);
           const [index] = [...free]
-            .filter((i) => grid[i].bee === bee && !grid[i].editedFrom)
+            .filter((i) => grid[i].bee === bee && !keptBee(grid[i]))
             .sort((a, b) => cost(a) - cost(b));
           if (index !== undefined) {
             free.delete(index);

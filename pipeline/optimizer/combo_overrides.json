@@ -60,7 +60,7 @@
   "HC405": {
     "name": "Rock Star",
     "note": "Melody grants +25% Super-Crit Power + 50% chance to spawn a Shooting Star",
-    "traits": { "supercrit": 1.15, "pollen": 0.95 }
+    "traits": { "supercrit": 0.45, "pollen": 0.8 }
   },
   "HC415": {
     "name": "Red Faction",
@@ -74,8 +74,8 @@
   },
   "HC423": {
     "name": "Getting Revenge",
-    "note": "Requires off-color Bucko; kept modest so Red/White keep core mythics",
-    "traits": { "red": 0.35, "white": 0.35, "instant": 0.2, "blue": -4.0 }
+    "note": "+15% Red and White Pollen + 5% Unique Instant Conversion, and Bucko can wear a second Toy Drum",
+    "traits": { "red": 1.4, "white": 1.4, "instant": 0.3, "blue": -4.0 }
   },
   "HC425": {
     "name": "Anger Unmanagement",
@@ -84,17 +84,37 @@
   },
   "HC426": {
     "name": "The Furious",
-    "note": "Rage grants +1% Super Crit Chance per stack",
-    "traits": { "combat": 1.0, "supercrit": 1.85 }
+    "note": "Rage grants +1% Super Crit Chance per stack, about 3% pollen",
+    "traits": { "combat": 0.6, "supercrit": 0.5 }
   },
   "HC427": {
     "name": "Candlestack",
-    "note": "Bomb Combo grants +10% Flame Pollen per stack",
-    "traits": { "flame": 1.45 }
+    "note": "Bomb Combo grants +10% Flame Pollen per stack, but it is hard to keep up",
+    "traits": { "flame": 0.8 }
   },
   "HC471": {
     "name": "Frog's Farewell",
     "note": "+10% Bubble and Bomb Pollen, Frogs lob Blue Bomb+, and Gifted Frogs have only a 5% chance to lob Inspire",
     "traits": { "bubble": 0.5, "bomb": 0.7, "pollen": 0.25 }
+  },
+  "HC390": {
+    "name": "Forest Fire",
+    "note": "Only helps while Bear Morph is on, and Demon is a wasted slot",
+    "multiplier": 0.5
+  },
+  "HC438": {
+    "name": "The Kindlers",
+    "note": "Bloom Petals light about 1,700 flames in a boost",
+    "traits": { "flame": 0.95 }
+  },
+  "HC470": {
+    "name": "Pentamarks",
+    "note": "Most triangles spawn a Shooting Star, if you run to them",
+    "traits": { "pollen": 1.6, "marks": 0.4 }
+  },
+  "HC506": {
+    "name": "Fleeting Marks",
+    "note": "x1.1 to x1.3 pollen with 10 Vector Bees, less than nothing with 6",
+    "traits": { "marks": 2.0 }
   }
 }

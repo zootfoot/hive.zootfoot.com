@@ -77,7 +77,10 @@ test('an exported save imports unchanged', () => {
     hive: layout,
     review: { check: [1], guesses: [[], [{ bee: 'Tadpole', prob: 0.5 }]] },
     account: { tool: 'Dark Scythe' },
-    plan: { build: { layout }, working: null, done: [0] }
+    plan: { build: { layout }, working: null, done: [0] },
+    parked: { build: { layout }, working: layout, done: [] },
+    locks: [{ index: 1, bee: 'Tadpole', gifted: true, mutation: null, combo: null }],
+    picks: { want: ['HC1'], skip: [] }
   };
   const file = JSON.parse(JSON.stringify(save));
   assert.ok(isSave(file));
@@ -89,8 +92,21 @@ test('unusable saves are refused, and a broken plan does not take the hive with 
   assert.throws(() => readSave({ ...save, hive: [{ bee: 'constructor' }] }, bees));
   assert.throws(() => readSave({ ...save, hive: Array(51).fill({ bee: 'Spicy' }) }, bees));
   assert.throws(() => readSave({ ...save, version: 99 }, bees), /newer/);
-  const read = readSave({ ...save, plan: { build: {} }, review: { check: [0, 7], guesses: [null] } }, bees);
+  const read = readSave(
+    {
+      ...save,
+      plan: { build: {} },
+      parked: 'x',
+      review: { check: [0, 7], guesses: [null] },
+      locks: [{ index: 9, bee: 'Spicy' }, { index: 0, bee: 'Nope' }, null, { index: 0, bee: 'Spicy' }],
+      picks: { want: [1, 'HC1'], tidy: true }
+    },
+    bees
+  );
   assert.equal(read.plan, null);
+  assert.equal(read.parked, null);
+  assert.deepEqual(read.locks, [{ index: 0, bee: 'Spicy' }]);
+  assert.deepEqual(read.picks, { want: ['HC1'], skip: [], tidy: true });
   assert.equal(read.hive.length, 1);
   assert.deepEqual(read.review, { check: [0], guesses: [[]] });
 });

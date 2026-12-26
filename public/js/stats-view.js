@@ -23,7 +23,7 @@ function hiveSources(d) {
     out.push([
       'yours',
       'Your hive',
-      attachUserGear(beesOf(swap.hive), userGear, d.beequips.items),
+      attachUserGear(beesOf(swap.hive), userGear, d.beequips),
       matchCombos(swap.hive, d.combos),
       userGear,
       null

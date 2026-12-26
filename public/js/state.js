@@ -42,6 +42,9 @@ export const meta = {
   outlines: true,
   gear: true,
   assume: {},
+  locks: [], // see locks.js
+  picks: { want: [], skip: [] }, // combos turned on and off in Simple, and tidy for Prettify, see simple.js
+  parked: null, // the Advanced plan while Simple shows its own
   ticket: 0
 };
 
@@ -58,8 +61,12 @@ export const saves = browserSaves();
 // Tells save-menu.js that something in the save changed.
 export const changed = () => document.dispatchEvent(new CustomEvent('hivechange'));
 
-// Digital Bee, bloom and tuning (meta.assume) values the user set. Anything else follows the goal.
+// Digital Bee, bloom, buyGear and tuning (meta.assume) values the user set. Anything else follows the goal.
 const numbers = (values) => Object.fromEntries(Object.entries(values || {}).filter(([, v]) => Number.isFinite(v)));
-const { digital, tuning, ...amounts } = saves.save.settings.custom;
-export const custom = { ...(typeof digital === 'boolean' && { digital }), ...numbers(amounts) };
+const { digital, buyGear, tuning, ...amounts } = saves.save.settings.custom;
+export const custom = {
+  ...(typeof digital === 'boolean' && { digital }),
+  ...(typeof buyGear === 'boolean' && { buyGear }),
+  ...numbers(amounts)
+};
 meta.assume = numbers(tuning);

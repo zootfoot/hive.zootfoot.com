@@ -714,16 +714,19 @@ export function predictHive(build = {}, options = {}) {
     }
   }
 
+  // A coconut combo of 100 that never runs out, which takes friends or alts. From the wiki's update log.
+  const cocoCombo = isBoost && !rawOverride && Boolean(options.cocoCombo);
+  if (cocoCombo) for (const k of ['pollen', color + 'Pollen', 'beeAttackPct']) addStat(k, 50);
+
   // Parse active combo direct stat lines
   let comboConvertMult = 1;
-  let uniqueLeft = 1; // what each Unique Instant Conversion leaves for the next one
-  let comboSuperCritChance = 0;
-  let comboCritPowerPerRage = 0;
+  let comboPollenMult = 1;
+  let uniqueLeft = cocoCombo ? 0.25 : 1; // what each Unique Instant Conversion leaves for the next one
   let comboHpg = 0;
   let comboBalloonConvert = 0;
   for (const line of effects.split('\n')) {
     const m = line.match(
-      /([+-]\d+)% (Red |Blue |White )?(Pollen|Unique Instant Conversion|Unique Instant Red Conversion|Critical Power|Honey Per Goo|Hive Balloon Convert Rate|Mythic Bee Pollen)/
+      /^[^\w+-]*([+-]\d+)% (Red |Blue |White )?(Pollen|Unique Instant Conversion|Unique Instant Red Conversion|Critical Power|Honey Per Goo|Hive Balloon Convert Rate|Mythic Bee Pollen|Flame Pollen|Dark Flame Pollen|Bubble Pollen|Mark Ability Pollen)/
     );
     if (m) {
       const val = +m[1];
@@ -734,6 +737,9 @@ export function predictHive(build = {}, options = {}) {
         else if (kind.includes('Instant')) uniqueLeft *= 1 - val / 100;
         else if (kind === 'Critical Power') addStat('criticalPower', val);
         else if (kind === 'Honey Per Goo') comboHpg += val;
+        else if (kind.endsWith('Flame Pollen')) addStat('flamePollen', val);
+        else if (kind === 'Bubble Pollen') addStat('bubblePollen', val);
+        else if (kind === 'Mark Ability Pollen') addStat('markPollen', val);
         else if (kind === 'Hive Balloon Convert Rate') comboBalloonConvert += val;
       }
     }
@@ -741,9 +747,23 @@ export function predictHive(build = {}, options = {}) {
     if (xconv) comboConvertMult *= parseFloat(xconv[1]);
     const xbal = line.match(/x(1\.\d+) Hive Balloon Convert Rate/);
     if (xbal) comboBalloonConvert += Math.round((parseFloat(xbal[1]) - 1) * 100);
-    if (line.includes('Super Crit Chance per stack')) comboSuperCritChance += 0.01;
-    if (line.includes('Critical Power per stack')) comboCritPowerPerRage += 0.1;
+    const xpollen = line.match(/^x([\d.]+) (Red |Blue |White )?Pollen$/);
+    if (xpollen && (!xpollen[2] || xpollen[2].trim().toLowerCase() === color)) comboPollenMult *= +xpollen[1];
   }
+  // Combos that add to a buff, as in "Rage grants +10% Flame Pollen per stack".
+  const grants = [
+    ...effects.matchAll(
+      /(Haste|Rage|Melody|Baby Love|Bear Morph|Blue Boost|Color Boost)s? grants? (?:an additional )?(?:\+|x1\.)?(\d+)%? (.+?)(?: per stack)?$/gim
+    )
+  ].map(([, buff, value, what]) => ({ buff, value: value / 100, what }));
+  const granted = (b, ...what) => {
+    let sum = 0;
+    for (const g of grants) {
+      if (!what.includes(g.what)) continue;
+      sum += g.value * (g.buff === 'Color Boost' ? b['Red Boost'] + b['Blue Boost'] + b['White Boost'] : b[g.buff]);
+    }
+    return sum;
+  };
 
   const pct = (k) => (stats[k] || 0) / 100;
   const gearStats = parseGearStats(build.gear, color);
@@ -827,19 +847,17 @@ export function predictHive(build = {}, options = {}) {
     if (layout.length && GIFTED_ABILITIES[name]) {
       count -= layout.filter((b) => b.gifted === false && b.bee === GIFTED_ABILITIES[name]).length;
     }
-    if (name === 'Focus' && effects.includes('+1 Max Focus')) max++;
-    if (name === 'Red Boost' && (effects.includes('+1 Max Color') || effects.includes('+1 Max Red Boost'))) max++;
-    if (name === 'Blue Boost' && (effects.includes('+1 Max Color') || effects.includes('+1 Max Blue Boost'))) max++;
-    const longer = effects.match(new RegExp(`\\+(\\d+)% ${name} Duration`));
-    const durMult = 1 + Number(longer?.[1] ?? 0) / 100;
+    const buff = name.endsWith(' Boost') ? `(?:${name}|Color Boost)` : name;
+    for (const [, more] of effects.matchAll(new RegExp(`\\+(\\d+) Max ${buff}`, 'g'))) max += +more;
+    let durMult = 1;
+    for (const [, percent, times] of effects.matchAll(new RegExp(`(?:([+-]\\d+)%|x([\\d.]+)) ${buff} Duration`, 'gi')))
+      durMult *= times ? +times : 1 + percent / 100;
     const mark = name === 'Pollen Mark' || name === 'Honey Mark';
     let markDur = 1;
     if (mark) {
       const giftedVector = layout.some((b) => b.bee === 'Vector' && b.gifted !== false) ? 0.15 : 0;
-      const comboDur = effects.match(new RegExp(`x([\\d.]+) ${name} Duration`));
-      markDur = (1 + gearStats.md / 100 + giftedVector) * Number(comboDur?.[1] ?? 1);
+      markDur = (1 + gearStats.md / 100 + giftedVector) * durMult;
       if (count) duration += ((1 + 0.05 * level) * Math.min(count, n(BIG_MARKS[name]))) / count;
-      max += Number(effects.match(new RegExp(`\\+(\\d+) Max ${name} Stacks`))?.[1] ?? 0);
     }
     return {
       name,
@@ -971,6 +989,8 @@ export function predictHive(build = {}, options = {}) {
     effectiveAmuletMult *
     badgePollenMult *
     gearPollenMult *
+    comboPollenMult *
+    (cocoCombo ? 1.5 : 1) *
     times('pollenMult') *
     times(color + 'PollenMult');
 
@@ -989,11 +1009,9 @@ export function predictHive(build = {}, options = {}) {
   );
 
   const melodyCapacity = effects.includes('Melody grants +25% Capacity');
-  const babyInstant = effects.includes('Baby Love grants +25% Unique Instant Conversion');
   const bearInspire = effects.includes('Bear Morph lobs Inspire');
-  const bearInstant = effects.includes('Bear Morphs grant +50% Unique Instant Conversion');
   const melodyInspire = effects.includes('Melody lobs Inspire');
-  const tabbyInspire = effects.includes('Tabby Love lobs Inspire') || effects.includes('Scratch lobs Inspire');
+  const tabbyInspire = /Tabby Love lobs \d* ?Inspire/.test(effects) || effects.includes('Scratch lobs Inspire');
 
   const hasBloomPetals =
     !rawOverride && isBoost && !isEarly && (num(blooms.perMinute) > 0 || options.bloomPetals !== false);
@@ -1116,9 +1134,10 @@ export function predictHive(build = {}, options = {}) {
     const basePickup = num(build.pickup, isBoost ? 0.9 : mode === 'ai' ? 0.6 : 0.7);
     // How well you run to targets and marks. AI gather is measured from red Revolution reports, the others are guesses.
     const targetHits = isBoost ? 0.95 : mode === 'ai' ? 0.9 : 0.3;
-    const inMark = isBoost ? 0.8 : mode === 'ai' ? 0.5 : 0.35;
+    const inMark = Math.max(0.05, clamp(num(options.markCoverage, isBoost ? 0.8 : mode === 'ai' ? 0.5 : 0.35)));
     const atlBonus = rawOverride ? 1 : 1 + (gearStats.atl + (stats.abilityLifespan || 0)) / 180;
-    const pickup = clamp(basePickup * atlBonus * (scale === 1 ? 1 : scale < 1 ? 0.9 : 1.05));
+    const lying = effects.includes('x0.5 Ability Token Lifespan') ? 0.5 : 1; // how long tokens stay
+    const pickup = 1 - (1 - clamp(basePickup * atlBonus * (scale === 1 ? 1 : scale < 1 ? 0.9 : 1.05))) ** lying;
     // Fitted to how long buffs last in two videos and six macro reports. Twice the time on the ground is two chances.
     const longPickup = 1 - (1 - pickup) ** 2;
     const convMult = (1 + pct('convertRate')) * (1 + pct('convertRateMult')) * times('convertRateMult');
@@ -1126,7 +1145,9 @@ export function predictHive(build = {}, options = {}) {
 
     // The same sources with the tokens you pick up. What depends on a buff is added up every second.
     const abilityPollen = 1 + pct('abilityPollen') + gearStats.bap / 100;
-    const burning = flames + pickup * infernos * infernoFlames;
+    // The Kindlers light about 1,700 flames in a boost of 42 minutes, by a guide video.
+    const kindled = hasBloomPetals && effects.includes('chance to spawn a Flame on the field') ? 0.67 : 0;
+    const burning = flames + pickup * infernos * infernoFlames + kindled;
     const popped = pickup * (blown + pickup * frogBubbles);
     // A stack a bomb, gone 5 seconds after the last one.
     const bombCombo = 1 + 0.25 * Math.min(10, Math.exp(5 * pickup * bombs) - 1);
@@ -1181,7 +1202,8 @@ export function predictHive(build = {}, options = {}) {
       sawPart = 0;
     function flow(b, honeySurges, pollenSurges, heat, alwaysCrit, scorching, sawing) {
       if (rawOverride) return 1;
-      const marksHere = b['Pollen Mark'] + b['Honey Mark'];
+      // More stacks for you don't put more marks in a triangle.
+      const marksHere = Math.min(3, b['Pollen Mark']) + Math.min(3, b['Honey Mark']);
       const triangulated = triangles * (1 + 0.5 * marksHere) * (color === 'white' && b['Pollen Mark'] ? 2 : 1);
       const duped = b.Glitch ? fieldDupes * dupedPollen : hiveDupes;
       const beamed = beams * (color === 'white' && photonGifted ? 1.5 : 1);
@@ -1193,7 +1215,8 @@ export function predictHive(build = {}, options = {}) {
         triangulated +
         surges * (pollenSurges + honeySurges) +
         tornados * tornadoSeconds[b.Haste];
-      const burned = burning * flame * (b['Flame Fuel'] ? 1.5 : 1);
+      const burned =
+        burning * flame * (b['Flame Fuel'] ? 1.5 : 1) * (1 + granted(b, 'Flame Pollen') / (1 + pct('flamePollen')));
       const sawed = sawing ? sawPollen : 0;
       const stamped = b.Glitch ? smiles : 0;
       const bombsHere =
@@ -1236,9 +1259,10 @@ export function predictHive(build = {}, options = {}) {
       for (let i = 0; i < s.count; i++)
         events.push({ name, interval, duration, mark, long, boost, next: random() * interval });
     }
+    const lasts = Object.fromEntries(sources.map((s) => [s.name, s.duration]));
     const buffNames = Object.keys(buffs);
     // Only the buffs this hive can get are worth following. Target Practice gives three without a bee of their own.
-    const canGet = new Set(['Precision', 'Rage', 'Focus', 'Red Boost', ...events.map((e) => e.name)]);
+    const canGet = new Set(['Precision', 'Rage', 'Focus', 'Red Boost', 'Haste', ...events.map((e) => e.name)]);
     const followed = buffNames.filter((k) => canGet.has(k));
     const counted = followed.filter((k) => k in covered);
     const lasting = followed.filter((k) => !marks[k]);
@@ -1278,8 +1302,26 @@ export function predictHive(build = {}, options = {}) {
     const surging = (k) => {
       let count = 0;
       for (const mark of marks[k]) if (mark.surges < 5) count++;
-      return Math.min(limits[k], count);
+      return Math.min(3, count);
     };
+    // Shooting stars a second, and how many you get to. (guess) They fall fast and anywhere, so most are missed.
+    const reach = isBoost ? 0.4 : 0.1;
+    const wishes = darkScythe && effects.includes('Dark Flames have a 5% chance') ? 0.05 * burning : 0;
+    const triangleStars = effects.includes('in a Triangulate spawns a Shooting Star')
+      ? pickup * n('Vector') * every(20, 10, 1 / 3)
+      : 0;
+    const lionStars = effects.includes('Lion Bees have a 10%') ? 0.1 * n('Lion') * visits('Lion') : 0;
+    // (guess) coconuts you catch a second
+    const coconuts = cocoCombo ? 0.5 : isBoost && !rawOverride ? 0.05 : 0;
+    const coconutStars = effects.includes('Catching a Coconut has a 50%') ? 0.5 * coconuts : 0;
+    const melodyStars = +(effects.match(/Melody has a (\d+)% chance to spawn a Shooting Star/)?.[1] ?? 0) / 100;
+    const inspireStars = effects.includes('Inspire has a 25% chance to spawn') ? 0.25 : 0;
+    // You catch an Inspire in one of four gathers of a Basic Bee, by a video where 25 of them brought 40 in 40 seconds.
+    // That was before the lobs became smaller.
+    const young = effects.includes('Gifted Basic Bees with Ability Rate Mutations lob Inspire')
+      ? 0.19 * visits('Basic') * layout.filter((b) => b.bee === 'Basic' && b.mutation === 'Ability Rate').length
+      : 0;
+    const inspireSeconds = effects.includes('x0.75 Inspire Duration') ? 3.75 : 5;
 
     // The parts of each second that don't depend on a buff.
     const lit = rawOverride ? 0 : burning * 4 * times('flameTimeMult');
@@ -1343,8 +1385,8 @@ export function predictHive(build = {}, options = {}) {
           // Each of the 3 targets you run over gives Focus, the others Red Boost, and all 3 a stack of Precision.
           let hits = 0;
           for (let i = 0; i < 3; i++) if (random() < targetHits) hits++;
-          if (hits) grant('Focus', t + 20, hits);
-          if (hits < 3) grant('Red Boost', t + 15, 3 - hits);
+          if (hits) grant('Focus', t + lasts.Focus, hits);
+          if (hits < 3) grant('Red Boost', t + lasts['Red Boost'], 3 - hits);
           else grant('Precision', t + 60);
           boosts += 3 - hits;
           continue;
@@ -1364,6 +1406,7 @@ export function predictHive(build = {}, options = {}) {
         if (k === 'Inferno' && effects.includes('Inferno lobs Rage')) grant('Rage', t + 45);
         if (k === 'Bear Morph' && bearInspire) gain++;
         if (k === 'Melody' && melodyInspire) gain++;
+        if (k === 'Melody' && melodyStars && random() < melodyStars * reach) caught++;
       }
       if (tabbyInspire && gathering && n('Tabby') && t % 45 === 15 && random() < pickup) gain++;
 
@@ -1393,9 +1436,16 @@ export function predictHive(build = {}, options = {}) {
       }
       gain += caught;
       caught = 0;
+      if (gathering && coconuts && random() < coconuts) grant('Haste', t + lasts.Haste);
+      const inTriangles = (marks['Pollen Mark'].length + marks['Honey Mark'].length) / inMark >= 5 ? triangleStars : 0;
+      const falling = reach * (wishes + inTriangles + lionStars + coconutStars);
+      // (guess) Running to a star takes 5 seconds, in which you miss the others.
+      if (gathering && falling && random() < falling / (1 + 5 * falling)) caught++;
+      if (gathering && young && random() < young) gain++;
       if (gain) {
         inspire = Math.min(50, inspire + gain);
-        until = t + 5;
+        until = t + inspireSeconds;
+        if (inspireStars) for (let i = 0; i < gain; i++) if (random() < inspireStars * reach) caught++;
       }
       peak = Math.max(peak, 1 + inspire);
       total += 1 + inspire;
@@ -1449,7 +1499,7 @@ export function predictHive(build = {}, options = {}) {
       const saw = star('Star Saw', isBoost || rawOverride ? 1 : 0, 55, 30, 0, t);
       // Its stars fall for a few seconds, and each one you catch is an Inspire.
       const shower = star('Star Shower', boosts + marked, 40, 5, 30, t);
-      if (shower) caught = random() < pickup ? 2 : 0;
+      if (shower && random() < pickup) caught += 2;
 
       // Every flame a Dark Scythe turns dark adds a stack. Swinging at one keeps it burning, so you only lose them by leaving.
       if (darkScythe) darkHeat = Math.min(100, darkHeat + burning);
@@ -1457,7 +1507,7 @@ export function predictHive(build = {}, options = {}) {
       const crit = clamp(baseCrit + 0.03 * b.Focus + (assumedEndgamePassives ? 0.08 : 0));
       const power = Math.max(
         1,
-        basePower + b.Melody + comboCritPowerPerRage * b.Rage + (assumedEndgamePassives ? 0.5 : 0)
+        basePower + b.Melody + granted(b, 'Critical Power') + (assumedEndgamePassives ? 0.5 : 0)
       );
       const hasSuperCrit = !rawOverride;
       const superCritChance = hasSuperCrit
@@ -1465,11 +1515,13 @@ export function predictHive(build = {}, options = {}) {
             0.02 * b.Precision +
               superChance +
               gearStats.scc / 100 +
-              comboSuperCritChance * b.Rage +
+              granted(b, 'Super Crit Chance') +
               (isBoost ? 0.06 : 0)
           )
         : 0;
-      const superCritPower = hasSuperCrit ? Math.max(1.5, superPower * (1 + 0.05 * darkHeat)) : 1;
+      const superCritPower = hasSuperCrit
+        ? Math.max(1.5, (superPower + granted(b, 'Super-Crit Power')) * (1 + 0.05 * darkHeat))
+        : 1;
       const critMult = 1 + crit * (power - 1) + crit * superCritChance * (power * superCritPower - power);
 
       const superPart = 1 + superCritChance * (superCritPower - 1);
@@ -1515,7 +1567,8 @@ export function predictHive(build = {}, options = {}) {
           (1 + b['Baby Love']) *
           (1 + b['Bear Morph']) *
           critMult *
-          (1 + 0.2 * boostStacks) *
+          (1 + 0.2 * boostStacks + (granted(b, 'Pollen of their color') && 0.1 * boostStacks)) *
+          (1 + granted(b, 'Pollen')) *
           (1 + (synced ? 0.1 : 0)) *
           (1 + 0.015 * b.Haste) *
           pollination *
@@ -1526,12 +1579,7 @@ export function predictHive(build = {}, options = {}) {
           bloomPetalPollenMult
       );
 
-      const unique =
-        1 -
-        uniqueLeft *
-          (1 - (babyInstant ? 0.25 * b['Baby Love'] : 0)) *
-          (1 - (bearInstant && b['Bear Morph'] ? 0.5 : 0)) *
-          (1 - bloomPetalUic);
+      const unique = 1 - uniqueLeft * (1 - granted(b, 'Unique Instant Conversion')) * (1 - bloomPetalUic);
       const ordinary = clamp(
         0.1 +
           instantConversion +

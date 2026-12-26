@@ -1,4 +1,5 @@
 import { HiveStats } from '../stats.js';
+import { padlock } from '../ui.js';
 import { button, card, h } from './elements.js';
 
 const { ROLL_STATS, ROLL_ABILITIES, splitRoll, joinRoll } = HiveStats;
@@ -157,7 +158,7 @@ function editBeequip(ctx, index = -1) {
         paint();
       }),
       button('Save beequip', () => {
-        const entry = { item, roll: joinRoll(draft), grants: [...draft.abilities], high: 0 };
+        const entry = { item, roll: joinRoll(draft), grants: [...draft.abilities], high: 0, keep: current?.keep };
         if (current) ctx.state.beequips[index] = entry;
         else ctx.state.beequips.push(entry);
         dialog.close();
@@ -209,7 +210,18 @@ export function beequipCard(ctx) {
       ctx.state.beequips.splice(i, 1);
       ctx.commit();
     };
-    row.append(edit, remove);
+    // Without new beequips the plan keeps all of them anyway.
+    const keep = h('button', 'btn px-1.5 [.keep-all_&]:hidden ' + (g.keep ? 'text-amber-300' : 'text-stone-400'));
+    keep.type = 'button';
+    keep.innerHTML = padlock(g.keep);
+    keep.title = g.keep ? 'Let the plan replace it' : 'Keep it in every plan';
+    keep.setAttribute('aria-label', keep.title + ': ' + g.item);
+    keep.setAttribute('aria-pressed', String(Boolean(g.keep)));
+    keep.onclick = () => {
+      g.keep = !g.keep;
+      ctx.commit();
+    };
+    row.append(edit, keep, remove);
     list.append(row);
   });
   const add = h('button', 'btn w-full', 'Add beequip');

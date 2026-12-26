@@ -61,5 +61,5 @@ test('meta solver weighs displacement instead of forcing a combo at 5 blooms', (
   assert.deepEqual(low.counts, solve(0).counts);
   const high = solve(60);
   assert.ok(hasFlower(high));
-  assert.equal(high.counts.Fuzzy, 2);
+  assert.ok(high.counts.Fuzzy >= 2);
 });

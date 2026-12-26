@@ -85,6 +85,13 @@
             </div>
             <form id="metaForm" class="space-y-3" autocomplete="off">
               <div class="cluster">
+                <fieldset id="viewMode">
+                  <legend class="sr-only">View</legend>
+                  <div class="seg">
+                    <label><input type="radio" name="view" value="simple" checked class="sr-only" />Simple</label>
+                    <label><input type="radio" name="view" value="advanced" class="sr-only" />Advanced</label>
+                  </div>
+                </fieldset>
                 <div id="scanPanel">
                   <section class="space-y-3">
                     <label
@@ -143,6 +150,9 @@
                           ><input id="editGifted" type="checkbox" class="size-4 accent-amber-400" />Gifted</label
                         >
                       </div>
+                      <label class="flex items-center gap-2 text-sm text-stone-300"
+                        ><input id="editLock" type="checkbox" class="size-4 accent-amber-400" />Keep in this slot</label
+                      >
                     </div>
                   </section>
                 </div>
@@ -156,7 +166,7 @@
                   </div>
                 </fieldset>
 
-                <div class="grid grid-cols-2">
+                <div class="advanced grid grid-cols-2">
                   <label class="label"
                     >Hive slots<input id="size" type="number" min="1" max="50" required value="50" class="input"
                   /></label>
@@ -178,7 +188,7 @@
                       value="25"
                       class="input"
                   /></label>
-                  <label class="label"
+                  <label class="label advanced"
                     ><img src="img/royal-jelly.png" alt="" width="18" height="18" class="mr-1" />Max replacements<input
                       title="Zero keeps your current bees. New mutations on them don't count."
                       id="maxChanges"
@@ -190,7 +200,11 @@
                       class="input"
                   /></label>
                 </div>
-                <details class="space-y-3">
+                <p id="lockLine" class="flex justify-between text-sm text-stone-300" hidden>
+                  <span id="lockCount"></span>
+                  <button id="unlockAll" type="button" class="text-stone-400 hover:text-stone-100">Unlock all</button>
+                </p>
+                <details class="advanced space-y-3">
                   <summary class="text-sm font-medium text-stone-300">Limits by rarity</summary>
                   <div class="limits rarities">
                     <label class="label"
@@ -241,7 +255,7 @@
                   </div>
                 </details>
               </div>
-              <div class="cluster">
+              <div class="advanced cluster">
                 <h3>Beequips</h3>
                 <div class="grid grid-cols-2">
                   <label class="label"
@@ -259,13 +273,18 @@
                     (signs)<input id="budget" type="number" min="0" step="any" required value="1000" class="input"
                   /></label>
                 </div>
+                <label
+                  class="flex items-center gap-2 text-sm text-stone-300"
+                  title="Off: the plan only uses the beequips listed under Beequips"
+                  ><input id="buyGear" type="checkbox" class="size-4 accent-amber-400" checked />Buy new beequips</label
+                >
               </div>
-              <div class="rail-actions">
+              <div class="advanced rail-actions">
                 <p id="stalePlan" role="status" class="mb-2 text-center text-xs text-amber-300 empty:hidden"></p>
                 <button id="runBuild" class="btn primary w-full" type="submit">Optimize</button>
               </div>
             </form>
-            <div id="accountBox">
+            <div id="accountBox" class="advanced">
               <div id="account">
                 <details class="space-y-3">
                   <summary class="text-sm font-medium text-stone-300 hover:text-white">Equipment</summary>
@@ -357,9 +376,16 @@
                 <button type="button" id="planShown" aria-pressed="true">Plan</button>
               </div>
               <button id="outlineToggle" class="btn ml-auto" aria-pressed="true">Combos</button>
-              <button id="gearToggle" class="btn" aria-pressed="true">Gear</button>
+              <button id="gearToggle" class="advanced btn" aria-pressed="true">Gear</button>
+              <button
+                id="prettify"
+                class="btn"
+                title="Combos at the top and the same bees together, however many Slot-Swappers that takes"
+              >
+                Prettify
+              </button>
               <button id="undo" class="btn" hidden>Undo</button>
-              <button id="editMode" class="btn primary">
+              <button id="editMode" class="advanced btn primary">
                 <svg
                   viewBox="0 0 24 24"
                   class="size-4"
@@ -386,8 +412,11 @@
               <label class="flex items-center gap-2 pb-2 text-sm text-stone-300"
                 ><input id="metaEditGifted" type="checkbox" class="size-4 accent-amber-400" />Gifted</label
               >
+              <label class="col-span-full flex items-center gap-2 text-sm text-stone-300"
+                ><input id="metaEditLock" type="checkbox" class="size-4 accent-amber-400" />Keep in this slot</label
+              >
             </div>
-            <div class="flex flex-wrap justify-center gap-2">
+            <div class="advanced flex flex-wrap justify-center gap-2">
               <button id="export" type="button" class="btn" disabled>Export plan</button>
             </div>
           </div>
@@ -440,18 +469,26 @@
           </div>
         </section>
         <aside id="buildAnalysis" class="min-w-0 space-y-4">
-          <div id="estimate" class="card"></div>
-          <section id="swapDetails" class="card space-y-4" hidden>
+          <section class="simple card space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-medium">Combos</h2>
+              <button id="resetPicks" type="button" class="btn py-1" hidden>Use the best ones</button>
+            </div>
+            <p id="pickNote" role="status" class="text-sm text-amber-300 empty:hidden"></p>
+            <ul id="picks" class="space-y-2"></ul>
+          </section>
+          <div id="estimate" class="advanced card"></div>
+          <section id="swapDetails" class="advanced card space-y-4" hidden>
             <h2 class="font-medium">Hive inspector</h2>
             <div class="metrics" id="swapMetrics"></div>
             <h2 id="comboTitle" class="font-semibold">Combos</h2>
             <ul id="combos" class="space-y-3"></ul>
           </section>
-          <details class="card" id="accountView">
+          <details class="advanced card" id="accountView">
             <summary class="font-medium">Hive stats</summary>
             <div id="hiveStats" class="mt-3 space-y-4"></div>
           </details>
-          <section class="card space-y-3" id="inspectorPanel">
+          <section class="advanced card space-y-3" id="inspectorPanel">
             <div class="flex justify-between">
               <h2 class="font-medium">Build inspector</h2>
               <span id="score" class="font-mono text-xs text-stone-400"></span>

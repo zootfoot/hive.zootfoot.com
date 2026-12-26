@@ -1,11 +1,14 @@
 // Named saves kept in this browser, and the file format they share with Import and Export.
 //
-// { version, name, hive, review, account, settings: { form, custom }, plan }
+// { version, name, hive, review, account, settings: { form, custom }, plan, parked, locks, picks }
 //   hive      the uploaded hive, or null
 //   review    slots the scanner was unsure about, and its guesses
 //   account   see account/saved.js
 //   settings  the sidebar form, and the Digital Bee, bloom and tuning values the user set
 //   plan      see planState in plan.js, or null
+//   parked    the Advanced plan, while Simple shows its own
+//   locks     see locks.js
+//   picks     combos turned on and off in Simple, and whether Prettify is on
 const VERSION = 1;
 const PREFIX = 'hive-planner.save.';
 const ACTIVE = 'hive-planner.active';
@@ -18,7 +21,10 @@ export const blankSave = (name) => ({
   review: null,
   account: null,
   settings: { form: {}, custom: {} },
-  plan: null
+  plan: null,
+  parked: null,
+  locks: [],
+  picks: { want: [], skip: [] }
 });
 
 const parse = (text) => {
@@ -130,7 +136,10 @@ export function readSave(raw, bees) {
   if (raw.version > VERSION) throw Error('That file is from a newer version of the planner. Reload the page first.');
   if (raw.hive && !isLayout(raw.hive, bees, true))
     throw Error('The hive in that save has bees the planner does not know.');
-  const { hive, review, plan } = raw;
+  const { hive, review, plan, parked, locks, picks } = raw;
+  const readPlan = (p) => (isLayout(p?.build?.layout, bees) && (!p.working || isLayout(p.working, bees)) ? p : null);
+  const size = (hive || plan?.working || parked?.working)?.length;
+  const ids = (list) => (Array.isArray(list) ? list.filter((id) => typeof id === 'string') : []);
   return {
     version: VERSION,
     name: String(raw.name || 'Imported hive').slice(0, MAX_NAME),
@@ -144,7 +153,12 @@ export function readSave(raw, bees) {
         : null,
     account: isObject(raw.account) ? raw.account : null,
     settings: { form: { ...raw.settings?.form }, custom: { ...raw.settings?.custom } },
-    plan: isLayout(plan?.build?.layout, bees) && (!plan.working || isLayout(plan.working, bees)) ? plan : null
+    plan: readPlan(plan),
+    parked: readPlan(parked),
+    locks: Array.isArray(locks)
+      ? locks.filter((l) => Number.isInteger(l?.index) && l.index >= 0 && l.index < size && Object.hasOwn(bees, l.bee))
+      : [],
+    picks: { want: ids(picks?.want), skip: ids(picks?.skip), ...(picks?.tidy === true && { tidy: true }) }
   };
 }
 

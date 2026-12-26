@@ -5,7 +5,7 @@ import { attachUserGear } from './solver.js';
 import { HiveStats } from './stats.js';
 import { beesOf, changed, countOf, data, DRIVES, meta, statsView, swap } from './state.js';
 import { matchCombos } from './swaps.js';
-import { $, bloomSettings, el, LABELS, metrics, pct, playstyle, short } from './ui.js';
+import { $, bloomSettings, el, isSimple, LABELS, metrics, pct, playstyle, short } from './ui.js';
 
 const ASSUMPTIONS = [
   ['pollenPerSecond', 'Pollen per second'],
@@ -15,8 +15,10 @@ const ASSUMPTIONS = [
   ['travelSeconds', 'Seconds to hive'],
   ['balloonBlessing', 'Balloon Blessing'],
   ['winds', 'Winds'],
-  ['nectars', 'Nectars %']
+  ['nectars', 'Nectars %'],
+  ['markCoverage', 'Marks you stand in %']
 ];
+const PERCENT = ['nectars', 'markCoverage'];
 
 export function statsFor(layout, active, gear, level, d) {
   const acc = account.read();
@@ -44,7 +46,8 @@ export function accountOptions() {
   const o = { amulets: acc.amulets, alts: acc.alts, badges: acc.badges, equipment: acc.equipment };
   if (acc.tool) o.tool = acc.tool;
   for (const [k] of ASSUMPTIONS)
-    if (meta.assume[k] !== undefined) o[k] = k === 'nectars' ? meta.assume[k] / 100 : meta.assume[k];
+    if (meta.assume[k] !== undefined) o[k] = PERCENT.includes(k) ? meta.assume[k] / 100 : meta.assume[k];
+  if (meta.assume.cocoCombo) o.cocoCombo = true;
   return o;
 }
 
@@ -58,13 +61,14 @@ export const tooClose = (a, b) =>
   (2 * Math.abs(a.hourly - b.hourly)) / (a.hourly + b.hourly) < Math.max(0.05, 2 * Math.hypot(a.noise, b.noise));
 
 export async function renderEstimate() {
+  if (isSimple()) return;
   const d = await data;
   await accountReady;
   let b = meta.build;
   const scanned = !$('swapView').hidden;
   const userGear = account.read().beequips || [];
   if (scanned) {
-    const layout = attachUserGear(beesOf(swap.hive), userGear, d.beequips.items);
+    const layout = attachUserGear(beesOf(swap.hive), userGear, d.beequips);
     b = layout.length && {
       layout,
       blooms: bloomSettings(),
@@ -156,7 +160,7 @@ export async function renderEstimate() {
     const now = forecast({
       ...b,
       counts: countOf(swap.hive),
-      layout: attachUserGear(swap.hive, userGear, d.beequips.items),
+      layout: attachUserGear(swap.hive, userGear, d.beequips),
       active: matchCombos(swap.hive, d.combos),
       gear: userGear
     });
@@ -220,9 +224,28 @@ export function renderTuning(st, sim) {
     travelSeconds: b.mode === 'boost' ? '8' : '60',
     winds: b.mode === 'boost' ? '10' : '0',
     nectars: String(100 * expected.nectars),
+    markCoverage: { boost: '80', ai: '50' }[b.mode] || '35',
     balloonBlessing: String(expected.blessing),
     pollenPerSecond: 'Auto'
   };
+  const refresh = () => {
+    changed();
+    if (meta.build || swap.hive) renderEstimate();
+    else renderTuning();
+  };
+  if (b.mode === 'boost') {
+    const l = el(p, 'label', 'flex items-center gap-2 text-sm text-stone-300');
+    const box = el(l, 'input', 'size-4 accent-amber-400');
+    box.type = 'checkbox';
+    box.checked = Boolean(meta.assume.cocoCombo);
+    l.append('Max Coconut Combo');
+    l.title = 'You or a friend keep Coconut Combo at its maximum for the whole boost';
+    box.onchange = () => {
+      if (box.checked) meta.assume.cocoCombo = 1;
+      else delete meta.assume.cocoCombo;
+      refresh();
+    };
+  }
   const grid = el(p, 'div', 'grid grid-cols-2 gap-3');
   for (const [k, label] of ASSUMPTIONS) {
     const l = el(grid, 'label', 'label', label);
@@ -237,18 +260,14 @@ export function renderTuning(st, sim) {
     input.onchange = () => {
       if (input.value === '') delete meta.assume[k];
       else meta.assume[k] = Math.max(0, +input.value);
-      changed();
-      if (meta.build || swap.hive) renderEstimate();
-      else renderTuning();
+      refresh();
     };
   }
   const reset = el(p, 'button', 'btn mt-3', 'Use the defaults');
   reset.type = 'button';
   reset.onclick = () => {
     meta.assume = {};
-    changed();
-    if (meta.build || swap.hive) renderEstimate();
-    else renderTuning();
+    refresh();
   };
 }
 

@@ -3,7 +3,8 @@ import { comboItem } from './combo-item.js';
 import { detectHiveInBrowser } from './detector.js';
 import { renderEstimate } from './estimate.js';
 import { Hive } from './hive.js';
-import { emptyHive, plannerReady, profileChanged, showStale, syncWorkspace } from './plan.js';
+import { dropLocks, lockButton, lockedSlots, setLock } from './locks.js';
+import { emptyHive, forgetHive, plannerReady, profileChanged, showStale, syncWorkspace } from './plan.js';
 import { goalScores, inferHiveGoal } from './solver.js';
 import { beesOf, data, meta, statsView, swap } from './state.js';
 import { renderHiveStats } from './stats-view.js';
@@ -44,6 +45,7 @@ export async function setHive(layout, scanResult = null) {
 // scanResult has no dataUrl when it comes from a save, because screenshots aren't kept.
 export function openHive(hive, scanResult) {
   const screenshot = scanResult?.dataUrl;
+  forgetHive();
   meta.working = null;
   meta.done = new Set();
   swap.hive = hive;
@@ -196,7 +198,7 @@ $('scanCanvas').onpointerup = $('scanCanvas').onpointercancel = () => {
 };
 $('rescan').onclick = () => swap.scan && scan(swap.scan.dataUrl, swap.scan.corners);
 
-function review() {
+export function review() {
   swap.planned = false;
   statsView.source = 'yours';
   syncWorkspace(true);
@@ -249,13 +251,19 @@ export async function openEditor(i, e, scroll = true) {
   if (e?.type === 'keydown') $('editBee').focus({ preventScroll: true });
   if (scroll) $('editor').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
+// Edits to a plan were for the hive as it was.
+function forgetEdits() {
+  meta.working = null;
+  if (meta.parked) meta.parked = { ...meta.parked, working: null };
+}
 // Every edit to the uploaded hive goes through here so it can be undone.
 function changeHive(edit) {
   const { hive, scan } = swap;
   swap.history.push({ hive, check: new Set(scan?.check), guesses: [...(scan?.guesses || [])] });
   swap.hive = structuredClone(hive);
-  meta.working = null;
+  forgetEdits();
   edit(swap.hive);
+  dropLocks(hive, swap.hive);
   return render();
 }
 export function setSlot(i, { bee, gifted, mutation }) {
@@ -285,6 +293,10 @@ function saveEdit() {
   });
 }
 $('editBee').onchange = $('editGifted').onchange = $('editMutation').onchange = saveEdit;
+$('editLock').onchange = () => setLock(swap.hive, [swap.editing], $('editLock').checked);
+document.addEventListener('lockschange', () => {
+  if (!$('swapView').hidden) render();
+});
 function closeEditor() {
   swap.editing = null;
   $('editor').hidden = true;
@@ -297,8 +309,9 @@ $('scanEdit').onclick = () => {
 };
 $('scanUndo').onclick = () => {
   const { hive, check, guesses } = swap.history.pop();
+  dropLocks(swap.hive, hive);
   swap.hive = hive;
-  meta.working = null;
+  forgetEdits();
   if (swap.scan) Object.assign(swap.scan, { check, guesses });
   closeEditor();
 };
@@ -322,10 +335,15 @@ async function render() {
   Hive.renderHive(svg, swap.hive, {
     active,
     marks,
+    locked: lockedSlots(swap.hive),
     outlines: $('scanOutlines').getAttribute('aria-pressed') === 'true',
     onPick: openEditor
   });
-  if (swap.editing != null) Hive.focus(svg, [swap.editing]);
+  if (swap.editing != null) {
+    Hive.focus(svg, [swap.editing]);
+    $('editLock').checked = lockedSlots(swap.hive).has(swap.editing);
+    $('editLock').disabled = !swap.hive[swap.editing].bee;
+  }
 
   // Slots to check
   const check = [...(swap.scan?.check || [])];
@@ -336,7 +354,10 @@ async function render() {
     const b = el(slots, 'button', 'btn py-1');
     b.type = 'button';
     beeChip(b, d, swap.hive[i], i);
-    b.onclick = () => openEditor(i);
+    b.onclick = () => {
+      syncWorkspace(true);
+      openEditor(i);
+    };
   }
 
   const combos = $('combos');
@@ -345,7 +366,9 @@ async function render() {
   const weights = goalScores(d.scores, $('profile').value, playstyle.value).combos;
   for (const c of active) {
     const li = comboItem(combos, d, c, () => Hive.focus(svg, c.cells, [c.id]));
-    const rm = el(li.querySelector('div > div'), 'button', 'btn ml-auto py-0.5 text-xs', 'Remove');
+    const head = li.querySelector('div > div');
+    lockButton(head, swap.hive, c);
+    const rm = el(head, 'button', 'btn py-0.5 text-xs', 'Remove');
     rm.type = 'button';
     rm.onclick = (e) => {
       e.stopPropagation();

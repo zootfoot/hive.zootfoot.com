@@ -12,20 +12,6 @@ const CANON_PAD = 40.0;
 const CANON_W = Math.round(8 * CANON_R + 2 * CANON_PAD); // 480
 const CANON_H = Math.round(10.5 * CANON_PITCH + 2 * CANON_PAD); // 989
 
-const EPIC_BEES = new Set([
-  'Bubble',
-  'Bucko',
-  'Commander',
-  'Demo',
-  'Exhausted',
-  'Fire',
-  'Frosty',
-  'Honey',
-  'Rage',
-  'Riley',
-  'Shocked'
-]);
-
 function canonCenter(c, r) {
   return [
     CANON_PAD + CANON_R + 1.5 * CANON_R * (c - 1),
@@ -795,31 +781,6 @@ function extract50CropsRGB(rgba, W, H, M, shiftX = 0, shiftY = 0) {
   return crops;
 }
 
-function detectGiftedRim(cropsRgb, idx, beeName, cnnProb) {
-  const S = 64,
-    r = S * 0.47,
-    ap = Math.sqrt(3) * 0.5 * r;
-  const base = idx * S * S * 3;
-  let hits = 0,
-    total = 0;
-  for (let py = 0; py < S; py++) {
-    const yy = py - (S - 1) * 0.5;
-    for (let px = 0; px < S; px++) {
-      const xx = px - (S - 1) * 0.5;
-      if (xx <= -S * 0.1) continue;
-      const dHex = Math.max(Math.abs(yy), 0.5 * Math.abs(yy) + Math.sqrt(3) * 0.5 * Math.abs(xx)) / ap;
-      if (dHex < 0.72 || dHex > 0.94) continue;
-      total++;
-      const o = base + (py * S + px) * 3;
-      const [h, s, v] = rgbToHsv(cropsRgb[o], cropsRgb[o + 1], cropsRgb[o + 2]);
-      if (h >= 19 && h <= 36 && s >= 120 && v >= 195) hits++;
-    }
-  }
-  const frac = total ? hits / total : 0;
-  const thresh = EPIC_BEES.has(beeName) ? 0.22 : 0.14;
-  return { gifted: frac >= thresh || cnnProb >= 0.55, frac: Number(frac.toFixed(3)) };
-}
-
 // --- Stage 3: Server-side ONNX Classification ---
 
 /**
@@ -901,13 +862,12 @@ export async function detectHiveInBrowser(imageSource, options = {}) {
     const c = (i % 5) + 1,
       r = Math.floor(i / 5) + 1;
     const item = preds[i];
-    const gif = detectGiftedRim(centerCrops, i, item.bee, item.giftedProb);
     rawPreds.push({
       c,
       r,
       bee: item.bee,
       confidence: item.confidence,
-      gifted: gif.gifted,
+      gifted: item.giftedProb >= 0.5,
       empty: item.empty,
       mutation: null,
       top3: item.top3

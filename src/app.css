@@ -90,6 +90,12 @@ body.bg-stone-950 {
   }
 }
 
+/* The Simple and Advanced views share the page. */
+[data-view='simple'] .advanced,
+[data-view='advanced'] .simple {
+  display: none !important;
+}
+
 /* Until the data arrives (html[data-load]), skeleton.js lays the page out with a dash where each number goes.
    With a hive or plan open, those dashes show as gray bars. */
 [data-load='start'] #workspace {

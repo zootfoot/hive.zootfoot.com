@@ -144,11 +144,11 @@ function drawOutline(parent, paths, color, width) {
 }
 
 // marks: slot index -> short label drawn in a corner badge ('?' for slots to check, swap step numbers). gear: optional beequip list indexed by layout[i].gear.
-// level: number drawn on each slot. outlines / showGear: toggles.
+// level: number drawn on each slot. locked: slots drawn with a padlock. outlines / showGear: toggles.
 function renderHive(
   svg,
   layout,
-  { active = [], marks = {}, gear = [], level, outlines = true, showGear = true, onPick } = {}
+  { active = [], marks = {}, locked = new Set(), gear = [], level, outlines = true, showGear = true, onPick } = {}
 ) {
   svg.replaceChildren();
   svg.classList.add('hive');
@@ -164,7 +164,10 @@ function renderHive(
       transform: 'translate(' + x + ' ' + y + ')',
       tabindex: 0,
       role: 'button',
-      'aria-label': (b.bee ? (b.gifted !== false ? 'Gifted ' : '') + b.bee + ' Bee, ' : 'Empty slot, ') + where(i)
+      'aria-label':
+        (b.bee ? (b.gifted !== false ? 'Gifted ' : '') + b.bee + ' Bee, ' : 'Empty slot, ') +
+        where(i) +
+        (locked.has(i) ? ', locked' : '')
     });
     node(g, 'title', {}, (b.bee || 'Empty') + ' · ' + where(i));
     drawBee(g, b, 1);
@@ -187,6 +190,11 @@ function renderHive(
     const item = gear[b.gear];
     if (showGear && item && art[item.item])
       node(g, 'image', { href: art[item.item], x: 8, y: 6, width: 27, height: 27 });
+    if (locked.has(i)) {
+      const lock = node(g, 'g', { transform: 'translate(-22 26)', stroke: '#0f0f10', 'stroke-width': 1.6 });
+      node(lock, 'path', { d: 'M-5,-2 v-3 a5,5 0 0 1 10,0 v3 h-3 v-3 a2,2 0 0 0 -4,0 v3 Z', fill: '#ededed' });
+      node(lock, 'rect', { x: -8, y: -2, width: 16, height: 12, rx: 2.5, fill: '#e5a93c' });
+    }
     if (marks[i] != null) {
       const label = String(marks[i]);
       node(g, 'rect', {

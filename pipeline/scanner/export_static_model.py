@@ -1,4 +1,4 @@
-"""Fine-tune HiveCellNet for Music/Legendary beequip & red-level robustness, then export ONNX for browser inference."""
+"""Fine-tune HiveCellNet on fake hives, hard cells and real cells, then export it as ONNX for the server."""
 import json
 import math
 import time
@@ -10,14 +10,15 @@ import onnx
 from onnx import numpy_helper, TensorProto
 import torch
 import torch.nn.functional as F
-from torch.utils.data import DataLoader
 
+from scanner import hive_view
 from scanner import train_detector as td
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data'
 OUT_ONNX = ROOT.parent / 'models' / 'hive_cnn.onnx'
 OUT_META = ROOT.parent / 'models' / 'hive_cnn_meta.json'
+HIVES, EPOCHS = 1600, 14
 REAL_CELLS = DATA / 'labelled_cells.npz'  # optional: images (n, 64, 64, 3) in BGR, bees, gifted
 
 
@@ -80,7 +81,7 @@ def export(model, classes):
         do_constant_folding=True,
     )
     sz = convert_onnx_fp16_weights(OUT_ONNX)
-    OUT_META.write_text(json.dumps(dict(classes=classes, input_size=64, version='v3-real-hives'), indent=2), encoding='utf8')
+    OUT_META.write_text(json.dumps(dict(classes=classes, input_size=64, version='v4-hive-view'), indent=2), encoding='utf8')
     print(f"\nExported browser ONNX model: {OUT_ONNX} ({sz/1e6:.2f} MB) + {OUT_META.name}")
 
 
@@ -91,53 +92,49 @@ def main():
     model = td.HiveCellNet(len(classes)).to(device)
     model.load_state_dict(ckpt['state_dict'])
 
-    # Build targeted fine-tuning pool (extra weight on Music, Demon, Baby, Shy, Basic, Windy, Gummy, Photon)
-    focus = {'Music', 'Demon', 'Baby', 'Shy', 'Basic', 'Windy', 'Gummy', 'Photon', 'Carpenter', 'Diamond', 'Lion', 'Ninja'}
-    rng = td.Rng()
-    imgs, labels, gifteds = [], [], []
+    # The game's hive view, which nearly every screenshot shows now
     t0 = time.time()
-    for ci, cname in enumerate(classes):
-        n_samples = 360 if cname in focus else 160
-        for _ in range(n_samples):
-            bgr, g = render_hard_cell(cname, bee_meta, decals, beequips, rng, size=64)
-            imgs.append(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))
-            labels.append(ci)
-            gifteds.append(float(g))
+    crops, bees, gifteds = hive_view.render_pool(HIVES)
+    imgs, labels = [crops], [classes.index(b) for b in bees]
+    # Single cells as they look standing in front of the hive
+    rng = td.Rng()
+    cells = [(ci, *render_hard_cell(c, bee_meta, decals, beequips, rng)) for ci, c in enumerate(classes) for _ in range(160)]
+    imgs.append(np.stack([bgr for _, bgr, _ in cells]))
+    labels += [ci for ci, _, _ in cells]
+    gifteds += [g for _, _, g in cells]
     if REAL_CELLS.exists():
         real = np.load(REAL_CELLS)
         for _ in range(4):  # there are few of them, so repeat them to count for more
-            imgs.extend(real['images'][:, :, :, ::-1])
-            labels.extend(classes.index(b) for b in real['bees'])
-            gifteds.extend(real['gifted'].astype(float))
-    imgs = np.stack(imgs, axis=0)
-    print(f"Rendered {len(labels)} hard-augmented cells in {time.time()-t0:.1f}s. Fine-tuning 10 epochs on {device}...")
+            imgs.append(real['images'])
+            labels += [classes.index(b) for b in real['bees']]
+            gifteds += real['gifted'].tolist()
+    # Kept off the graphics card, because the whole pool can be too large for it.
+    X = torch.from_numpy(np.concatenate(imgs)[:, :, :, ::-1].copy()).permute(0, 3, 1, 2)
+    Y = torch.tensor(labels)
+    G = torch.tensor([float(g) for g in gifteds])
+    print(f"Drew {len(Y)} cells in {time.time()-t0:.0f}s. Fine-tuning {EPOCHS} epochs on {device}...", flush=True)
 
-    ds = td.CachedTensorDataset(imgs, labels, gifteds)
-    loader = DataLoader(ds, batch_size=256, shuffle=True, num_workers=0, pin_memory=(device.type == 'cuda'))
-    opt = torch.optim.AdamW(model.parameters(), lr=3.5e-4, weight_decay=2e-4)
-    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=10)
+    opt = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=2e-4)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=EPOCHS)
     t1 = time.time()
-    for ep in range(1, 11):
+    for ep in range(1, EPOCHS + 1):
         model.train()
-        loss_sum = 0.0
-        nb = 0
-        for xb, yb, gb in loader:
-            xb = td.gpu_augment_batch(xb.to(device, non_blocking=True))
-            yb = yb.to(device, non_blocking=True)
-            gb = gb.to(device, non_blocking=True)
-            opt.zero_grad(set_to_none=True)
-            sp_out, gf_out = model(xb)
-            loss_sp = F.cross_entropy(sp_out, yb, label_smoothing=0.04)
+        losses = []
+        for k in torch.randperm(len(Y)).split(384):
+            xb = td.gpu_augment_batch(X[k].to(device).float() / 255)
+            yb, gb = Y[k].to(device), G[k].to(device)
+            with torch.autocast(device.type, dtype=torch.bfloat16):
+                sp_out, gf_out = model(xb)
+            sp_out, gf_out = sp_out.float(), gf_out.float()
             non_empty = (yb != len(classes) - 1).float()
             loss_gf = (F.binary_cross_entropy_with_logits(gf_out, gb, reduction='none') * non_empty).sum() / (non_empty.sum() + 1e-6)
-            loss = loss_sp + 0.25 * loss_gf
+            loss = F.cross_entropy(sp_out, yb, label_smoothing=0.04) + 0.25 * loss_gf
+            opt.zero_grad(set_to_none=True)
             loss.backward()
             opt.step()
-            loss_sum += float(loss.item())
-            nb += 1
+            losses.append(loss.item())
         sched.step()
-        if ep in (1, 5, 10):
-            print(f"  Epoch {ep:2d}/10 loss={loss_sum/nb:.4f} ({time.time()-t1:.1f}s)")
+        print(f"  Epoch {ep:2d}/{EPOCHS} loss={np.mean(losses):.4f} ({time.time()-t1:.0f}s)", flush=True)
 
     # Save updated PyTorch weights
     torch.save(dict(classes=classes, state_dict={k: v.cpu() for k, v in model.state_dict().items()}), td.MODEL_PATH)

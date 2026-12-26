@@ -3,7 +3,7 @@
 import { Hive } from './hive.js';
 import { browserSaves } from './saves.js';
 import './sidebar.js';
-import { $, el, LABELS, lockHiveSize, metrics, playstyle, restoreForm } from './ui.js';
+import { $, el, isSimple, LABELS, lockHiveSize, metrics, playstyle, restoreForm } from './ui.js';
 
 const { save } = browserSaves();
 const { hive, plan, account } = save;
@@ -92,12 +92,13 @@ if (state === 'empty') {
   el($('metaCombos'), 'li', 'text-sm text-stone-400', 'No combos.');
 } else metrics($('buildMetrics'), dashes(['Gear slots', 'Signs spent', 'Combos']));
 if (state === 'plan') {
+  const cards = isSimple() ? $('picks') : $('metaCombos');
   for (const c of build.active) {
     const key = el($('comboKeys'), 'button', 'btn');
     el(key, 'span', 'size-2 rounded-sm').style.background = c.color || '#ededed';
     key.append(c.name);
 
-    const card = el(el($('metaCombos'), 'li'), 'div', 'flex w-full gap-3 rounded-lg bg-stone-950/60 p-3');
+    const card = el(el(cards, 'li'), 'div', 'flex w-full gap-3 rounded-lg bg-stone-950/60 p-3');
     el(card, 'span', 'bar size-14 shrink-0');
     const body = el(card, 'div', 'min-w-0 flex-1');
     const head = el(body, 'div', 'flex flex-wrap items-center gap-2');

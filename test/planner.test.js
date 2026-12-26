@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { data } from './data.js';
 import { hiveSteps, isReplacement, matchCombos } from '../public/js/swaps.js';
-import { inferHiveGoal, solveInBrowser, solveUpgrade } from '../public/js/solver.js';
+import { attachUserGear, inferHiveGoal, solveInBrowser, solveUpgrade } from '../public/js/solver.js';
 import { predictHive, setBadgeData } from '../public/js/forecast.js';
 const ctx = {
   rows: data('builds'),
@@ -94,7 +94,7 @@ test('total replacements and all incoming rarity caps apply together', () => {
   }
 });
 
-test('beequip capacity selects different target rosters for an unrestricted upload', () => {
+test('beequip capacity selects its own target for an unrestricted upload', () => {
   const plans = [13, 15].map((slots) => {
     // Start with a species absent from both target builds. Existing gifts
     // and mutations must never be silently upgraded just to match a template.
@@ -106,7 +106,7 @@ test('beequip capacity selects different target rosters for an unrestricted uplo
     replay(source, b);
     return b;
   });
-  assert.notDeepEqual(plans[0].counts, plans[1].counts);
+  assert.ok(plans[0].gear.length < plans[1].gear.length);
 });
 
 test('short hives never pay for unassigned gear, and zero signs buys nothing', () => {
@@ -262,7 +262,8 @@ test('an upgrade counts owned beequips in every plan and adds the one bee a good
   const options = { ...defaults, profile: 'red', mode: 'boost', budget: 0, size: 50, current_hive: source };
   const upgrade = { max_slot_changes: 1, max_swaps: 25, by_rarity: {} };
   const plan = solveUpgrade({ ...options, upgrade }, { ...ctx, beequips: catalog }, honey, { ownGear });
-  assert.ok(plan.active.some((c) => c.name === 'Fleeting Marks'));
+  // Shy Bee also is the third one to give Red Boost.
+  assert.ok(plan.counts.Shy === 1 && plan.active.some((c) => c.name === 'The Kindlers'));
   assert.equal(plan.gear.length, 2);
   assert.ok(plan.upgrade_plan.used.slot_changes <= 1 && plan.upgrade_plan.swaps.length <= 25);
   replay(source, plan);
@@ -399,4 +400,66 @@ test('an earlier plan that filled empty slots does not get past a new rarity lim
   const free = plan({});
   assert.ok(mythics(free) > 0);
   assert.equal(mythics(plan({ Mythic: 0 }, [free])), 0);
+});
+
+test('locked bees and combos survive every kind of plan', () => {
+  const { layout } = ctx.rows.find((r) => r.profile === 'red' && r.mode === 'boost');
+  const hive = layout.map(bee);
+  const active = matchCombos(hive, ctx.patterns);
+  // A combo that gives a red hive nothing, and a bee it wouldn't keep.
+  const combo = active.at(-1);
+  for (const i of combo.cells) hive[i].locked = combo.id;
+  const single = hive.findIndex((b) => !b.locked && !active.some((c) => c.cells.includes(hive.indexOf(b))));
+  hive[single] = { bee: 'Bumble', gifted: true, mutation: null, locked: true };
+  const options = { ...defaults, profile: 'blue', mode: 'macro', current_hive: hive };
+  for (const [from, max_slot_changes] of [
+    ['build', 50],
+    ['hive', 10],
+    ['combo', 10]
+  ]) {
+    const plan = solveUpgrade(
+      { ...options, upgrade: { max_slot_changes, max_swaps: 20, by_rarity: {} } },
+      ctx,
+      (p) => p.points,
+      { from }
+    );
+    for (const [i, b] of hive.entries()) if (b.locked) assert.deepEqual(bee(plan.layout[i]), bee(b), from);
+    assert.ok(
+      plan.active.some((c) => c.id === combo.id),
+      from
+    );
+    assert.ok(plan.upgrade_plan.used.slot_changes > 0, from);
+  }
+});
+
+test('a plan keeps the beequips it has to and only buys others when it may', () => {
+  const row = ctx.rows.find((r) => r.profile === 'red' && r.mode === 'boost' && r.slots === 13 && r.budget === 1000);
+  const hive = row.layout.map(({ bee, gifted, mutation }) => ({ bee, gifted, mutation }));
+  const smiley = { item: 'Smiley Sticker', roll: 'Honey Mark + 14 Md', grants: ['Honey Mark'], high: 0, keep: true };
+  const plan = (options) =>
+    solveUpgrade(
+      { ...defaults, profile: 'red', mode: 'boost', budget: 1000, size: 50, current_hive: hive, ...options },
+      { ...ctx, beequips: catalog },
+      (p) => p.points,
+      { ownGear: { gear: options.keepGear, attach: (l) => attachUserGear(l, options.keepGear, catalog) } }
+    );
+  const upgrade = { max_slot_changes: 0, max_swaps: 0, by_rarity: {} };
+  const mine = [smiley, smiley];
+  const own = plan({ upgrade, buyGear: false, keepGear: mine });
+  assert.deepEqual([own.gear.length, own.spend, own.gearLeft], [2, 0, 0]);
+
+  const more = plan({ upgrade, buyGear: true, keepGear: mine });
+  assert.equal(more.gear.filter((g) => g.keep).length, 2);
+  assert.ok(more.gear.length > 2 && more.gear.length <= 13 && more.spend > 0 && more.spend <= 1000);
+  assert.ok(more.gear.filter((g) => g.item === 'Smiley Sticker').length <= catalog.items['Smiley Sticker'].limit);
+  const wearers = more.layout.filter((b) => b.gear != null);
+  assert.equal(new Set(wearers.map((b) => b.gear)).size, more.gear.length);
+  for (const b of wearers) assert.ok(catalog.items[more.gear[b.gear].item].hosts.includes(b.bee));
+
+  // Without a bee that can wear them they are left over, and the page says so.
+  const wreath = { item: 'Festive Wreath', roll: '', grants: [], high: 0, keep: true };
+  const none = hive.map((b) => (b.bee === 'Festive' ? { ...b, bee: 'Basic' } : b));
+  const left = plan({ upgrade, buyGear: false, keepGear: [...mine, wreath], current_hive: none });
+  assert.deepEqual([left.gear.length, left.gearLeft], [2, 1]);
+  assert.match(left.gearReason, /1 of your beequips/);
 });

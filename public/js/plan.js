@@ -3,16 +3,28 @@ import { account, accountReady } from './account/account.js';
 import { comboItem } from './combo-item.js';
 import { accountOptions, digitalDrives, HOURS, renderEstimate, renderTuning } from './estimate.js';
 import { Hive } from './hive.js';
+import { dropLocks, lockButton, lockedSlots, setLock, unlockAll } from './locks.js';
 import { goalScores, solveInBrowser } from './solver.js';
 import { changed, countOf, custom, data, DRIVES, loadJSON, meta, PICKUP, saves, statsView, swap } from './state.js';
 import { renderHiveStats } from './stats-view.js';
-import { hiveSteps, isReplacement, matchCombos, rosterCombos, swapComboIn, swapComboOut } from './swaps.js';
+import {
+  hiveSteps,
+  isReplacement,
+  matchCombos,
+  rosterCombos,
+  sameKind,
+  swapComboIn,
+  swapComboOut,
+  tidyHive,
+  withLocks
+} from './swaps.js';
 import {
   $,
   bloomSettings,
   download,
   EDIT_HINT,
   el,
+  isSimple,
   LABELS,
   lockHiveSize,
   metrics,
@@ -31,7 +43,16 @@ function fill(select, keys, value) {
   select.value = keys.includes(value) ? value : keys[0];
 }
 
+// Someone who listed their own beequips gets a plan with those, unless they choose otherwise.
+function showBuyGear() {
+  const on = custom.buyGear ?? !account.read().beequips.length;
+  $('buyGear').checked = on;
+  $('budget').disabled = !on;
+  $('accountBox').classList.toggle('keep-all', !on);
+}
+
 function applyGoalSettings() {
+  showBuyGear();
   const row = meta.rows.find((r) => r.profile === $('profile').value && r.mode === playstyle.value);
   if (!row) return;
   $('digital').checked = custom.digital ?? row.digital_available;
@@ -42,7 +63,11 @@ function applyGoalSettings() {
   if (swap.hive || meta.build) renderEstimate();
 }
 
+// Nothing that belonged to the previous hive stays.
+export const forgetHive = () => Object.assign(meta, { locks: [], picks: { want: [], skip: [] }, parked: null });
+
 export function emptyHive() {
+  forgetHive();
   meta.build = null;
   meta.working = null;
   meta.mode = null;
@@ -98,7 +123,7 @@ export function syncWorkspace(original) {
 }
 $('showPlan').onclick = () => {
   $('editor').hidden = true;
-  $('checkList').hidden = true;
+  if (!isSimple()) $('checkList').hidden = true;
   syncWorkspace(false);
   renderMeta();
   $('planShown').focus();
@@ -138,15 +163,27 @@ function drivesChanged() {
   $('driveText').textContent = total.toLocaleString('en-US') + ' of 2,000 drives';
 }
 
-function readForm() {
+// The bees to plan from. Locks made on a plan aren't in the uploaded hive yet.
+function startHive() {
+  // Looking at the original for comparison must not discard edits.
+  const bees = meta.working || swap.hive;
+  return bees && meta.locks.length ? withLocks(bees, meta.locks, meta.build?.layout) : bees;
+}
+
+export function readForm() {
   const v = (id) => Math.max(0, +$(id).value || 0);
   const acc = account.read();
   const digital = $('digital').checked;
+  const buyGear = $('buyGear').checked;
+  // Without new ones the plan has all of them, but none is worth a much worse bee.
+  const kept = buyGear ? acc.beequips.filter((g) => g.keep) : acc.beequips.map(({ keep, ...g }) => g);
   const o = {
     profile: $('profile').value,
     mode: playstyle.value,
-    budget: v('budget'),
+    budget: buyGear ? v('budget') : 0,
     slots: v('slots'),
+    buyGear,
+    keepGear: !buyGear || kept.length ? kept.slice(0, v('slots')) : undefined,
     size: v('size'),
     level: v('level'),
     digital,
@@ -158,8 +195,7 @@ function readForm() {
     badges: acc.badges,
     equipment: acc.equipment
   };
-  // Looking at the original for comparison must not discard edits.
-  const current = meta.working || swap.hive;
+  const current = startHive();
   if (current) {
     const limit = (input) => (input.value === '' ? current.length : Number(input.value));
     o.current_hive = current;
@@ -204,22 +240,34 @@ async function solve(o) {
   // With no limit on replacements, a hive can become anything an empty one can.
   const { max_slot_changes, max_swaps, by_rarity } = o.upgrade;
   const open = Math.min(max_slot_changes, ...Object.values(by_rarity)) >= o.current_hive.length;
-  if (open && max_swaps && o.current_hive.every((b) => b.bee && !b.editedFrom))
+  if (open && max_swaps && o.current_hive.every((b) => b.bee && !b.editedFrom && !b.locked))
     jobs.push(...jobs.map((j) => ({ ...j, scratch: true })));
   if (o.current_hive.some((b) => b.bee)) jobs.push({ ...job, from: 'combo' });
+  // Often it's better to only buy what is missing.
+  if (o.buyGear && gear.length) {
+    const keepGear = [...gear].sort((a, b) => Boolean(b.keep) - Boolean(a.keep)).slice(0, o.slots);
+    jobs.push({ ...job, from: 'build', o: { ...o, keepGear } });
+  }
   const found = await inBackground(jobs);
   if (!found) return null;
-  const [{ plan }] = found.sort((a, b) => b.value - a.value || b.plan.points - a.plan.points);
+  const [{ plan }] = found.sort(
+    (a, b) => (a.plan.gearLeft || 0) - (b.plan.gearLeft || 0) || b.value - a.value || b.plan.points - a.plan.points
+  );
   if (noHive) {
     delete plan.upgrade_plan;
     plan.control = solveInBrowser({ ...o, current_hive: null }, ctx).control; // the plan may come from another playstyle's build
   } else earlier.plans.push(plan);
   return plan;
 }
+// Gives a function that tells whether the bees to plan from are still the same as now.
+function watchHive() {
+  const now = () => [swap.hive, meta.working, meta.locks, isSimple()];
+  const before = now();
+  return () => now().every((x, i) => x === before[i]);
+}
 // Runs every job in a worker of its own. Gives null as soon as the bees change, because the plans would be for the old ones.
 async function inBackground(jobs) {
-  const { hive } = swap,
-    { working } = meta;
+  const unchanged = watchHive();
   const workers = jobs.map(() => new Worker(new URL('./optimize-worker.js', import.meta.url), { type: 'module' }));
   const listening = new AbortController();
   const results = workers.map(
@@ -231,7 +279,7 @@ async function inBackground(jobs) {
       })
   );
   const beesChanged = new Promise((resolve) => {
-    const check = () => (swap.hive !== hive || meta.working !== working) && resolve(null);
+    const check = () => unchanged() || resolve(null);
     document.addEventListener('hivechange', check, { signal: listening.signal });
   });
   try {
@@ -256,17 +304,27 @@ function planInputs({ current_hive, upgrade, amulets, badges, equipment, alts, .
 }
 export function showStale() {
   const b = meta.build;
-  const stale = b && (!swap.hive || swap.planned) && meta.inputs !== planInputs(readForm(), !!b.upgrade_plan);
+  const keepsLocks = () =>
+    meta.locks.every(
+      (lock) =>
+        sameKind(b.layout[lock.index]) === sameKind(lock) &&
+        (!lock.combo || b.active.some((c) => c.id === lock.combo && c.cells.includes(lock.index)))
+    );
+  const stale =
+    b && (!swap.hive || swap.planned) && (meta.inputs !== planInputs(readForm(), !!b.upgrade_plan) || !keepsLocks());
   const text = stale ? 'This plan is out of date. Optimize to update it.' : '';
   if ($('stalePlan').textContent !== text) $('stalePlan').textContent = text;
+  const { length } = meta.locks;
+  $('lockLine').hidden = !length;
+  $('lockCount').textContent = length + (length === 1 ? ' locked slot' : ' locked slots');
   changed();
 }
 for (const type of ['input', 'change']) document.querySelector('.rail').addEventListener(type, showStale);
 
-// The limits count from the uploaded hive, so take off what an edited plan already uses.
-function limitsLeft(o, { bees }) {
-  if (!swap.hive || !meta.working) return o;
-  const steps = hiveSteps(swap.hive, meta.working);
+// The limits count from the uploaded hive, so take off what edits and locks on a plan already use.
+export function limitsLeft(o, { bees }) {
+  if (!swap.hive) return o;
+  const steps = hiveSteps(swap.hive, o.current_hive);
   const placed = steps.filter((s) => !s.swap);
   const replaced = placed.filter((s) => isReplacement(swap.hive, s));
   const added = replaced.map((s) => bees[s.to_bee].rarity);
@@ -288,13 +346,13 @@ async function solveMeta() {
   if (!meta.rows?.length) return;
   const options = readForm();
   const inputs = planInputs(options, !!options.current_hive);
-  const { hive } = swap,
-    { working } = meta;
+  const unchanged = watchHive();
   const result = await solve(limitsLeft(options, await data));
   // The page stays usable meanwhile, so the bees may have been edited, replaced or cleared since.
-  if (!result || swap.hive !== hive || meta.working !== working) {
+  if (!result || !unchanged()) {
     earlier = { key: null, plans: [] };
-    if (swap.hive || meta.working) setStatus('The hive changed while optimizing. Optimize again to plan for it.');
+    if ((swap.hive || meta.working) && !isSimple())
+      setStatus('The hive changed while optimizing. Optimize again to plan for it.');
     return;
   }
   meta.inputs = inputs;
@@ -308,7 +366,7 @@ async function solveMeta() {
 }
 
 // The plan as it is saved. A plan made for a hive that has since been replaced isn't kept.
-export const planState = () =>
+export const planState = (simple = isSimple()) =>
   meta.build && (!swap.hive || swap.planned)
     ? {
         build: meta.build,
@@ -316,7 +374,7 @@ export const planState = () =>
         inputs: meta.inputs,
         done: [...meta.done],
         edited: meta.edited || meta.history.length > 0,
-        madeFor: earlier.key,
+        madeFor: simple ? null : earlier.key,
         shown: $('swapView').hidden
       }
     : null;
@@ -336,7 +394,7 @@ export function restorePlan({ build, working, inputs, done, edited, madeFor, sho
   return show(build, keys, edited);
 }
 
-function show(build, done = [], edited = false) {
+export function show(build, done = [], edited = false) {
   meta.build = structuredClone(build);
   meta.history = [];
   meta.edited = edited;
@@ -366,17 +424,21 @@ async function renderMeta() {
   $('metaPalette').hidden = meta.mode !== 'edit';
   $('outlineToggle').setAttribute('aria-pressed', String(meta.outlines));
   $('gearToggle').setAttribute('aria-pressed', String(meta.gear));
+  if (isSimple()) $('prettify').setAttribute('aria-pressed', String(Boolean(meta.picks.tidy)));
+  else $('prettify').removeAttribute('aria-pressed');
 
   const svg = $('metaHive');
   Hive.renderHive(svg, b.layout, {
     active: b.active,
     gear: b.gear,
     level: b.level,
+    locked: lockedSlots(b.layout),
     outlines: meta.outlines,
     showGear: meta.gear,
     onPick: pick
   });
   if (meta.picked != null) Hive.focus(svg, [meta.picked]);
+  if (meta.editing != null) showLock(meta.editing);
 
   const keys = $('comboKeys');
   keys.replaceChildren();
@@ -396,7 +458,9 @@ async function renderMeta() {
   for (const c of b.active) {
     const added = b.upgrade_plan && !before.has(c.id);
     const li = comboItem(combos, d, c, () => Hive.focus(svg, c.cells, [c.id]), added ? 'New' : undefined);
-    const rm = el(li.querySelector('div > div'), 'button', 'btn ml-auto py-0.5 text-xs', 'Remove');
+    const head = li.querySelector('div > div');
+    if (canLock()) lockButton(head, b.layout, c);
+    const rm = el(head, 'button', 'btn py-0.5 text-xs' + (canLock() ? '' : ' ml-auto'), 'Remove');
     rm.type = 'button';
     rm.onclick = (e) => {
       e.stopPropagation();
@@ -496,7 +560,7 @@ function renderGear(d, svg) {
     const body = el(btn, 'div', 'min-w-0 text-sm');
     const head = el(body, 'div', 'flex justify-between gap-2');
     el(head, 'span', 'font-medium', gearName(g.item) + ' on ' + b.layout[i].bee);
-    el(head, 'span', 'shrink-0 tabular-nums text-stone-400', g.high + ' signs');
+    el(head, 'span', 'shrink-0 tabular-nums text-stone-400', g.high ? g.high + ' signs' : 'Yours');
     el(body, 'p', 'mt-0.5 text-stone-400', rollText(g.roll));
     if (g.grants?.length) el(body, 'p', 'text-amber-300/80', 'Gives ' + g.grants.join(' and '));
     btn.onclick = () => {
@@ -644,7 +708,7 @@ function renderSlotCompare() {
     box = $('slotCompare'),
     ticket = meta.ticket;
   box.replaceChildren();
-  if (b.upgrade_plan) return;
+  if (b.upgrade_plan || !$('buyGear').checked) return;
   const text = (slots, r) =>
     slots + ' beequips: ' + (+r.spend).toLocaleString('en-US') + ' signs, ' + (+r.points).toFixed(1) + ' points';
   for (const slots of [...new Set([13, 15, b.slots])].sort((x, y) => x - y)) {
@@ -662,6 +726,18 @@ function renderSlotCompare() {
   }
 }
 
+// A plan made from nothing starts from nothing every time, so there is no hive to lock bees in.
+const canLock = () => Boolean(swap.hive || meta.working);
+function showLock(i) {
+  $('metaEditLock').closest('label').hidden = !canLock();
+  $('metaEditLock').checked = lockedSlots(meta.build.layout).has(i);
+}
+$('metaEditLock').onchange = () => setLock(meta.build.layout, [meta.editing], $('metaEditLock').checked);
+$('unlockAll').onclick = unlockAll;
+document.addEventListener('lockschange', () => {
+  if (!$('buildPreview').hidden) renderMeta();
+});
+
 // Manual swap and edit on the shown hive
 export async function swapPlanSlots(i, j) {
   await change((layout) => {
@@ -678,6 +754,7 @@ export function pick(i, e) {
     $('metaEditBee').value = b.layout[i].bee;
     $('metaEditMutation').value = b.layout[i].mutation || '';
     $('metaEditGifted').checked = b.layout[i].gifted !== false;
+    showLock(i);
     inspect(i);
     Hive.focus($('metaHive'), [i]);
     return;
@@ -706,6 +783,7 @@ export async function change(edit) {
     b = meta.build;
   meta.history.push({ layout: structuredClone(b.layout), working: meta.working });
   edit(b.layout);
+  dropLocks(meta.history.at(-1).layout, b.layout);
   b.layout.forEach((x, i) => {
     x.c = (i % 5) + 1;
     x.r = Math.floor(i / 5) + 1;
@@ -748,6 +826,7 @@ $('undo').onclick = async () => {
     b = meta.build;
   if (!meta.history.length) return;
   const previous = meta.history.pop();
+  dropLocks(b.layout, previous.layout);
   b.layout = previous.layout;
   meta.working = previous.working;
   lockHiveSize(!!(swap.hive || meta.working));
@@ -757,6 +836,17 @@ $('undo').onclick = async () => {
   b.active = matchCombos(b.layout, d.combos);
   b.counts = countOf(b.layout);
   renderMeta();
+};
+// In Simple it's a setting, because that plans again by itself. See simple.js.
+$('prettify').onclick = async () => {
+  if (isSimple()) return document.dispatchEvent(new CustomEvent('prettify'));
+  const { combos } = await data;
+  const { layout } = meta.build;
+  const tidy = tidyHive(layout, combos, lockedSlots(layout));
+  meta.picked = meta.editing = null;
+  $('metaEditor').hidden = true;
+  if (tidy) change((cells) => cells.splice(0, cells.length, ...tidy.map((b) => ({ ...b }))));
+  else $('inspect').textContent = 'No neater order keeps all of these combos.';
 };
 $('outlineToggle').onclick = () => {
   meta.outlines = !meta.outlines;
@@ -779,6 +869,7 @@ $('inspector').onclick = (event) => {
 
 $('metaForm').onsubmit = (e) => {
   e.preventDefault();
+  if (isSimple()) return;
   $('runBuild').disabled = true;
   $('runBuild').textContent = 'Optimizing…';
   setStatus('');
@@ -796,6 +887,11 @@ $('digital').onchange = () => {
   custom.digital = $('digital').checked;
   changed();
   applyGoalSettings();
+};
+$('buyGear').onchange = () => {
+  custom.buyGear = $('buyGear').checked;
+  showBuyGear();
+  changed();
 };
 $('size').oninput = () => {
   if (!$('emptyHive').hidden) Hive.empty($('emptyGrid'), Number($('size').value) || 50);
@@ -824,4 +920,7 @@ $('export').onclick = () => {
 };
 
 export const plannerReady = initMeta();
-document.addEventListener('accountchange', showStale);
+document.addEventListener('accountchange', () => {
+  showBuyGear();
+  showStale();
+});

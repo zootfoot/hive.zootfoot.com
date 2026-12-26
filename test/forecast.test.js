@@ -155,4 +155,20 @@ assert.equal(tokenInterval([, 45, 15, 1 / 3], 2), 22.5 + 4 + (7.5 + 4) * 0.5);
   // Luck moves an estimate by a few percent, and a hive never beats itself.
   const same = run(red, { hours: 8, range: false });
   assert.ok(same.noise > 0 && same.noise < 0.1);
+
+  // Tuning: the Coconut Combo only counts in a boost, and marks are worth more to someone who stays in them.
+  const quick = { hours: 4, range: false };
+  const macro = best('red', 'macro');
+  assert.ok(run(red, { ...quick, cocoCombo: true }).hourly > 1.5 * run(red, quick).hourly);
+  assert.equal(run(macro, { ...quick, cocoCombo: true }).hourly, run(macro, quick).hourly);
+  assert.ok(run(red, { ...quick, markCoverage: 0.95 }).hourly > run(red, { ...quick, markCoverage: 0.3 }).hourly);
+
+  // Fleeting Marks halves how long marks last, so it needs many Vectors to pay off.
+  const combo = data('combos').find((c) => c.name === 'Fleeting Marks');
+  const gain = (n) => {
+    const layout = Array.from({ length: 50 }, (_, i) => ({ bee: i < n ? 'Vector' : i < 30 ? 'Spicy' : 'Precise' }));
+    const hive = (active) => run({ layout, active, profile: 'red', mode: 'boost' }, quick).hourly;
+    return hive([combo]) / hive([]);
+  };
+  assert.ok(gain(4) < 1 && gain(12) > 1.1);
 }

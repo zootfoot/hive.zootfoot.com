@@ -682,29 +682,6 @@ def _shift_crop(bgr, dx, dy):
     return cv2.warpAffine(bgr, M, (bgr.shape[1], bgr.shape[0]), borderMode=cv2.BORDER_REPLICATE)
 
 
-def _gifted_rim_mask(size=64):
-    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32) - (size - 1) / 2.0
-    r = size * 0.47
-    ap = (math.sqrt(3) * 0.5) * r
-    d_hex = np.maximum(np.abs(yy), 0.5 * np.abs(yy) + (math.sqrt(3) * 0.5) * np.abs(xx)) / ap
-    # Avoid left side where level text sits; check top/right/bottom inner golden-yellow gifted glow
-    return (d_hex >= 0.72) & (d_hex <= 0.94) & (xx > -size * 0.10)
-
-
-_GIFTED_RIM_MASK = _gifted_rim_mask(64)
-_EPIC_BEES = {'Bubble', 'Bucko', 'Commander', 'Demo', 'Exhausted', 'Fire', 'Frosty', 'Honey', 'Rage', 'Riley', 'Shocked'}
-
-
-def _detect_gifted_photometric(bgr_64, bee_name, cnn_prob):
-    """Detect Roblox BSS bright neon-yellow inner gifted rim directly in HSV."""
-    hsv = cv2.cvtColor(bgr_64, cv2.COLOR_BGR2HSV)
-    h, s, v = hsv[:, :, 0], hsv[:, :, 1], hsv[:, :, 2]
-    bright_yellow = (h >= 22) & (h <= 36) & (s >= 130) & (v >= 215)
-    frac = float(bright_yellow[_GIFTED_RIM_MASK].mean())
-    thresh = 0.28 if bee_name in _EPIC_BEES else 0.14
-    return (frac >= thresh) or (cnn_prob >= 0.65), round(frac, 3)
-
-
 def detect_hive_from_image(bgr, corners=None):
     """Detect the hive grid and classify all slots (species + gifted + confidence).
 
@@ -756,13 +733,11 @@ def detect_hive_from_image(bgr, corners=None):
         top3_i = np.argsort(-p_bees)[:3]
         best_i = int(top3_i[0])
         is_empty = (empty_p > 0.62) and (empty_p > float(p_bees[best_i]))
-        is_gifted, g_rim = _detect_gifted_photometric(crops[idx], classes[best_i], float(all_gifted[idx]))
         raw_preds.append(dict(
             index=idx, c=c, r=r,
             bee=classes[best_i],
             confidence=round(float(p_bees[best_i]), 4),
-            gifted=bool(is_gifted),
-            gifted_prob=g_rim,
+            gifted=bool(all_gifted[idx] >= 0.5),
             empty=is_empty,
             empty_prob=round(empty_p, 3),
             mutation=None,

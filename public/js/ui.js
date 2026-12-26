@@ -29,6 +29,9 @@ export function metrics(parent, values) {
   }
 }
 
+export const padlock = (on) =>
+  `<svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"${on ? ' fill="currentColor"' : ''}/><path d="M8 11V7a4 4 0 0 1 ${on ? '8 0v4' : '7.8-1.3'}"/></svg>`;
+
 export const EDIT_HINT =
   'Drag a bee to swap it, or select a slot and click a bee to place it there. Shift+click another slot also swaps.';
 
@@ -66,15 +69,23 @@ export const LABELS = {
 // Settings
 // The playstyle radio buttons as one field: read or set .value.
 export const playstyle = $('metaForm').elements.mode;
+const view = $('metaForm').elements.view;
+export const isSimple = () => view.value === 'simple';
+// app.css hides what the other view doesn't use.
+export const showView = () => (document.documentElement.dataset.view = view.value);
 const FORM = ['profile', 'size', 'level', 'budget', 'slots', 'swappers', 'maxChanges'];
 export const rarityLimits = () => [...document.querySelectorAll('[data-rarity]')];
 export const formState = () => ({
   ...Object.fromEntries(FORM.map((id) => [id, $(id).value])),
   mode: playstyle.value,
+  view: view.value,
   rarity: Object.fromEntries(rarityLimits().map((input) => [input.dataset.rarity, input.value]))
 });
 // Goal and playstyle are left to the caller, because their choices depend on the data.
-export function restoreForm({ profile, mode, rarity, ...values }) {
+export function restoreForm({ profile, mode, rarity, view: saved, ...values }) {
+  // Saves from before there was a choice keep what they had.
+  view.value = saved || (values.size ? 'advanced' : 'simple');
+  showView();
   for (const id of FORM) if (values[id] != null) $(id).value = values[id];
   for (const input of rarityLimits()) input.value = rarity?.[input.dataset.rarity] ?? '';
 }

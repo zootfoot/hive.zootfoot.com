@@ -19,20 +19,28 @@ function matchCombos(grid, patterns) {
 const BEAM = 10; // states kept per depth
 const TRIES = 40; // placements expanded per state
 const PER_COMBO = 3; // placements per combo per state, so one combo can't fill all tries
+const MUST = 1e9; // points on top for combos that have to be in the plan
 
 // Rearranges the bees already in the hive with at most maxSwaps swaps to maximize combo value.
 // weights: combo id -> value; combos without a weight are kept when possible but never chased.
-function planSwaps(layout, patterns, maxSwaps, weights = {}) {
-  const value = (id) => (weights[id] || 0) + 0.01;
+// Bees with `locked` stay in their slot, and when it names a combo, that combo stays too.
+// anyMutation: bees that aren't locked count as having the mutation a combo needs.
+function planSwaps(layout, patterns, maxSwaps, weights = {}, anyMutation = false) {
+  const fixed = new Set(layout.flatMap((b, i) => (b.locked ? [i] : [])));
+  const kept = new Set(layout.map((b) => b.locked));
+  const value = (id) => (weights[id] || 0) + (kept.has(id) ? MUST : 0) + 0.01;
+  const kind = (b) => sameKind(b) + (b.locked ? '|locked' : '');
   // This runs hundreds of times per plan. So bees are numbers here, what fits where is looked up, and combos the hive
   // doesn't have the bees for are left out, because swaps never change which bees there are.
   const kinds = new Map(layout.map((b) => [kind(b), b]));
   const numbers = [...kinds.keys()];
   const combos = patterns
-    .filter((p) => hasRosterFor(layout, p, true))
+    .filter((p) => hasRosterFor(layout, p, !anyMutation))
     .map((p) => ({
       ...p,
-      slots: p.slots.map((slot) => [...kinds.values()].map((b) => fits(b, slot, p.mutation)))
+      slots: p.slots.map((slot) =>
+        [...kinds.values()].map((b) => fits(b, slot, anyMutation && !b.locked ? null : p.mutation))
+      )
     }));
   const state = (grid, swaps, locked) => {
     const taken = new Set();
@@ -65,7 +73,7 @@ function planSwaps(layout, patterns, maxSwaps, weights = {}) {
       let donor = -1,
         bestRank = -1;
       for (let y = 0; y < grid.length; y++) {
-        if (locked.has(y) || !slot[grid[y]]) continue;
+        if (locked.has(y) || fixed.has(y) || !slot[grid[y]]) continue;
         const other = target.get(y);
         if (other?.[grid[y]]) continue;
         const rank = other?.[grid[x]] ? 3 : other ? 2 : s.inCombo.has(y) ? 0 : 1;
@@ -95,9 +103,10 @@ function planSwaps(layout, patterns, maxSwaps, weights = {}) {
       const left = maxSwaps - s.swaps.length;
       const cands = [];
       for (const p of combos) {
-        if (s.activeIds.has(p.id) || !(weights[p.id] > 0)) continue;
+        if (s.activeIds.has(p.id) || !(value(p.id) > 0.01)) continue;
         for (const ids of p.places) {
           if (ids.some((i) => i >= s.grid.length || s.locked.has(i))) continue;
+          if (fixed.size && ids.some((i, j) => fixed.has(i) && !p.slots[j][s.grid[i]])) continue;
           let need = 0;
           for (let j = 0; j < ids.length && need <= 2 * left; j++) if (!p.slots[j][s.grid[ids[j]]]) need++;
           if (need && need <= 2 * left) cands.push({ p, ids, key: value(p.id) / need });
@@ -277,11 +286,12 @@ const isReplacement = (hive, { index, to_bee, gifted }) =>
   hive[index].bee !== to_bee || (hive[index].gifted !== false) !== (gifted !== false);
 
 // Bees that are the same in this way are interchangeable.
-const kind = (b) => [b.bee, b.gifted !== false, b.mutation || ''].join('|');
+const sameKind = (b) => [b.bee, b.gifted !== false, b.mutation || ''].join('|');
 
 // The steps that turn one hive into another of the same size: replacements first, then swaps in order.
 // known: steps from the optimizer, kept when they lead to the same hive and aren't longer.
 function hiveSteps(from, to, known = []) {
+  const kind = sameKind;
   const grid = from.map((b) => ({ ...b }));
   const goal = to.map(kind);
   const extra = {}; // kind -> how many more the hive has than it needs
@@ -357,4 +367,118 @@ function hiveSteps(from, to, known = []) {
   return known.length <= steps.length && replay.every((b, i) => kind(b) === goal[i]) ? known : steps;
 }
 
-export { hiveSteps, isReplacement, matchCombos, planSwaps, rosterCombos, swapComboIn, swapComboOut };
+// The most valuable combos the bees in a hive can make together: the new mutations that takes, by slot in this hive, and
+// then the swaps. want: ids that go before all others, the last one first; skip: ids not to go for.
+function arrangeCombos(layout, patterns, maxSwaps, weights, { want = [], skip = [] } = {}) {
+  const worth = { ...weights };
+  for (const id of skip) worth[id] = -1; // less than nothing, so it isn't made by accident either
+  want.forEach((id, k) => (worth[id] = 100 * 2 ** k));
+  const { swaps } = planSwaps(layout, patterns, maxSwaps, worth, true);
+  const grid = layout.map((b, i) => ({ ...b, from: i }));
+  for (const [x, y] of swaps) [grid[x], grid[y]] = [grid[y], grid[x]];
+  const mutation = Object.fromEntries(patterns.map((p) => [p.id, p.mutation]));
+  const free = patterns.map((p) => ({ ...p, mutation: null }));
+  const changes = matchCombos(grid, free)
+    .filter((c) => mutation[c.id] && worth[c.id] > 0)
+    .flatMap((c) => c.cells.map((i) => ({ ...grid[i], mutation: mutation[c.id], old: grid[i].mutation })))
+    .filter((b) => !b.locked && b.mutation !== b.old)
+    .map(({ from, bee, gifted, mutation }) => ({ index: from, from_bee: bee, to_bee: bee, gifted, mutation }));
+  return { changes, swaps };
+}
+
+// The hive with every lock in place. A lock is { index, bee, gifted, mutation, combo }: this bee stays in this slot. It
+// can come from a plan that moved or added the bee, so then that is done first. plan: the bees of that plan.
+function withLocks(hive, locks, plan = hive) {
+  const grid = hive.map(({ locked, ...b }) => b);
+  const settled = new Set(locks.filter((l) => sameKind(grid[l.index]) === sameKind(l)).map((l) => l.index));
+  const count = (list, bee) => list.filter((b) => b.bee === bee).length;
+  for (const { index, combo, ...bee } of locks) {
+    if (!settled.has(index)) {
+      const find = (ok) => grid.findIndex((b, i) => !settled.has(i) && ok(b));
+      let from = find((b) => sameKind(b) === sameKind(bee));
+      if (from < 0) from = find((b) => b.bee === bee.bee && (b.gifted !== false) === (bee.gifted !== false));
+      if (from < 0) from = find((b) => count(grid, b.bee) > count(plan, b.bee)); // a bee the plan gave up
+      if (from >= 0) [grid[index], grid[from]] = [grid[from], grid[index]];
+      settled.add(index);
+    }
+    grid[index] = { ...(sameKind(grid[index]) === sameKind(bee) ? grid[index] : bee), locked: combo || true };
+  }
+  return grid;
+}
+
+// The same bees and combos in a neater order: combos packed at the top, then the other bees from the bottom up, the most
+// common first. fixed: slots that stay as they are. Gives null when no neat order keeps exactly the same combos.
+function tidyHive(layout, patterns, fixed = new Set()) {
+  const active = matchCombos(layout, patterns);
+  const byId = new Map(patterns.map((p) => [p.id, p]));
+  const start = Array(layout.length).fill(null);
+  const stay = (i) => (start[i] = layout[i]);
+  fixed.forEach(stay);
+  const moving = active.filter((c) => !c.cells.some((i) => fixed.has(i)));
+  for (const c of active) if (!moving.includes(c)) c.cells.forEach(stay);
+
+  const row = (i) => Math.floor(i / 5);
+  const top = row(layout.length - 1);
+  let beam = [{ grid: start, cost: 0 }];
+  for (const { id, cells } of moving.sort((a, b) => b.cells.length - a.cells.length)) {
+    const next = new Map();
+    for (const { grid, cost } of beam)
+      for (const ids of byId.get(id).places) {
+        if (ids.some((i) => i >= grid.length || grid[i])) continue;
+        const placed = grid.slice();
+        ids.forEach((i, j) => (placed[i] = layout[cells[j]]));
+        const key = placed.map((b) => (b ? sameKind(b) : '')).join();
+        if (!next.has(key))
+          next.set(key, { grid: placed, cost: cost + ids.reduce((s, i) => s + (top - row(i)) ** 2, 0) });
+      }
+    beam = [...next.values()].sort((a, b) => a.cost - b.cost).slice(0, 150);
+  }
+
+  const used = new Set(beam[0]?.grid);
+  const rest = layout.filter((b) => !used.has(b));
+  const count = (b) => rest.filter((x) => x.bee === b.bee).length;
+  rest.sort((a, b) => count(b) - count(a) || sameKind(a).localeCompare(sameKind(b)));
+  const goal = active.map((c) => c.id).join();
+  const made = ({ places, slots, mutation }, grid) =>
+    places.filter((ids) => ids.every((i, j) => fits(grid[i], slots[j], mutation))).length;
+  const snake = (flip) => (a, b) => row(a) - row(b) || (row(a) % 2 === flip ? a - b : b - a);
+  const orders = [snake(0), snake(1), (a, b) => (a % 5) - (b % 5) || a - b, (a, b) => (b % 5) - (a % 5) || a - b];
+  for (const order of orders)
+    for (const { grid } of beam.slice(0, 20)) {
+      const tidy = grid.slice();
+      const free = [...tidy.keys()].filter((i) => !tidy[i]).sort(order);
+      free.forEach((i, k) => (tidy[i] = rest[k]));
+      for (let tries = 0; tries < 10; tries++) {
+        const combos = matchCombos(tidy, patterns);
+        if (combos.map((c) => c.id).join() === goal) return tidy;
+        // Often three of the same bee side by side make a new combo. So break it up with the swap that leaves the least of it.
+        const extra = combos.find((c) => !active.some((x) => x.id === c.id));
+        let best = null;
+        for (const i of extra?.cells.filter((i) => free.includes(i)) || [])
+          for (const j of free) {
+            if (tidy[i].bee === tidy[j].bee) continue;
+            [tidy[i], tidy[j]] = [tidy[j], tidy[i]];
+            const left = made(byId.get(extra.id), tidy);
+            [tidy[i], tidy[j]] = [tidy[j], tidy[i]];
+            if (!best || left < best.left) best = { i, j, left };
+          }
+        if (!best) break;
+        [tidy[best.i], tidy[best.j]] = [tidy[best.j], tidy[best.i]];
+      }
+    }
+  return null;
+}
+
+export {
+  arrangeCombos,
+  hiveSteps,
+  isReplacement,
+  matchCombos,
+  planSwaps,
+  rosterCombos,
+  sameKind,
+  swapComboIn,
+  swapComboOut,
+  tidyHive,
+  withLocks
+};

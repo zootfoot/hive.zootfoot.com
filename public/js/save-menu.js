@@ -3,7 +3,7 @@
 import { account } from './account/account.js';
 import { emptyHive, plannerReady, planState, restorePlan } from './plan.js';
 import { blankSave, isSave, newName, readLayout, readSave } from './saves.js';
-import { custom, data, meta, saves, swap } from './state.js';
+import { changed, custom, data, meta, saves, swap } from './state.js';
 import { $, download, el, formState, setStatus } from './ui.js';
 import { openHive, setHive } from './your-hive.js';
 
@@ -24,7 +24,10 @@ const current = () =>
         review: swap.scan && { check: [...swap.scan.check], guesses: swap.scan.guesses },
         account: account.state,
         settings: { form: formState(), custom: { ...custom, tuning: meta.assume } },
-        plan: planState()
+        plan: planState(),
+        parked: meta.parked,
+        locks: meta.locks,
+        picks: meta.picks
       }
     : { ...saves.save, name };
 
@@ -57,8 +60,11 @@ async function restore() {
   if (!meta.rows.length) return; // The site data didn't load, and the page already says so.
   const { bees } = await data;
   try {
-    const { hive, review, plan } = readSave(saves.save, bees);
-    const showHive = () => hive && openHive(hive, review && { ...review, check: new Set(review.check) });
+    const { hive, review, plan, parked, locks, picks } = readSave(saves.save, bees);
+    const showHive = async () => {
+      if (hive) await openHive(hive, review && { ...review, check: new Set(review.check) });
+      Object.assign(meta, { parked, locks, picks }); // opening a hive clears these
+    };
     await showHive();
     try {
       if (plan) await restorePlan(plan);
@@ -73,7 +79,7 @@ async function restore() {
     return setStatus('This hive could not be opened, so changes to it are not saved. Export or delete it.', true);
   }
   saving = true;
-  saveSoon();
+  changed();
 }
 // The page now shows the real thing, or an error, so end the skeleton.
 restore().finally(() => delete document.documentElement.dataset.load);
@@ -122,7 +128,11 @@ $('saveTitle').oninput = () => {
 $('saveTitle').onkeydown = (e) => {
   if (e.key === 'Enter') menu.hidePopover();
 };
-$('newSave').onclick = () => create(blankSave(newName(saves.list().map((s) => s.name))));
+$('newSave').onclick = () => {
+  const save = blankSave(newName(saves.list().map((s) => s.name)));
+  save.settings.form.view = formState().view;
+  create(save);
+};
 $('copySave').onclick = () => create({ ...current(), name: name.slice(0, 35) + ' copy' });
 $('exportSave').onclick = () => download(name, current());
 $('deleteSave').onclick = () => {
