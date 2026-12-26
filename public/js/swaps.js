@@ -434,19 +434,35 @@ function withLocks(hive, locks, plan = hive) {
   return grid;
 }
 
-// The same bees and combos in a neater order: combos packed at the top, then the other bees from the bottom up, the most
-// common first. fixed: slots that stay as they are. Gives null when no neat order keeps exactly the same combos.
-function tidyHive(layout, patterns, fixed = new Set()) {
+// The slots that touch each slot. The columns 1, 3 and 5 sit half a slot lower than 2 and 4.
+const touching = (size) =>
+  Array.from({ length: size }, (_, i) => {
+    const c = i % 5;
+    const side = c % 2 ? i : i - 5;
+    const all = [i - 5, i + 5];
+    if (c > 0) all.push(side - 1, side + 4);
+    if (c < 4) all.push(side + 1, side + 6);
+    return all.filter((j) => j >= 0 && j < size);
+  });
+
+// The same bees and combos in a neater order: combos near the top, the most common other bees at the bottom, and bees
+// of the same kind or rarity (the color of the slot) side by side. bees: from bees.json. fixed: slots that stay as they
+// are. Gives null when no neat order keeps exactly the same combos.
+function tidyHive(layout, patterns, bees, fixed = new Set()) {
   const active = matchCombos(layout, patterns);
   const byId = new Map(patterns.map((p) => [p.id, p]));
+  const near = touching(layout.length);
+  const alike = (a, b) => (!a || !b ? 0 : a.bee === b.bee ? 3 : bees[a.bee]?.rarity === bees[b.bee]?.rarity ? 2 : 0);
+  const row = (i) => Math.floor(i / 5);
+  const top = row(layout.length - 1);
+  const low = (i) => 0.15 * (top - row(i)) ** 2; // the cost of a combo's bee this far from the top
+
   const start = Array(layout.length).fill(null);
   const stay = (i) => (start[i] = layout[i]);
   fixed.forEach(stay);
   const moving = active.filter((c) => !c.cells.some((i) => fixed.has(i)));
   for (const c of active) if (!moving.includes(c)) c.cells.forEach(stay);
 
-  const row = (i) => Math.floor(i / 5);
-  const top = row(layout.length - 1);
   let beam = [{ grid: start, cost: 0 }];
   for (const { id, cells } of moving.sort((a, b) => b.cells.length - a.cells.length)) {
     const next = new Map();
@@ -456,45 +472,71 @@ function tidyHive(layout, patterns, fixed = new Set()) {
         const placed = grid.slice();
         ids.forEach((i, j) => (placed[i] = layout[cells[j]]));
         const key = placed.map((b) => (b ? sameKind(b) : '')).join();
-        if (!next.has(key))
-          next.set(key, { grid: placed, cost: cost + ids.reduce((s, i) => s + (top - row(i)) ** 2, 0) });
+        if (next.has(key)) continue;
+        const gain = (i) => near[i].reduce((s, j) => s + (ids.includes(j) ? 0 : alike(placed[i], placed[j])), -low(i));
+        next.set(key, { grid: placed, cost: ids.reduce((s, i) => s - gain(i), cost) });
       }
     beam = [...next.values()].sort((a, b) => a.cost - b.cost).slice(0, 150);
   }
 
-  const used = new Set(beam[0]?.grid);
-  const rest = layout.filter((b) => !used.has(b));
-  const count = (b) => rest.filter((x) => x.bee === b.bee).length;
-  rest.sort((a, b) => count(b) - count(a) || sameKind(a).localeCompare(sameKind(b)));
   const goal = active.map((c) => c.id).join();
   const made = ({ places, slots, mutation }, grid) =>
     places.filter((ids) => ids.every((i, j) => fits(grid[i], slots[j], mutation))).length;
-  const snake = (flip) => (a, b) => row(a) - row(b) || (row(a) % 2 === flip ? a - b : b - a);
-  const orders = [snake(0), snake(1), (a, b) => (a % 5) - (b % 5) || a - b, (a, b) => (b % 5) - (a % 5) || a - b];
-  for (const order of orders)
-    for (const { grid } of beam.slice(0, 20)) {
-      const tidy = grid.slice();
-      const free = [...tidy.keys()].filter((i) => !tidy[i]).sort(order);
-      free.forEach((i, k) => (tidy[i] = rest[k]));
-      for (let tries = 0; tries < 10; tries++) {
-        const combos = matchCombos(tidy, patterns);
-        if (combos.map((c) => c.id).join() === goal) return tidy;
-        // Often three of the same bee side by side make a new combo. So break it up with the swap that leaves the least of it.
-        const extra = combos.find((c) => !active.some((x) => x.id === c.id));
-        let best = null;
-        for (const i of extra?.cells.filter((i) => free.includes(i)) || [])
-          for (const j of free) {
-            if (tidy[i].bee === tidy[j].bee) continue;
-            [tidy[i], tidy[j]] = [tidy[j], tidy[i]];
-            const left = made(byId.get(extra.id), tidy);
-            [tidy[i], tidy[j]] = [tidy[j], tidy[i]];
-            if (!best || left < best.left) best = { i, j, left };
+  let best = null;
+  for (const [n, { grid, cost }] of beam.entries()) {
+    if (best && n >= 80) break;
+    const used = new Set(grid);
+    const rest = layout.filter((b) => !used.has(b));
+    const count = {};
+    for (const b of rest) count[b.bee] = (count[b.bee] || 0) + 1;
+    rest.sort((a, b) => count[b.bee] - count[a.bee] || sameKind(a).localeCompare(sameKind(b)));
+    const tidy = grid.slice();
+    // The most common bees go to the bottom, and the ones there is one of to the top.
+    const deep = (b, i) => (count[b.bee] > 1 ? 0.3 * count[b.bee] * row(i) : 0.7 * (top - row(i)));
+    const free = [...tidy.keys()].filter((i) => !tidy[i]);
+    free.forEach((i, k) => (tidy[i] = rest[k]));
+    // How well bee b sits in slot i. The slot it would trade with doesn't count.
+    const worth = (i, b, other) => near[i].reduce((s, j) => s + (j === other ? 0 : alike(b, tidy[j])), -deep(b, i));
+    const gain = (i, j) => worth(i, tidy[j], j) + worth(j, tidy[i], i) - worth(i, tidy[i], j) - worth(j, tidy[j], i);
+    const swap = (i, j) => ([tidy[i], tidy[j]] = [tidy[j], tidy[i]]);
+    for (let again = true; again;) {
+      again = false;
+      for (const i of free)
+        for (const j of free)
+          if (i < j && tidy[i].bee !== tidy[j].bee && gain(i, j) > 1e-9) {
+            swap(i, j);
+            again = true;
           }
-        if (!best) break;
-        [tidy[best.i], tidy[best.j]] = [tidy[best.j], tidy[best.i]];
-      }
     }
-  return null;
+    for (let tries = 0; tries < 30; tries++) {
+      const combos = matchCombos(tidy, patterns);
+      if (combos.map((c) => c.id).join() === goal) {
+        // Bees that touch each other count twice here, so half of them.
+        const score = free.reduce(
+          (s, i) => s - deep(tidy[i], i) + near[i].reduce((n, j) => n + alike(tidy[i], tidy[j]) / (grid[j] ? 1 : 2), 0),
+          -cost
+        );
+        if (!best || score > best.score) best = { tidy, score };
+        break;
+      }
+      // Often three of the same bee side by side make a new combo. So break it up with the swap that leaves the least of
+      // it, and of those the neatest.
+      const extra = combos.find((c) => !active.some((x) => x.id === c.id));
+      let pick = null;
+      for (const i of extra?.cells.filter((i) => free.includes(i)) || [])
+        for (const j of free) {
+          if (tidy[i].bee === tidy[j].bee) continue;
+          const neat = gain(i, j);
+          swap(i, j);
+          const left = made(byId.get(extra.id), tidy);
+          swap(i, j);
+          if (!pick || left < pick.left || (left === pick.left && neat > pick.neat)) pick = { i, j, left, neat };
+        }
+      if (!pick) break;
+      swap(pick.i, pick.j);
+    }
+  }
+  return best && best.tidy;
 }
 
 export {

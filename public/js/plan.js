@@ -438,10 +438,10 @@ export function show(build, done = [], edited = false) {
   meta.picked = meta.editing = null;
   $('metaEditor').hidden = true;
   meta.ticket++;
-  return data.then(({ combos, beequips }) => {
+  return data.then((d) => {
     // Saves from before these were filled in lack them.
-    meta.build.gear = meta.build.gear.map((g) => HiveStats.withOwnAbilities(g, beequips.items));
-    arrange(combos);
+    meta.build.gear = meta.build.gear.map((g) => HiveStats.withOwnAbilities(g, d.beequips.items));
+    arrange(d);
     return renderMeta();
   });
 }
@@ -809,17 +809,17 @@ export async function change(edit, whole = false) {
   meta.working = structuredClone(b.layout);
   $('size').value = b.layout.length;
   lockHiveSize(true);
-  arrange(d.combos);
+  arrange(d);
   dropLocks(meta.history.at(-1).layout, b.layout);
   b.counts = countOf(b.layout);
   return renderMeta();
 }
 // Prettify only changes the order the plan is shown in, so it takes nothing from the limits of the next Optimize.
 // build.loose is the plan as it was. Gives false when there is no neater order.
-function arrange(combos) {
+function arrange({ combos, bees }) {
   const b = meta.build;
   const on = custom.tidy && !isSimple();
-  const tidy = on && !b.loose && tidyHive(b.layout, combos, lockedSlots(b.layout));
+  const tidy = on && !b.loose && tidyHive(b.layout, combos, bees, lockedSlots(b.layout));
   const loose = b.loose;
   if (tidy) {
     b.loose = { layout: b.layout, active: matchCombos(b.layout, combos) };
@@ -852,11 +852,11 @@ $('metaEditBee').onchange =
       });
     };
 $('editMode').onclick = async () => {
-  const { combos } = await data;
+  const d = await data;
   meta.mode = meta.mode === 'edit' ? null : 'edit';
   if (meta.mode && custom.tidy) {
     custom.tidy = false; // edits belong to the plan itself
-    arrange(combos);
+    arrange(d);
   }
   meta.picked = null;
   $('metaEditor').hidden = true;
@@ -885,11 +885,11 @@ $('undo').onclick = async () => {
 // In Simple it's a setting, because that plans again by itself. See simple.js.
 $('prettify').onclick = async () => {
   if (isSimple()) return document.dispatchEvent(new CustomEvent('prettify'));
-  const { combos } = await data;
+  const d = await data;
   custom.tidy = !custom.tidy;
   meta.picked = meta.editing = null;
   $('metaEditor').hidden = true;
-  $('inspect').textContent = arrange(combos) ? '' : 'No neater order keeps all of these combos.';
+  $('inspect').textContent = arrange(d) ? '' : 'No neater order keeps all of these combos.';
   renderMeta();
 };
 $('outlineToggle').onclick = () => {

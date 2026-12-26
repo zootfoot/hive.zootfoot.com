@@ -51,7 +51,7 @@ function autoPlan() {
     { rows: meta.rows, patterns: site.combos, metadata: site.bees, solverData: site.scores, beequips: site.beequips },
     meta.picks
   );
-  const tidy = meta.picks.tidy && tidyHive(plan.layout, site.combos, lockedSlots(plan.layout));
+  const tidy = meta.picks.tidy && tidyHive(plan.layout, site.combos, site.bees, lockedSlots(plan.layout));
   if (tidy) {
     plan.layout = tidy.map((b, i) => ({ ...b, c: (i % 5) + 1, r: Math.floor(i / 5) + 1 }));
     plan.active = matchCombos(tidy, site.combos);

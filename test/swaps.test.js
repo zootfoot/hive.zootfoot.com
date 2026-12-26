@@ -16,6 +16,7 @@ import {
 } from '../public/js/swaps.js';
 const patterns = data('combos');
 const builds = data('builds');
+const bees = data('bees');
 const { comboScores } = data('scores');
 
 const sig = (grid) =>
@@ -196,18 +197,19 @@ test('locked bees never move, and a lock made on a plan is put into the hive fir
   assert.ok(matchCombos(apply(start, swaps), patterns).some((c) => c.id === combo.id));
 });
 
-test('Prettify keeps the bees, the combos and the locked slots, and puts the same bees together', () => {
+test('Prettify keeps the bees, the combos and the locked slots, and puts the same bees and colors together', () => {
   // How many neighbours in a row are the same bee.
   const pairs = (grid) => grid.filter((b, i) => i % 5 && b.bee === grid[i - 1].bee).length;
+  const colors = (grid) => grid.filter((b, i) => i % 5 && bees[b.bee].rarity === bees[grid[i - 1].bee].rarity).length;
   const ids = (grid) => matchCombos(grid, patterns).map((c) => c.id);
   for (const profile of ['red', 'blue', 'white', 'attack']) {
     const { layout } = builds.find((b) => b.profile === profile && b.mode === 'boost');
     const [combo] = matchCombos(layout, patterns);
-    const tidy = tidyHive(layout, patterns);
+    const tidy = tidyHive(layout, patterns, bees);
     assert.equal(sig(tidy), sig(layout));
     assert.deepEqual(ids(tidy), ids(layout));
-    assert.ok(pairs(tidy) > pairs(layout), profile);
-    const locked = tidyHive(layout, patterns, new Set(combo.cells.slice(0, 1)));
+    assert.ok(pairs(tidy) > pairs(layout) && colors(tidy) > colors(layout), profile);
+    const locked = tidyHive(layout, patterns, bees, new Set(combo.cells.slice(0, 1)));
     assert.deepEqual(ids(locked), ids(layout));
     for (const i of combo.cells) assert.equal(locked[i], layout[i]);
   }
