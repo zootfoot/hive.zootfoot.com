@@ -414,7 +414,7 @@ export const planState = (simple = isSimple()) =>
 export function restorePlan({ build, working, inputs, done, edited, madeFor, shown }) {
   meta.working = working;
   meta.inputs = inputs;
-  if (madeFor && !edited) earlier = { key: madeFor, plans: [build] };
+  if (madeFor && !edited) earlier = { key: madeFor, plans: [{ ...build, ...build.loose, loose: undefined }] };
   swap.planned = !!swap.hive;
   $('clearHive').hidden = false;
   if (working) lockHiveSize(true);
@@ -436,7 +436,10 @@ export function show(build, done = [], edited = false) {
   meta.picked = meta.editing = null;
   $('metaEditor').hidden = true;
   meta.ticket++;
-  return renderMeta();
+  return data.then(({ combos }) => {
+    arrange(combos);
+    return renderMeta();
+  });
 }
 
 async function renderMeta() {
@@ -457,8 +460,7 @@ async function renderMeta() {
   $('metaPalette').hidden = meta.mode !== 'edit';
   $('outlineToggle').setAttribute('aria-pressed', String(meta.outlines));
   $('gearToggle').setAttribute('aria-pressed', String(meta.gear));
-  if (isSimple()) $('prettify').setAttribute('aria-pressed', String(Boolean(meta.picks.tidy)));
-  else $('prettify').removeAttribute('aria-pressed');
+  $('prettify').setAttribute('aria-pressed', String(Boolean(isSimple() ? meta.picks.tidy : custom.tidy)));
 
   const svg = $('metaHive');
   Hive.renderHive(svg, b.layout, {
@@ -495,8 +497,8 @@ async function renderMeta() {
     rm.type = 'button';
     rm.onclick = (e) => {
       e.stopPropagation();
-      const res = swapComboOut(b.layout, d.combos, c.id, weights);
-      if (res) change((layout) => layout.splice(0, layout.length, ...res.layout));
+      const res = swapComboOut((b.loose || b).layout, d.combos, c.id, weights);
+      if (res) change((layout) => layout.splice(0, layout.length, ...res.layout), true);
     };
     ruleSwitch(li, c, true, fresh ? 'failed' : 'pending');
   }
@@ -509,11 +511,11 @@ async function renderMeta() {
     title: 'Possible with this roster',
     view: meta,
     state: fresh ? 'failed' : 'pending',
-    place({ id }, ready) {
-      const res = swapComboIn(b.layout, d.combos, id, weights, !ready);
+    async place({ id }, ready) {
+      const res = swapComboIn((b.loose || b).layout, d.combos, id, weights, !ready);
       if (!res) return;
-      const placed = res.active.find((x) => x.id === id);
-      change((layout) => layout.splice(0, layout.length, ...res.layout));
+      await change((layout) => layout.splice(0, layout.length, ...res.layout), true);
+      const placed = b.active.find((x) => x.id === id);
       if (placed) Hive.focus(svg, placed.cells, [placed.id]);
     }
   });
@@ -767,24 +769,46 @@ function inspect(i) {
     c ? c.name : 'no combo'
   ].join(' · ');
 }
-export async function change(edit) {
+// whole: the edit puts in a whole new layout, made from the one before Prettify. An edit to a slot is made to the hive as it
+// is shown, so that order stays and Prettify goes off.
+export async function change(edit, whole = false) {
   const d = await data,
     b = meta.build;
-  meta.history.push({ layout: structuredClone(b.layout), working: meta.working });
+  const { working } = meta;
+  meta.history.push({ layout: structuredClone(b.layout), loose: b.loose, tidy: custom.tidy, working });
   edit(b.layout);
-  dropLocks(meta.history.at(-1).layout, b.layout);
-  b.layout.forEach((x, i) => {
-    x.c = (i % 5) + 1;
-    x.r = Math.floor(i / 5) + 1;
-  });
+  delete b.loose;
+  if (!whole) custom.tidy = false;
   // Snapshot the edited board separately from the original screenshot and
   // from the result. Subsequent runs must not compound the replacement budget.
   meta.working = structuredClone(b.layout);
   $('size').value = b.layout.length;
   lockHiveSize(true);
-  b.active = matchCombos(b.layout, d.combos);
+  arrange(d.combos);
+  dropLocks(meta.history.at(-1).layout, b.layout);
   b.counts = countOf(b.layout);
-  renderMeta();
+  return renderMeta();
+}
+// Prettify only changes the order the plan is shown in, so it takes nothing from the limits of the next Optimize.
+// build.loose is the plan as it was. Gives false when there is no neater order.
+function arrange(combos) {
+  const b = meta.build;
+  const on = custom.tidy && !isSimple();
+  const tidy = on && !b.loose && tidyHive(b.layout, combos, lockedSlots(b.layout));
+  const loose = b.loose;
+  if (tidy) {
+    b.loose = { layout: b.layout, active: matchCombos(b.layout, combos) };
+    b.layout = tidy.map((x) => ({ ...x }));
+  } else if (loose && !on) {
+    b.layout = loose.layout;
+    delete b.loose;
+  }
+  b.layout.forEach((x, i) => {
+    x.c = (i % 5) + 1;
+    x.r = Math.floor(i / 5) + 1;
+  });
+  b.active = matchCombos(b.layout, combos);
+  return !on || Boolean(b.loose);
 }
 $('metaEditBee').onchange =
   $('metaEditMutation').onchange =
@@ -802,8 +826,13 @@ $('metaEditBee').onchange =
         };
       });
     };
-$('editMode').onclick = () => {
+$('editMode').onclick = async () => {
+  const { combos } = await data;
   meta.mode = meta.mode === 'edit' ? null : 'edit';
+  if (meta.mode && custom.tidy) {
+    custom.tidy = false; // edits belong to the plan itself
+    arrange(combos);
+  }
   meta.picked = null;
   $('metaEditor').hidden = true;
   meta.editing = null;
@@ -817,6 +846,8 @@ $('undo').onclick = async () => {
   const previous = meta.history.pop();
   dropLocks(b.layout, previous.layout);
   b.layout = previous.layout;
+  b.loose = previous.loose;
+  custom.tidy = Boolean(previous.tidy);
   meta.working = previous.working;
   lockHiveSize(!!(swap.hive || meta.working));
   meta.picked = meta.editing = null;
@@ -830,12 +861,11 @@ $('undo').onclick = async () => {
 $('prettify').onclick = async () => {
   if (isSimple()) return document.dispatchEvent(new CustomEvent('prettify'));
   const { combos } = await data;
-  const { layout } = meta.build;
-  const tidy = tidyHive(layout, combos, lockedSlots(layout));
+  custom.tidy = !custom.tidy;
   meta.picked = meta.editing = null;
   $('metaEditor').hidden = true;
-  if (tidy) change((cells) => cells.splice(0, cells.length, ...tidy.map((b) => ({ ...b }))));
-  else $('inspect').textContent = 'No neater order keeps all of these combos.';
+  $('inspect').textContent = arrange(combos) ? '' : 'No neater order keeps all of these combos.';
+  renderMeta();
 };
 $('outlineToggle').onclick = () => {
   meta.outlines = !meta.outlines;

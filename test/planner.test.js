@@ -350,14 +350,17 @@ test('a budget above that of the ready-made builds buys better rolls', () => {
   const beequips = data('beequips');
   const current_hive = Array.from({ length: 50 }, () => ({ bee: null, gifted: false, mutation: null }));
   const upgrade = { max_slot_changes: 0, max_swaps: 0, by_rarity: {} };
-  const plan = (budget) => {
-    const o = { ...defaults, profile: 'red', mode: 'boost', slots: 13, budget, current_hive, upgrade };
+  const plan = (budget, profile = 'red') => {
+    const o = { ...defaults, profile, mode: 'boost', slots: 13, budget, current_hive, upgrade };
     return solveUpgrade(o, { ...ctx, beequips }, (b) => b.points, { from: 'build' });
   };
   const [small, big] = [plan(1000), plan(2100)];
   const shades = ({ gear }) => gear.find((g) => g.item === 'Pink Shades').roll;
   assert.ok(big.spend > 1500 && big.spend <= 2100, String(big.spend));
-  assert.ok(big.points > small.points);
+  const worn = ({ gear }) => gear.reduce((sum, g) => sum + g.points, 0);
+  assert.ok(worn(big) > worn(small));
+  // The goals that go by points.
+  for (const goal of ['attack', 'rbc']) assert.ok(plan(2100, goal).points > plan(1000, goal).points, goal);
   assert.notEqual(shades(big), shades(small));
 });
 
@@ -438,7 +441,7 @@ test('a bee kept without its slot stays in the hive but can move', () => {
   const active = matchCombos(hive, ctx.patterns);
   const counts = (h) => h.filter((b) => b.bee === 'Gummy').length;
   assert.equal(counts(hive), 0);
-  // In the middle of the best combo's place, so a good plan has to move it.
+  // In the place of the combo that is worth the most, which has to come back around it.
   const at = active[0].cells[0];
   const gummy = { index: at, bee: 'Gummy', gifted: false, mutation: null };
   hive[at] = { bee: 'Gummy', gifted: false, mutation: null };
@@ -455,7 +458,6 @@ test('a bee kept without its slot stays in the hive but can move', () => {
       { from }
     );
   assert.equal(counts(run('build', 10, []).layout), 0);
-  const moved = [];
   for (const [from, n] of [
     ['build', 50],
     ['hive', 10],
@@ -463,10 +465,21 @@ test('a bee kept without its slot stays in the hive but can move', () => {
   ]) {
     const plan = run(from, n, [{ ...gummy, anywhere: true }]);
     assert.equal(counts(plan.layout), 1, from);
-    moved.push(plan.layout[at].bee !== 'Gummy');
     assert.equal(run(from, n, [gummy]).layout[at].bee, 'Gummy', from);
   }
-  assert.ok(moved.includes(true));
+  // It moves when it's in the way: this combo then only fits in the place it had.
+  const only = {
+    ...ctx,
+    patterns: ctx.patterns.map((p) => (p.id === active[0].id ? { ...p, places: [active[0].cells] } : p))
+  };
+  const upgrade = { max_slot_changes: 10, max_swaps: 20, by_rarity: {} };
+  const current_hive = withLocks(hive, [{ ...gummy, anywhere: true }]);
+  const plan = solveUpgrade({ ...options, current_hive, upgrade, always: [active[0].id] }, only, (p) => p.points, {
+    from: 'hive'
+  });
+  assert.equal(plan.unmet, 0);
+  assert.equal(counts(plan.layout), 1);
+  assert.notEqual(plan.layout[at].bee, 'Gummy');
 });
 
 test('Always combos are in every plan and Never combos in none', () => {
@@ -505,8 +518,8 @@ test('Always combos are in every plan and Never combos in none', () => {
     assert.equal(plan.unmet, 0);
     assert.ok(plan.points < 500, 'the points are the normal ones');
     if (current_hive === empty) continue; // its steps count from the ready-made build
-    const { changes, swaps } = plan.upgrade_plan;
-    assert.ok(swaps.length <= upgrade.max_swaps && changes.length <= upgrade.max_slot_changes);
+    const { used } = plan.upgrade_plan; // without the new mutations, which are free
+    assert.ok(used.swaps <= upgrade.max_swaps && used.slot_changes <= upgrade.max_slot_changes);
     replay(current_hive, plan);
   }
 });

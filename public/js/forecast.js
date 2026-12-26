@@ -1126,11 +1126,24 @@ export function predictHive(build = {}, options = {}) {
       : crimson * hops('red') + cobalt * hops('blue');
 
   function simulate(scale, hour = 0) {
-    let seed = (num(options.seed, 356) + hour * 7919) >>> 0;
-    function random() {
-      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      return seed / 4294967296;
-    }
+    // Every token and every kind of luck has a sequence of its own. With one for all, changing a single bee would change
+    // the luck of the whole hour, and comparing two hives would mostly compare that.
+    const luck = (name) => {
+      let seed = num(options.seed, 356) + hour * 7919;
+      for (let i = 0; i < name.length; i++) seed = Math.imul(seed ^ name.charCodeAt(i), 16777619);
+      // The nth number, for things that happen at a set second.
+      return (n) => {
+        let x = (seed + Math.imul(n, 1831565813)) | 0;
+        x = Math.imul(x ^ (x >>> 15), x | 1);
+        x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
+        return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+      };
+    };
+    const series = (name) => {
+      const at = luck(name);
+      let n = 0;
+      return () => at(++n);
+    };
     const basePickup = num(build.pickup, isBoost ? 0.9 : mode === 'ai' ? 0.6 : 0.7);
     // How well you run to targets and marks. AI gather is measured from red Revolution reports, the others are guesses.
     const targetHits = isBoost ? 0.95 : mode === 'ai' ? 0.9 : 0.3;
@@ -1256,8 +1269,10 @@ export function predictHive(build = {}, options = {}) {
       const { name, interval, duration, mark } = s;
       const long = LONG_TOKENS.has(name);
       const boost = name.endsWith(' Boost');
-      for (let i = 0; i < s.count; i++)
-        events.push({ name, interval, duration, mark, long, boost, next: random() * interval });
+      for (let i = 0; i < s.count; i++) {
+        const at = luck(name + i);
+        events.push({ name, interval, duration, mark, long, boost, at, turn: 0, next: at(0) * interval });
+      }
     }
     const lasts = Object.fromEntries(sources.map((s) => [s.name, s.duration]));
     const buffNames = Object.keys(buffs);
@@ -1266,9 +1281,10 @@ export function predictHive(build = {}, options = {}) {
     const followed = buffNames.filter((k) => canGet.has(k));
     const counted = followed.filter((k) => k in covered);
     const lasting = followed.filter((k) => !marks[k]);
-    const wait = () =>
+    const wait = (random) =>
       (5 / rate + PAUSE) * (1 + Math.floor(Math.log(1 - random()) / Math.log(1 - Math.min(0.5, 0.01 * rate))));
-    const natural = Array.from({ length: explicitGifted }, wait);
+    const gifts = Array.from({ length: explicitGifted }, (_, i) => series('gift' + i));
+    const natural = gifts.map(wait);
 
     let bag = 0,
       balloon = 0,
@@ -1288,7 +1304,16 @@ export function predictHive(build = {}, options = {}) {
       lobbed = 0;
     let microCd = 0;
     let caught = 0; // shooting stars
-    let bloomSeed = seed;
+    const bloomLuck = series('bloom');
+    const [tabbyLuck, coconutLuck, starLuck, youngLuck, inspireLuck, flowerLuck, showerLuck] = [
+      'tabby',
+      'coconut',
+      'star',
+      'young',
+      'inspire',
+      'flower',
+      'shower'
+    ].map(luck);
     let nextBloom = bloomRate ? (30 * burst) / bloomRate : Infinity;
     const starEnd = {},
       charge = {},
@@ -1372,8 +1397,9 @@ export function predictHive(build = {}, options = {}) {
       }
       for (const e of events) {
         if (e.next >= t + 1) continue;
-        e.next += e.interval * (0.6 + 0.8 * random());
-        const roll = random();
+        const turn = ++e.turn * 8; // up to eight numbers a turn
+        e.next += e.interval * (0.6 + 0.8 * e.at(turn));
+        const roll = e.at(turn + 1);
         if (!gathering || roll >= (linked ? 1 : e.long ? longPickup : pickup)) continue;
         const k = e.name;
         if (k === 'Token Link') {
@@ -1384,7 +1410,7 @@ export function predictHive(build = {}, options = {}) {
         if (k === 'Target Practice') {
           // Each of the 3 targets you run over gives Focus, the others Red Boost, and all 3 a stack of Precision.
           let hits = 0;
-          for (let i = 0; i < 3; i++) if (random() < targetHits) hits++;
+          for (let i = 0; i < 3; i++) if (e.at(turn + 2 + i) < targetHits) hits++;
           if (hits) grant('Focus', t + lasts.Focus, hits);
           if (hits < 3) grant('Red Boost', t + lasts['Red Boost'], 3 - hits);
           else grant('Precision', t + 60);
@@ -1398,7 +1424,7 @@ export function predictHive(build = {}, options = {}) {
         if (e.mark) {
           marked++;
           // It lands anywhere on the field, so you have to be in it.
-          if (random() < inMark) marks[k].push({ end: t + e.duration, surges: 0 });
+          if (e.at(turn + 2) < inMark) marks[k].push({ end: t + e.duration, surges: 0 });
           continue;
         }
         grant(k, t + e.duration);
@@ -1406,14 +1432,14 @@ export function predictHive(build = {}, options = {}) {
         if (k === 'Inferno' && effects.includes('Inferno lobs Rage')) grant('Rage', t + 45);
         if (k === 'Bear Morph' && bearInspire) gain++;
         if (k === 'Melody' && melodyInspire) gain++;
-        if (k === 'Melody' && melodyStars && random() < melodyStars * reach) caught++;
+        if (k === 'Melody' && melodyStars && e.at(turn + 2) < melodyStars * reach) caught++;
       }
-      if (tabbyInspire && gathering && n('Tabby') && t % 45 === 15 && random() < pickup) gain++;
+      if (tabbyInspire && gathering && n('Tabby') && t % 45 === 15 && tabbyLuck(t) < pickup) gain++;
 
       for (let i = 0; i < natural.length; i++) {
         if (natural[i] < t + 1) {
-          natural[i] += 60 / rate + PAUSE + wait();
-          const roll = random();
+          natural[i] += 60 / rate + PAUSE + wait(gifts[i]);
+          const roll = gifts[i]();
           if (gathering && (linked || roll < pickup)) gain++;
         }
       }
@@ -1424,8 +1450,7 @@ export function predictHive(build = {}, options = {}) {
           let hits = 0;
           if (burst <= 200) {
             for (let i = 0; i < burst; i++) {
-              bloomSeed = (Math.imul(bloomSeed, 22695477) + 1) >>> 0;
-              if (bloomSeed / 4294967296 < collection) hits++;
+              if (bloomLuck() < collection) hits++;
             }
           } else {
             hits = Math.round(burst * collection);
@@ -1436,16 +1461,16 @@ export function predictHive(build = {}, options = {}) {
       }
       gain += caught;
       caught = 0;
-      if (gathering && coconuts && random() < coconuts) grant('Haste', t + lasts.Haste);
+      if (gathering && coconuts && coconutLuck(t) < coconuts) grant('Haste', t + lasts.Haste);
       const inTriangles = (marks['Pollen Mark'].length + marks['Honey Mark'].length) / inMark >= 5 ? triangleStars : 0;
       const falling = reach * (wishes + inTriangles + lionStars + coconutStars);
       // (guess) Running to a star takes 5 seconds, in which you miss the others.
-      if (gathering && falling && random() < falling / (1 + 5 * falling)) caught++;
-      if (gathering && young && random() < young) gain++;
+      if (gathering && falling && starLuck(t) < falling / (1 + 5 * falling)) caught++;
+      if (gathering && young && youngLuck(t) < young) gain++;
       if (gain) {
         inspire = Math.min(50, inspire + gain);
         until = t + inspireSeconds;
-        if (inspireStars) for (let i = 0; i < gain; i++) if (random() < inspireStars * reach) caught++;
+        if (inspireStars) for (let i = 0; i < gain; i++) if (inspireLuck(t * 60 + i) < inspireStars * reach) caught++;
       }
       peak = Math.max(peak, 1 + inspire);
       total += 1 + inspire;
@@ -1478,7 +1503,7 @@ export function predictHive(build = {}, options = {}) {
       onTrip++;
       const b = buffs;
       // Flowers drop boost tokens too. How many is fitted to how often reports and a video show Scorching Star.
-      if (color === 'red' && random() < 0.08) boosts++;
+      if (color === 'red' && flowerLuck(t) < 0.08) boosts++;
       // Scorching Star grows while you stand near flames, one stack a second for each flame (guess).
       const scorch = star('Scorching Star', boosts, 30, 45, 60, t, lit);
       const pop = star('Pop Star', boosts, 30, 45, 60, t, rawOverride ? 0 : popped + altBubbles);
@@ -1499,7 +1524,7 @@ export function predictHive(build = {}, options = {}) {
       const saw = star('Star Saw', isBoost || rawOverride ? 1 : 0, 55, 30, 0, t);
       // Its stars fall for a few seconds, and each one you catch is an Inspire.
       const shower = star('Star Shower', boosts + marked, 40, 5, 30, t);
-      if (shower && random() < pickup) caught += 2;
+      if (shower && showerLuck(t) < pickup) caught += 2;
 
       // Every flame a Dark Scythe turns dark adds a stack. Swinging at one keeps it burning, so you only lose them by leaving.
       if (darkScythe) darkHeat = Math.min(100, darkHeat + burning);

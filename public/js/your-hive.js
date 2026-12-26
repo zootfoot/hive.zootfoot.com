@@ -380,10 +380,10 @@ async function render() {
     weights,
     title: 'Possible with your roster',
     view: swap,
-    place({ id }, ready) {
+    async place({ id }, ready) {
       const res = swapComboIn(swap.hive, d.combos, id, weights, !ready);
       if (!res) return;
-      changeHive((hive) => hive.splice(0, hive.length, ...res.layout));
+      await changeHive((hive) => hive.splice(0, hive.length, ...res.layout));
       const placed = res.active.find((x) => x.id === id);
       if (placed) Hive.focus(svg, placed.cells, [placed.id]);
     }

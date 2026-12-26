@@ -137,7 +137,15 @@ export function readSave(raw, bees) {
   if (raw.hive && !isLayout(raw.hive, bees, true))
     throw Error('The hive in that save has bees the planner does not know.');
   const { hive, review, plan, parked, locks, picks } = raw;
-  const readPlan = (p) => (isLayout(p?.build?.layout, bees) && (!p.working || isLayout(p.working, bees)) ? p : null);
+  const readPlan = (p) => {
+    const { build, working } = p || {};
+    const { loose } = build || {}; // see prettify in plan.js
+    const ok =
+      isLayout(build?.layout, bees) &&
+      (!working || isLayout(working, bees)) &&
+      (!loose || (isLayout(loose.layout, bees) && Array.isArray(loose.active)));
+    return ok ? p : null;
+  };
   const size = (hive || plan?.working || parked?.working)?.length;
   const ids = (list) => (Array.isArray(list) ? list.filter((id) => typeof id === 'string') : []);
   return {

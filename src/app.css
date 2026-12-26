@@ -397,6 +397,13 @@ body.bg-stone-950 {
   padding-inline: 5px;
   font-size: 12px;
 }
+#metaCombos .comboSearch {
+  position: sticky;
+  top: -1px;
+  z-index: 1;
+  padding-bottom: 2px;
+  background: #131315;
+}
 .inspector-body {
   max-height: 420px;
   overflow: auto;

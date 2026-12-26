@@ -156,6 +156,20 @@ assert.equal(tokenInterval([, 45, 15, 1 / 3], 2), 22.5 + 4 + (7.5 + 4) * 0.5);
   const same = run(red, { hours: 8, range: false });
   assert.ok(same.noise > 0 && same.noise < 0.1);
 
+  // Two hives that differ in one bee get the same luck, or the optimizer would pick the luckiest one.
+  const seeds = [1, 2, 3, 4, 5, 6];
+  const hourly = (counts) => seeds.map((seed) => run({ ...red, counts }, { hours: 8, range: false, seed }).hourly);
+  const before = hourly(red.counts);
+  const errors = ['Shy Precise', 'Spicy Vector', 'Vector Precise', 'Precise Spicy'].flatMap((pair) => {
+    const [from, to] = pair.split(' ');
+    const after = hourly({ ...red.counts, [from]: red.counts[from] - 1, [to]: red.counts[to] + 1 });
+    const gains = after.map((h, i) => h / before[i]);
+    const average = gains.reduce((a, b) => a + b) / gains.length;
+    return gains.map((g) => (g - average) ** 2);
+  });
+  const spread = Math.sqrt(errors.reduce((a, b) => a + b) / errors.length);
+  assert.ok(spread < 0.0125, 'spread ' + spread);
+
   // Tuning: the Coconut Combo only counts in a boost, and marks are worth more to someone who stays in them.
   const quick = { hours: 4, range: false };
   const macro = best('red', 'macro');

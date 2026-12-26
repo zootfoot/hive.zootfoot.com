@@ -6,6 +6,7 @@ import { el } from './ui.js';
 // One combo card: shape preview, name, effect. tag: 'New' | 'Lost' | undefined.
 export function comboItem(list, d, combo, onFocus, tag) {
   const li = el(list, 'li');
+  li.dataset.id = combo.id;
   const btn = el(
     li,
     'button',
@@ -70,8 +71,8 @@ export function ruleSwitch(li, { id, name }, active, state) {
   press(state);
 }
 
-// The combos a hive doesn't have: the Always ones, then a list of those its bees can make and the Never ones. The search
-// finds all of them. view keeps what is open and typed. state: see ruleSwitch.
+// The search at the top, and the combos a hive doesn't have: the Always ones, those its bees can make with the Never ones,
+// and the rest. Call it after adding the cards of the active ones. view keeps what is open and typed. state: see ruleSwitch.
 export function otherCombos(list, d, { layout, active, weights, title, view, place, state }) {
   const on = new Set(active.map((c) => c.id));
   const possible = new Map(rosterCombos(layout, d.combos).map((c) => [c.pattern.id, c]));
@@ -96,44 +97,59 @@ export function otherCombos(list, d, { layout, active, weights, title, view, pla
   const always = new Set(custom.always);
   const never = new Set(custom.never);
   for (const id of always) if (!on.has(id) && d.comboById[id]) add(list, d.comboById[id]);
+  const cards = [...list.children].filter((li) => li.dataset.id);
 
+  const rank = ({ id }) => (never.has(id) ? 0 : 2 + Number(possible.get(id)?.ready ?? -1));
   const rest = d.combos
     .filter((c) => !on.has(c.id) && !always.has(c.id))
-    .map((pattern) => ({ pattern, ...possible.get(pattern.id) }))
-    .sort(
-      (a, x) =>
-        Number(never.has(a.pattern.id)) - Number(never.has(x.pattern.id)) ||
-        Number(x.ready ?? -1) - Number(a.ready ?? -1) ||
-        (weights[x.pattern.id] || 0) - (weights[a.pattern.id] || 0)
-    );
-  const details = el(el(list, 'li', 'pt-2'), 'details');
-  details.open = Boolean(view.rosterCombosOpen);
+    .sort((a, b) => rank(b) - rank(a) || (weights[b.id] || 0) - (weights[a.id] || 0));
   const listed = ({ id }) => possible.has(id) || never.has(id);
-  const count = rest.filter(({ pattern }) => listed(pattern)).length;
-  el(details, 'summary', 'cursor-pointer text-sm font-medium text-stone-300', `${title} (${count})`);
-  const filter = el(details, 'input', 'input mt-2');
-  filter.type = 'search';
-  filter.placeholder = 'Search all combos by name or effect…';
-  filter.setAttribute('aria-label', 'Search all combos');
-  filter.value = view.comboFilter || '';
-  const found = el(details, 'ul', 'mt-2 space-y-2');
-  const render = () => {
+  // Drawn when opened, because there are hundreds.
+  const group = (name, open, combos) => {
+    if (!combos.length) return [];
+    const li = el(list, 'li', 'pt-2');
+    const details = el(li, 'details');
+    el(details, 'summary', 'cursor-pointer text-sm font-medium text-stone-300', `${name} (${combos.length})`);
+    const ul = el(details, 'ul', 'mt-2 space-y-2');
+    const draw = () => details.open && !ul.children.length && combos.forEach((c) => add(ul, c));
+    details.open = Boolean(view[open]);
+    details.ontoggle = () => {
+      view[open] = details.open;
+      draw();
+    };
+    draw();
+    return [li];
+  };
+  const groups = [
+    ...group(title, 'rosterCombosOpen', rest.filter(listed)),
+    ...group(
+      'Needs other bees',
+      'otherCombosOpen',
+      rest.filter((c) => !listed(c))
+    )
+  ];
+
+  const top = document.createElement('li');
+  list.prepend(top);
+  top.className = 'comboSearch';
+  const search = el(top, 'input', 'input');
+  search.type = 'search';
+  search.placeholder = 'Search all combos by name, bee or effect…';
+  search.setAttribute('aria-label', 'Search all combos');
+  search.value = view.comboSearch || '';
+  const found = el(el(list, 'li'), 'ul', 'space-y-2');
+  search.oninput = () => {
+    view.comboSearch = search.value;
+    const q = search.value.trim().toLowerCase();
+    const fits = ({ name, effect, mutation, slots }) =>
+      [name, effect, mutation || '', ...slots.map((s) => s.bee)].some((text) => text.toLowerCase().includes(q));
+    for (const li of cards) li.hidden = !fits(d.comboById[li.dataset.id]);
+    for (const li of groups) li.hidden = Boolean(q);
     found.replaceChildren();
-    if (!details.open) return;
-    const q = filter.value.trim().toLowerCase();
-    for (const { pattern } of rest) {
-      if (q ? (pattern.name + '\n' + pattern.effect).toLowerCase().includes(q) : listed(pattern)) add(found, pattern);
-    }
-    if (!found.children.length) el(found, 'li', 'text-sm text-stone-400', 'No matching combos.');
+    if (!q) return;
+    rest.filter(fits).forEach((c) => add(found, c));
+    if (!found.children.length && cards.every((li) => li.hidden))
+      el(found, 'li', 'text-sm text-stone-400', 'No matching combos.');
   };
-  details.ontoggle = () => {
-    if (view.rosterCombosOpen === details.open) return;
-    view.rosterCombosOpen = details.open;
-    render();
-  };
-  filter.oninput = () => {
-    view.comboFilter = filter.value;
-    render();
-  };
-  render();
+  search.oninput();
 }

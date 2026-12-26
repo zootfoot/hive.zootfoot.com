@@ -150,8 +150,9 @@ def marginal(b, p, mode, t, q, prior, gifted):
         if name == 'Tabby' and t['drop_tabby'] > 0:
             first *= 0.35
         if name == 'Fuzzy':
-            # Solo hives without Fuzzy/Hybrid/Tad alts need 1 Fuzzy Bee for field pollination (blue 692/1045, red-v5 71-72)
-            first = (2.6 * t['pollen']) * (1 - t['pollination_overlap']) if p in ('red', 'blue', 'white', 'mixed') else first * (1 - t['pollination_overlap'])
+            # Solo hives without Fuzzy/Hybrid/Tad alts need 1 Fuzzy Bee for field pollination (blue 692/1045). Not red ones:
+            # that guide asks for Fuzzy alts, and none of its hives has the bee (red-v5 71-72, 350-500).
+            first = (2.6 * t['pollen']) * (1 - t['pollination_overlap']) if p in ('blue', 'white', 'mixed') else first * (1 - t['pollination_overlap'])
 
     knees = KNEES[p].copy()
     if p == 'blue':

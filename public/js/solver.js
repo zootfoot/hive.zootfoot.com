@@ -1114,6 +1114,28 @@ export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from, scrat
         const pairs = swaps.map((s) => [s.index, s.other]);
         attempt(keepGear ? finishUpgrade(o, ctx, base, all, pairs, false, true) : plan);
       }
+      // A new bee without a combo has to beat one more of the bees the hive has the most of.
+      if (next === current)
+        for (const change of changes) {
+          const { index, from_bee, to_bee } = change;
+          if (counts[to_bee] >= 5 || comboOf.has(index) || !isReplacement(o.current_hive, change)) continue;
+          for (const bee of Object.keys(counts).filter((b) => counts[b] >= 5 && canAdd(b))) {
+            const rest = changes.filter((c) => c !== change);
+            const other = { index, from_bee, to_bee: bee, gifted: true, mutation: null };
+            const pairs = moves.map((m) => [m.index, m.other]);
+            attempt(
+              finishUpgrade(
+                o,
+                ctx,
+                base,
+                isReplacement(o.current_hive, other) ? [...rest, other] : rest,
+                pairs,
+                false,
+                keepGear
+              )
+            );
+          }
+        }
       if (!next || next === current) return;
       tied = next.value === current.value;
       current = next;

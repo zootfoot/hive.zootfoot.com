@@ -110,7 +110,6 @@ function renderPicks() {
   const { active, profile, mode } = meta.build;
   const add = (combo, on, tag) => {
     const li = comboItem(list, site, combo, () => toggle(combo, !on), tag);
-    li.dataset.id = combo.id;
     el(
       li.querySelector('div > div'),
       'span',
