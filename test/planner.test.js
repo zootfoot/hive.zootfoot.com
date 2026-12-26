@@ -432,6 +432,48 @@ test('locked bees and combos survive every kind of plan', () => {
   }
 });
 
+test('Always combos are in every plan and Never combos in none', () => {
+  const { layout } = ctx.rows.find((r) => r.profile === 'red' && r.mode === 'boost');
+  const hive = layout.map(bee);
+  const active = matchCombos(hive, ctx.patterns);
+  // The best combo the hive has, and one that gives it nothing and that it doesn't have.
+  const weights = ctx.solverData.comboScores['red/boost'];
+  const [{ id: never }] = active.toSorted((a, b) => (weights[b.id] || 0) - (weights[a.id] || 0));
+  const always = ctx.patterns.find((p) => !weights[p.id] && p.slots.length === 3).id;
+  assert.ok(!active.some((c) => c.id === always));
+  const empty = hive.map(() => ({ bee: null, gifted: false, mutation: null }));
+  const none = { max_slot_changes: 0, max_swaps: 3, by_rarity: {} };
+  const some = { max_slot_changes: 10, max_swaps: 20, by_rarity: {} };
+  for (const [current_hive, from, upgrade, rules] of [
+    [hive, 'build', some, { always: [always], never: [never] }],
+    [hive, 'hive', some, { always: [always], never: [never] }],
+    [hive, 'combo', some, { always: [always], never: [never] }],
+    [hive, 'build', none, { never: [never] }],
+    [empty, 'build', { ...some, max_slot_changes: 50, max_swaps: 0 }, { always: [always], never: [never] }]
+  ]) {
+    const options = {
+      ...defaults,
+      profile: 'red',
+      mode: 'boost',
+      budget: 0,
+      slots: 0,
+      current_hive,
+      upgrade,
+      ...rules
+    };
+    const plan = solveUpgrade(options, ctx, (p) => p.points, { from });
+    const ids = plan.active.map((c) => c.id);
+    assert.ok(!rules.always || ids.includes(always), from + ' misses a combo');
+    assert.ok(!ids.includes(never), from + ' has a combo it should not');
+    assert.equal(plan.unmet, 0);
+    assert.ok(plan.points < 500, 'the points are the normal ones');
+    if (current_hive === empty) continue; // its steps count from the ready-made build
+    const { changes, swaps } = plan.upgrade_plan;
+    assert.ok(swaps.length <= upgrade.max_swaps && changes.length <= upgrade.max_slot_changes);
+    replay(current_hive, plan);
+  }
+});
+
 test('a plan keeps the beequips it has to and only buys others when it may', () => {
   const row = ctx.rows.find((r) => r.profile === 'red' && r.mode === 'boost' && r.slots === 13 && r.budget === 1000);
   const hive = row.layout.map(({ bee, gifted, mutation }) => ({ bee, gifted, mutation }));

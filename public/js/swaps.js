@@ -269,6 +269,7 @@ function swapComboOut(layout, patterns, removeId, weights = {}) {
   for (const i of target.cells) {
     for (let j = 0; j < layout.length; j++) {
       if (target.cells.includes(j) || inOther.has(j) || layout[i].bee === layout[j].bee) continue;
+      if (layout[i].locked || layout[j].locked) continue;
       const grid = layout.map((b) => ({ ...b }));
       [grid[i], grid[j]] = [grid[j], grid[i]];
       const nextActive = matchCombos(grid, patterns);

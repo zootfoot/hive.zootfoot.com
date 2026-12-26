@@ -44,6 +44,8 @@ function autoPlan() {
       slots: 0,
       budget: 0,
       keepGear: undefined,
+      always: undefined, // Simple has its own picks
+      never: undefined,
       upgrade: { max_slot_changes: 0, max_swaps: o.upgrade.max_swaps, by_rarity: {} }
     },
     { rows: meta.rows, patterns: site.combos, metadata: site.bees, solverData: site.scores, beequips: site.beequips },

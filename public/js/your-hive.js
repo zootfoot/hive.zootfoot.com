@@ -1,14 +1,14 @@
 // The uploaded hive: reading a screenshot, reviewing it and editing it.
-import { comboItem } from './combo-item.js';
+import { comboItem, otherCombos, ruleSwitch } from './combo-item.js';
 import { detectHiveInBrowser } from './detector.js';
 import { renderEstimate } from './estimate.js';
 import { Hive } from './hive.js';
-import { dropLocks, lockButton, lockedSlots, setLock } from './locks.js';
+import { dropLocks, lockedSlots, setLock } from './locks.js';
 import { emptyHive, forgetHive, plannerReady, profileChanged, showStale, syncWorkspace } from './plan.js';
 import { goalScores, inferHiveGoal } from './solver.js';
 import { beesOf, data, meta, statsView, swap } from './state.js';
 import { renderHiveStats } from './stats-view.js';
-import { matchCombos, rosterCombos, swapComboIn, swapComboOut } from './swaps.js';
+import { matchCombos, swapComboIn, swapComboOut } from './swaps.js';
 import { $, EDIT_HINT, el, lockHiveSize, metrics, playstyle, setStatus, showEditing } from './ui.js';
 
 function beeChip(parent, d, b, i) {
@@ -361,60 +361,33 @@ async function render() {
 
   const combos = $('combos');
   combos.replaceChildren();
-  const activeIds = new Set(active.map((c) => c.id));
   const weights = goalScores(d.scores, $('profile').value, playstyle.value).combos;
   for (const c of active) {
     const li = comboItem(combos, d, c, () => Hive.focus(svg, c.cells, [c.id]));
     const head = li.querySelector('div > div');
-    lockButton(head, swap.hive, c);
-    const rm = el(head, 'button', 'btn py-0.5 text-xs', 'Remove');
+    const rm = el(head, 'button', 'btn ml-auto py-0.5 text-xs', 'Remove');
     rm.type = 'button';
     rm.onclick = (e) => {
       e.stopPropagation();
       const res = swapComboOut(swap.hive, d.combos, c.id, weights);
       if (res) changeHive((hive) => hive.splice(0, hive.length, ...res.layout));
     };
+    ruleSwitch(li, c);
   }
-  const available = rosterCombos(swap.hive, d.combos)
-    .filter(({ pattern }) => !activeIds.has(pattern.id))
-    .sort((a, x) => Number(x.ready) - Number(a.ready) || (weights[x.pattern.id] || 0) - (weights[a.pattern.id] || 0));
-  if (available.length) {
-    const wrap = el(combos, 'li', 'pt-2');
-    const details = el(wrap, 'details');
-    details.open = Boolean(swap.rosterCombosOpen);
-    details.ontoggle = () => {
-      swap.rosterCombosOpen = details.open;
-    };
-    el(
-      details,
-      'summary',
-      'cursor-pointer text-sm font-medium text-stone-300',
-      `Possible with your roster (${available.length})`
-    );
-    const list = el(details, 'ul', 'mt-2 space-y-2');
-    for (const { pattern, ready } of available) {
-      const tag = ready ? (pattern.mutation ? pattern.mutation : undefined) : 'Needs ' + pattern.mutation;
-      const li = comboItem(
-        list,
-        d,
-        pattern,
-        () => {
-          const res = swapComboIn(swap.hive, d.combos, pattern.id, weights, !ready);
-          if (!res) return;
-          changeHive((hive) => hive.splice(0, hive.length, ...res.layout));
-          const placed = res.active.find((x) => x.id === pattern.id);
-          if (placed) Hive.focus(svg, placed.cells, [placed.id]);
-        },
-        tag
-      );
-      el(
-        li.querySelector('div > div'),
-        'span',
-        'ml-auto shrink-0 rounded bg-amber-400/15 px-2 py-0.5 text-xs font-medium text-amber-300',
-        ready ? 'Swap in' : 'Swap + Mut'
-      );
+  otherCombos(combos, d, {
+    layout: swap.hive,
+    active,
+    weights,
+    title: 'Possible with your roster',
+    view: swap,
+    place({ id }, ready) {
+      const res = swapComboIn(swap.hive, d.combos, id, weights, !ready);
+      if (!res) return;
+      changeHive((hive) => hive.splice(0, hive.length, ...res.layout));
+      const placed = res.active.find((x) => x.id === id);
+      if (placed) Hive.focus(svg, placed.cells, [placed.id]);
     }
-  }
+  });
   $('scanUndo').hidden = !swap.history.length;
   showStale();
   $('compareScan').hidden = !swap.scan?.dataUrl;

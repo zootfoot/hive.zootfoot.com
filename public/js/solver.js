@@ -1,6 +1,6 @@
 // Meta builds in the browser: adapts the nearest precomputed build to your settings,
 // or upgrades your own hive within swap and replacement limits.
-import { arrangeCombos, hiveSteps, isReplacement, matchCombos, planSwaps, sameKind } from './swaps.js';
+import { arrangeCombos, hiveSteps, isReplacement, matchCombos, planSwaps, sameKind, swapComboOut } from './swaps.js';
 
 const FLOWER_POWER = 'HC356';
 const CANDLESTACK = 'HC427'; // boosts flames, so it does nothing without a Spicy Bee
@@ -45,7 +45,7 @@ export function inferHiveGoal(layout, rows, metadata) {
 export function goalScores(data, profile, mode) {
   const goal = data.comboScores[profile + '/' + mode] ? profile + '/' + mode : profile + '/boost';
   return {
-    combos: data.comboScores[goal] || {},
+    combos: { ...data.comboScores[goal], ...data.rules },
     bees: data.beeScores[goal] || {},
     support: data.supportScores[goal] || {},
     drives: data.driveScores[goal] || {},
@@ -130,7 +130,7 @@ function inspire({ perMinute = 0, burst = 1, collection = 0.8 } = {}) {
 
 export function comboWeights(data, profile, mode, blooms) {
   const { combos, flower } = goalScores(data, profile, mode);
-  return { ...combos, [FLOWER_POWER]: flower * inspire(blooms) };
+  return { ...combos, [FLOWER_POWER]: flower * inspire(blooms), ...data.rules };
 }
 
 // Charge for changing a slot and losing a stronger bee. Matching bees cost nothing.
@@ -634,6 +634,17 @@ function finishUpgrade(o, ctx, target, changes, pairs, keepHosts = false, keepGe
     swaps.push({ swap: true, index, other, from_bee: a.bee, to_bee: b.bee });
     [grid[index], grid[other]] = [b, a];
   }
+  const { always = [], never = [], upgrade } = o;
+  // A combo to avoid can already be in the hive, or form by accident. One swap breaks it.
+  const { combos } = goalScores(solverData, target.profile, target.mode);
+  while (never.length && swaps.length < (upgrade?.max_swaps ?? 0)) {
+    const bad = matchCombos(grid, patterns).find((c) => never.includes(c.id));
+    const [pair] = (bad && swapComboOut(grid, patterns, bad.id, combos)?.swaps) || [];
+    if (!pair) break;
+    const [index, other] = pair;
+    swaps.push({ swap: true, index, other, from_bee: grid[index].bee, to_bee: grid[other].bee });
+    [grid[index], grid[other]] = [grid[other], grid[index]];
+  }
   grid.forEach((c, i) => {
     c.c = (i % 5) + 1;
     c.r = Math.floor(i / 5) + 1;
@@ -644,10 +655,12 @@ function finishUpgrade(o, ctx, target, changes, pairs, keepHosts = false, keepGe
       ? fitGear(grid, target, target.slots, target.budget)
       : assignBeequips(grid, target, ctx.beequips, target.level, keepGear);
   const active = matchCombos(layout, patterns);
+  const has = (id) => active.some((c) => c.id === id);
   return {
     ...target,
     gearReason,
     gearLeft,
+    unmet: always.filter((id) => !has(id)).length + never.filter(has).length,
     layout,
     active,
     gear,
@@ -795,7 +808,17 @@ export function arrangeHive(o, ctx, picks) {
 // from: 'build' works towards the precomputed build, 'hive' only improves the hive as it is, and 'combo' does too but
 // starts with a combo that needs several new bees. They can run side by side; without it all are done.
 // scratch: plan for an empty hive instead and work out the steps to it.
+// o.always and o.never: ids of combos that every plan should have, or shouldn't.
 export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from, scratch } = {}) {
+  const { always = [], never = [] } = o;
+  if (always.length + never.length && !ctx.solverData.rules) {
+    // The search follows points, so these get far more or less than any other combo. The plan gets its real ones back.
+    const rules = Object.fromEntries([...always.map((id) => [id, 1000]), ...never.map((id) => [id, -1000])]);
+    const steered = { ...ctx, solverData: { ...ctx.solverData, rules } };
+    const rescore = (plan, data) => ({ ...plan, ...scoreHive({ ...plan, blooms: o.blooms }, data) });
+    earlier = earlier.map((plan) => rescore(plan, steered.solverData));
+    return rescore(solveUpgrade(o, steered, value, { ownGear, earlier, from, scratch }), ctx.solverData);
+  }
   if (scratch) {
     const slot = { bee: null, gifted: false, mutation: null };
     const plan = solveUpgrade({ ...o, current_hive: o.current_hive.map(() => slot) }, ctx, value, { ownGear, from });
@@ -841,7 +864,9 @@ export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from, scrat
   const swaps = o.upgrade.max_swaps;
   const steps = (plan) => plan.upgrade_plan.changes.length + plan.upgrade_plan.swaps.length;
   // Points settle a tie in value, because the honey estimate can't see every combo. Then fewer steps win.
-  const compare = (a, b) => a.value - b.value || a.plan.points - b.plan.points || steps(b.plan) - steps(a.plan);
+  const moreMet = (a, b) => (b.plan.unmet || 0) - (a.plan.unmet || 0);
+  const compare = (a, b) =>
+    moreMet(a, b) || a.value - b.value || a.plan.points - b.plan.points || steps(b.plan) - steps(a.plan);
   const withOwnGear = (plan) => {
     if (!ownGear?.gear.length || ownGear.gear.length > o.slots || o.buyGear === false) return null;
     const layout = ownGear.attach(plan.layout.map(({ gear, ...cell }) => cell));
@@ -875,8 +900,8 @@ export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from, scrat
       .sort((a, b) => compare(b, a));
     // A plan with a bee for every locked beequip wins from every other, but the search doesn't go after it. Otherwise it
     // takes the first bee that can wear one, whatever that loses.
-    const missing = best ? (best.plan.gearLeft || 0) - (entry.plan.gearLeft || 0) : 1;
-    if (missing > 0 || (!missing && compare(entry, best) > 0)) best = entry;
+    const fewerLeft = (a, b) => (b.plan.gearLeft || 0) - (a.plan.gearLeft || 0);
+    if (!best || (moreMet(entry, best) || fewerLeft(entry, best) || compare(entry, best)) > 0) best = entry;
     if (base.upgrade_plan.used.slot_changes < max && (!roomy || compare(entry, roomy) > 0)) roomy = entry;
     return entry;
   };
@@ -971,7 +996,8 @@ export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from, scrat
       const perBee = (entry) => (entry.value - current.value) / Math.max(1, entry.base.upgrade_plan.used.slot_changes);
       const attempt = (candidate) => {
         const entry = consider(candidate, current);
-        if (!next || (onlyCombos ? perBee(entry) > perBee(next) : compare(entry, next) > 0)) next = entry;
+        const gain = () => moreMet(entry, next) || (onlyCombos ? perBee(entry) - perBee(next) : compare(entry, next));
+        if (!next || gain() > 0) next = entry;
       };
       const { changes, swaps: moves, used } = base.upgrade_plan;
       const room = max - used.slot_changes;

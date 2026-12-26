@@ -1,9 +1,9 @@
 // The planned hive: goal settings, running the optimizer and editing its result.
 import { account, accountReady } from './account/account.js';
-import { comboItem } from './combo-item.js';
+import { comboItem, otherCombos, ruleSwitch } from './combo-item.js';
 import { accountOptions, digitalDrives, HOURS, renderEstimate, renderTuning } from './estimate.js';
 import { Hive } from './hive.js';
-import { dropLocks, lockButton, lockedSlots, setLock, unlockAll } from './locks.js';
+import { dropLocks, lockedSlots, setLock, unlockAll } from './locks.js';
 import { goalScores, solveInBrowser } from './solver.js';
 import { changed, countOf, custom, data, DRIVES, loadJSON, meta, PICKUP, saves, statsView, swap } from './state.js';
 import { renderHiveStats } from './stats-view.js';
@@ -11,7 +11,6 @@ import {
   hiveSteps,
   isReplacement,
   matchCombos,
-  rosterCombos,
   sameKind,
   swapComboIn,
   swapComboOut,
@@ -193,7 +192,10 @@ export function readForm() {
     amulets: acc.amulets,
     alts: acc.alts,
     badges: acc.badges,
-    equipment: acc.equipment
+    equipment: acc.equipment,
+    // Left out when empty, so plans saved before these existed aren't out of date.
+    ...(custom.always.length && { always: custom.always.toSorted() }),
+    ...(custom.never.length && { never: custom.never.toSorted() })
   };
   const current = startHive();
   if (current) {
@@ -251,7 +253,11 @@ async function solve(o) {
   const found = await inBackground(jobs);
   if (!found) return null;
   const [{ plan }] = found.sort(
-    (a, b) => (a.plan.gearLeft || 0) - (b.plan.gearLeft || 0) || b.value - a.value || b.plan.points - a.plan.points
+    (a, b) =>
+      (a.plan.unmet || 0) - (b.plan.unmet || 0) ||
+      (a.plan.gearLeft || 0) - (b.plan.gearLeft || 0) ||
+      b.value - a.value ||
+      b.plan.points - a.plan.points
   );
   if (noHive) {
     delete plan.upgrade_plan;
@@ -454,81 +460,38 @@ async function renderMeta() {
   const original = swap.hive ? matchCombos(swap.hive, d.combos) : b.upgrade_plan?.before_combos || [];
   const before = new Set(original.map((c) => c.id));
   const weights = goalScores(d.scores, b.profile, b.mode).combos;
-  const activeIds = new Set(b.active.map((c) => c.id));
+  // The rules only say something about the plan as Optimize made it.
+  const fresh = !edited && !$('stalePlan').textContent;
   for (const c of b.active) {
     const added = b.upgrade_plan && !before.has(c.id);
     const li = comboItem(combos, d, c, () => Hive.focus(svg, c.cells, [c.id]), added ? 'New' : undefined);
     const head = li.querySelector('div > div');
-    if (canLock()) lockButton(head, b.layout, c);
-    const rm = el(head, 'button', 'btn py-0.5 text-xs' + (canLock() ? '' : ' ml-auto'), 'Remove');
+    const rm = el(head, 'button', 'btn ml-auto py-0.5 text-xs', 'Remove');
     rm.type = 'button';
     rm.onclick = (e) => {
       e.stopPropagation();
       const res = swapComboOut(b.layout, d.combos, c.id, weights);
       if (res) change((layout) => layout.splice(0, layout.length, ...res.layout));
     };
+    ruleSwitch(li, c, fresh && custom.never.includes(c.id) ? "Couldn't be avoided within your limits" : '');
   }
   if (!b.active.length) el(combos, 'li', 'text-sm text-stone-400', 'No active combos.');
 
-  // All other combos possible with this roster
-  const available = rosterCombos(b.layout, d.combos)
-    .filter(({ pattern }) => !activeIds.has(pattern.id))
-    .sort((a, x) => Number(x.ready) - Number(a.ready) || (weights[x.pattern.id] || 0) - (weights[a.pattern.id] || 0));
-  if (available.length) {
-    const wrap = el(combos, 'li', 'pt-2');
-    const details = el(wrap, 'details');
-    details.open = Boolean(meta.rosterCombosOpen);
-    details.ontoggle = () => {
-      meta.rosterCombosOpen = details.open;
-    };
-    el(
-      details,
-      'summary',
-      'cursor-pointer text-sm font-medium text-stone-300',
-      `Possible with this roster (${available.length})`
-    );
-    const filter = el(details, 'input', 'input mt-2');
-    filter.type = 'search';
-    filter.placeholder = 'Filter combos by name or effect…';
-    filter.value = meta.comboFilter || '';
-    const list = el(details, 'ul', 'mt-2 space-y-2');
-    const renderAvailable = () => {
-      const q = (meta.comboFilter || '').trim().toLowerCase();
-      list.replaceChildren();
-      for (const { pattern, ready } of available) {
-        if (q && !pattern.name.toLowerCase().includes(q) && !pattern.effect.toLowerCase().includes(q)) continue;
-        const tag = ready ? (pattern.mutation ? pattern.mutation : undefined) : 'Needs ' + pattern.mutation;
-        const li = comboItem(
-          list,
-          d,
-          pattern,
-          () => {
-            const res = swapComboIn(b.layout, d.combos, pattern.id, weights, !ready);
-            if (!res) return;
-            const placed = res.active.find((x) => x.id === pattern.id);
-            change((layout) => layout.splice(0, layout.length, ...res.layout));
-            if (placed) Hive.focus(svg, placed.cells, [placed.id]);
-          },
-          tag
-        );
-        const btn = el(
-          li.querySelector('div > div'),
-          'span',
-          'ml-auto shrink-0 rounded bg-amber-400/15 px-2 py-0.5 text-xs font-medium text-amber-300',
-          ready ? 'Swap in' : 'Swap + Mut'
-        );
-        btn.title = ready
-          ? 'Rearrange bees in this roster to activate this combo'
-          : 'Rearrange bees and apply ' + pattern.mutation + ' mutation to activate';
-      }
-      if (!list.children.length) el(list, 'li', 'text-sm text-stone-400', 'No matching combos.');
-    };
-    filter.oninput = () => {
-      meta.comboFilter = filter.value;
-      renderAvailable();
-    };
-    renderAvailable();
-  }
+  otherCombos(combos, d, {
+    layout: b.layout,
+    active: b.active,
+    weights,
+    title: 'Possible with this roster',
+    view: meta,
+    note: fresh ? "Doesn't fit within your limits" : '',
+    place({ id }, ready) {
+      const res = swapComboIn(b.layout, d.combos, id, weights, !ready);
+      if (!res) return;
+      const placed = res.active.find((x) => x.id === id);
+      change((layout) => layout.splice(0, layout.length, ...res.layout));
+      if (placed) Hive.focus(svg, placed.cells, [placed.id]);
+    }
+  });
 
   renderGear(d, svg);
   renderRoster(d, svg);
@@ -734,6 +697,7 @@ function showLock(i) {
 }
 $('metaEditLock').onchange = () => setLock(meta.build.layout, [meta.editing], $('metaEditLock').checked);
 $('unlockAll').onclick = unlockAll;
+document.addEventListener('ruleschange', showStale);
 document.addEventListener('lockschange', () => {
   if (!$('buildPreview').hidden) renderMeta();
 });

@@ -63,10 +63,14 @@ export const changed = () => document.dispatchEvent(new CustomEvent('hivechange'
 
 // Digital Bee, bloom, buyGear and tuning (meta.assume) values the user set. Anything else follows the goal.
 const numbers = (values) => Object.fromEntries(Object.entries(values || {}).filter(([, v]) => Number.isFinite(v)));
-const { digital, buyGear, tuning, ...amounts } = saves.save.settings.custom;
+const ids = (list) => (Array.isArray(list) ? list.filter((id) => typeof id === 'string') : []);
+const { digital, buyGear, tuning, always, never, ...amounts } = saves.save.settings.custom;
 export const custom = {
   ...(typeof digital === 'boolean' && { digital }),
   ...(typeof buyGear === 'boolean' && { buyGear }),
-  ...numbers(amounts)
+  ...numbers(amounts),
+  // Ids of the combos Optimize always or never uses, see ruleSwitch in combo-item.js.
+  always: ids(always),
+  never: ids(never)
 };
 meta.assume = numbers(tuning);
