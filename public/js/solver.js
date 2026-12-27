@@ -857,7 +857,8 @@ export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from, scrat
     ctx = ((from === 'hive' && second) || first).only;
   }
   const ready = empty && readyMade(ctx);
-  if (o.current_hive.some((b) => !b.bee)) {
+  const filled = new Set(o.current_hive.flatMap((b, i) => (b.bee ? [] : [i])));
+  if (filled.size) {
     o = fillEmpty(o, ctx);
     earlier = []; // they don't say which bees filled a slot, so those could be over a rarity limit set since
   }
@@ -922,13 +923,13 @@ export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from, scrat
     consider(nearest);
     consider(ready);
     improve(upgradeGear(), true);
-    return withFewestReplacements(upgradeGear().plan);
+    return withoutWaste(upgradeGear().plan);
   }
   const asIs = from !== 'build' && consider(solve(0, swaps));
   if (from !== 'build' && from !== 'combo') improve(asIs);
   // One bee at a time never gets to these combos when the replacements run out first.
   if (from !== 'build' && from !== 'hive') improve(asIs, false, true);
-  if (from === 'hive' || from === 'combo') return withFewestReplacements(upgradeGear().plan);
+  if (from === 'hive' || from === 'combo') return withoutWaste(upgradeGear().plan);
 
   const tried = [];
   for (const n of [0, 1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30].filter((n) => n < max).concat(max)) {
@@ -956,7 +957,79 @@ export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from, scrat
     }
   }
   improve(roomy || best); // without room it can still change mutations
-  return withFewestReplacements(upgradeGear().plan);
+  return withoutWaste(upgradeGear().plan);
+
+  // The search copies bees from ready-made builds and picks which kind of bee to replace, not which one.
+  function withoutWaste(plan) {
+    return withFewestReplacements(withGifted(withoutSpareMutations(plan)));
+  }
+  // The plan with other gifts or mutations on its bees, and the steps to it.
+  function remade(plan, layout, changes, swaps) {
+    const active = matchCombos(layout, ctx.patterns);
+    const used = usedBy(o.current_hive, changes, swaps, ctx.metadata);
+    const next = { ...plan, layout, active, upgrade_plan: { ...plan.upgrade_plan, changes, swaps, used } };
+    return { ...next, ...scoreHive({ ...next, blooms: o.blooms }, ctx.solverData) };
+  }
+
+  // Drops the new mutations that no combo or beequip needs.
+  function withoutSpareMutations(plan) {
+    const { changes, swaps } = plan.upgrade_plan;
+    const origin = [...plan.layout.keys()]; // where the bee in each slot of the plan comes from
+    for (const { index, other } of swaps) [origin[index], origin[other]] = [origin[other], origin[index]];
+    const needed = new Set();
+    for (const { id, cells } of plan.active)
+      if (ctx.patterns.find((p) => p.id === id).mutation) for (const i of cells) needed.add(i);
+    const spare = new Map(); // slot in the hive -> the mutation the bee there already has
+    const layout = plan.layout.map((b, i) => {
+      const from = origin[i];
+      const change = changes.find((c) => c.index === from);
+      if (!b.mutation || needed.has(i) || !(change || filled.has(from))) return b;
+      if (ctx.beequips?.items[plan.gear[b.gear]?.item]?.mutation) return b;
+      const old = o.current_hive[from];
+      const mutation = (change && !isReplacement(o.current_hive, change) && old.mutation) || null;
+      spare.set(from, mutation);
+      return { ...b, mutation };
+    });
+    if (!spare.size) return plan;
+    const rest = changes
+      .map((c) => (spare.has(c.index) ? { ...c, mutation: spare.get(c.index) } : c))
+      .filter((c) => !spare.has(c.index) || isReplacement(o.current_hive, c));
+    const next = remade(plan, layout, rest, swaps);
+    return value(next) >= value(plan) ? next : plan;
+  }
+
+  // Replaces an ungifted bee instead of a gifted one of the same kind, if there are swaps left to move the gifted one.
+  function withGifted(plan) {
+    const kept = new Set(o.current_hive.filter(keptBee).map(sameKind));
+    const ids = (active) => active.map((c) => c.id).join();
+    const left = plan.layout.map(sameKind);
+    const lost = o.current_hive.filter((b) => {
+      const k = left.indexOf(sameKind(b));
+      if (k >= 0) left.splice(k, 1);
+      return k < 0 && b.gifted !== false;
+    });
+    for (const { bee, mutation } of lost) {
+      let best = null;
+      plan.layout.forEach((b, i) => {
+        if (b.bee !== bee || b.gifted !== false || kept.has(sameKind(b))) return;
+        if (b.mutation && b.mutation !== mutation) return;
+        const layout = plan.layout.with(i, { ...b, gifted: true, mutation: mutation || null });
+        const steps = hiveSteps(o.current_hive, layout);
+        const swaps = steps.filter((s) => s.swap);
+        if (swaps.length > o.upgrade.max_swaps || (best && steps.length >= best.steps)) return;
+        const next = remade(
+          plan,
+          layout,
+          steps.filter((s) => !s.swap),
+          swaps
+        );
+        const more = next.upgrade_plan.used.slot_changes > plan.upgrade_plan.used.slot_changes;
+        if (!more && ids(next.active) === ids(plan.active)) best = { plan: next, steps: steps.length };
+      });
+      if (best) ({ plan } = best);
+    }
+    return plan;
+  }
 
   // A plan can replace a bee in one slot and add the same bee in another. Moving it instead saves a replacement.
   function withFewestReplacements(plan) {

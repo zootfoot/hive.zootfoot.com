@@ -555,6 +555,37 @@ test('a plan keeps the beequips it has to and only buys others when it may', () 
   assert.match(left.gearReason, /1 of your beequips/);
 });
 
+test('a plan adds no mutation without a use and gives up ungifted bees before gifted ones', () => {
+  setBadgeData(data('badges'));
+  const honey = (b) => predictHive(b, { hours: 2, range: false }).hourly;
+  const row = ctx.rows.find((r) => r.profile === 'blue' && r.mode === 'ai' && r.slots === 13 && r.budget === 1000);
+  // Half of the Buoyants and Tadpoles are ungifted, and every fifth bee is one too many of those.
+  const source = row.layout.map(({ bee }, i) => {
+    const extra = i % 5 === 2 && ctx.metadata[bee].rarity !== 'Event';
+    const name = extra ? ['Buoyant', 'Tadpole'][i % 2] : bee;
+    return { bee: name, gifted: !['Buoyant', 'Tadpole'].includes(name) || i % 4 < 2, mutation: null };
+  });
+  const options = { ...defaults, mode: 'ai', budget: 0, size: 50, current_hive: source };
+  for (const from of ['build', 'hive']) {
+    const upgrade = { max_slot_changes: 6, max_swaps: 20, by_rarity: {} };
+    const plan = solveUpgrade({ ...options, upgrade }, { ...ctx, beequips: catalog }, honey, { from });
+    replay(source, plan);
+    assert.ok(plan.upgrade_plan.used.slot_changes && plan.upgrade_plan.swaps.length <= 20);
+    const mutates = (id) => ctx.patterns.find((p) => p.id === id).mutation;
+    plan.layout.forEach((b, i) => {
+      if (b.mutation)
+        assert.ok(
+          plan.active.some((c) => c.cells.includes(i) && mutates(c.id) === b.mutation),
+          b.bee
+        );
+    });
+    for (const name of ['Buoyant', 'Tadpole']) {
+      const count = (layout, gifted) => layout.filter((b) => b.bee === name && (b.gifted !== false) === gifted).length;
+      if (count(plan.layout, true) < count(source, true)) assert.equal(count(plan.layout, false), 0, name);
+    }
+  }
+});
+
 test('every beequip can be listed, and the ready-made builds only put them on bees that can wear them', () => {
   for (const name of ['Poinsettia', 'Snowglobe', 'Electric Candle', 'Pink Eraser', 'Demon Talisman'])
     assert.ok(catalog.items[name], name);
