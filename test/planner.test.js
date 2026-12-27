@@ -523,6 +523,19 @@ test('Always combos are in every plan and Never combos in none', () => {
   }
 });
 
+test('two Always combos that need the same bee both fit by adding another one', () => {
+  const [SONG, PUDDLE] = ['HC388', 'HC478']; // both have a Bumble
+  const others = ['Bumble', 'Music', 'Bubble', 'Cool', 'Buoyant', 'Tadpole'];
+  const source = basic().map((b, i) => ({ bee: others[i % 10] || 'Diamond', gifted: true, mutation: null }));
+  source.forEach((b, i) => i > 9 && b.bee === 'Bumble' && (b.bee = 'Diamond'));
+  const options = { ...defaults, mode: 'ai', budget: 0, slots: 0, current_hive: source, always: [SONG, PUDDLE] };
+  const upgrade = { max_slot_changes: 2, max_swaps: 20, by_rarity: {} };
+  const plan = solveUpgrade({ ...options, upgrade }, ctx, (p) => p.points, { from: 'hive' });
+  assert.equal(plan.unmet, 0);
+  assert.equal(plan.counts.Bumble, 2);
+  replay(source, plan);
+});
+
 test('a plan keeps the beequips it has to and only buys others when it may', () => {
   const row = ctx.rows.find((r) => r.profile === 'red' && r.mode === 'boost' && r.slots === 13 && r.budget === 1000);
   const hive = row.layout.map(({ bee, gifted, mutation }) => ({ bee, gifted, mutation }));

@@ -1134,42 +1134,48 @@ export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from, scrat
       const short = [];
       for (const p of ctx.patterns) {
         if (!(combos[p.id] > 0) || plan.active.some((c) => c.id === p.id)) continue;
-        const free = new Set(grid.keys());
-        const missing = p.slots.filter((slot) => {
-          const i = [...free].find(
-            (i) =>
-              grid[i].bee === slot.bee &&
-              (!slot.gifted || grid[i].gifted) &&
-              (!p.mutation || grid[i].mutation === p.mutation)
-          );
-          return i === undefined || !free.delete(i);
-        });
-        if (!missing.length) continue;
-        // A bee that only lacks the gift or mutation keeps its slot. The others take the slots worth the least.
-        let points = combos[p.id];
-        const broken = new Set(); // combos that lose a bee to this one
-        const add = missing.map(({ bee, gifted }) => {
-          const cost = (i) => (gifted && !grid[i].gifted ? 2 : 0) + (comboOf.has(i) ? 1 : 0);
-          const [index] = [...free]
-            .filter((i) => grid[i].bee === bee && !keptBee(grid[i]))
-            .sort((a, b) => cost(a) - cost(b));
-          if (index !== undefined) {
-            free.delete(index);
-            if (comboOf.has(index)) broken.add(comboOf.get(index));
-          } else points += copy(bee, counts[bee] || 0);
-          return { index, bee, gifted: gifted || (grid[index]?.gifted ?? true), mutation: p.mutation || null };
-        });
-        for (const id of broken) points -= combos[id] || 0;
-        const added = add.filter((a) => a.index === undefined || a.gifted !== grid[a.index].gifted);
-        if (points <= 0 || added.length > room) continue;
-        if (!added.every(({ index, bee }) => canAdd(bee, grid[index]?.bee))) continue;
-        const open = add.filter((a) => a.index === undefined);
-        const slots = slotsFor(points, countBees(p.slots));
-        for (const a of open) {
-          a.index = slots.find((i) => loss(i) < points && !add.some((b) => b.index === i));
-          if (a.index !== undefined) points -= loss(a.index); // together they have to be worth less too
+        // It can take its bees from other combos. If it or the other one is set to Always, a copy of its own lets both stay.
+        const shares = [...comboOf].some(
+          ([i, id]) => (always.includes(id) || always.includes(p.id)) && p.slots.some(({ bee }) => grid[i].bee === bee)
+        );
+        for (const own of shares ? [false, true] : [false]) {
+          const free = new Set([...grid.keys()].filter((i) => !own || !comboOf.has(i)));
+          const missing = p.slots.filter((slot) => {
+            const i = [...free].find(
+              (i) =>
+                grid[i].bee === slot.bee &&
+                (!slot.gifted || grid[i].gifted) &&
+                (!p.mutation || grid[i].mutation === p.mutation)
+            );
+            return i === undefined || !free.delete(i);
+          });
+          if (!missing.length) continue;
+          // A bee that only lacks the gift or mutation keeps its slot. The others take the slots worth the least.
+          let points = combos[p.id];
+          const broken = new Set(); // combos that lose a bee to this one
+          const add = missing.map(({ bee, gifted }) => {
+            const cost = (i) => (gifted && !grid[i].gifted ? 2 : 0) + (comboOf.has(i) ? 1 : 0);
+            const [index] = [...free]
+              .filter((i) => grid[i].bee === bee && !keptBee(grid[i]))
+              .sort((a, b) => cost(a) - cost(b));
+            if (index !== undefined) {
+              free.delete(index);
+              if (comboOf.has(index)) broken.add(comboOf.get(index));
+            } else points += copy(bee, counts[bee] || 0);
+            return { index, bee, gifted: gifted || (grid[index]?.gifted ?? true), mutation: p.mutation || null };
+          });
+          for (const id of broken) points -= combos[id] || 0;
+          const added = add.filter((a) => a.index === undefined || a.gifted !== grid[a.index].gifted);
+          if (points <= 0 || added.length > room) continue;
+          if (!added.every(({ index, bee }) => canAdd(bee, grid[index]?.bee))) continue;
+          const open = add.filter((a) => a.index === undefined);
+          const slots = slotsFor(points, countBees(p.slots));
+          for (const a of open) {
+            a.index = slots.find((i) => loss(i) < points && !add.some((b) => b.index === i));
+            if (a.index !== undefined) points -= loss(a.index); // together they have to be worth less too
+          }
+          if (add.every((a) => a.index !== undefined)) short.push({ id: p.id, add, added: added.length });
         }
-        if (add.every((a) => a.index !== undefined)) short.push({ id: p.id, add, added: added.length });
       }
       short.sort((a, b) => combos[b.id] - combos[a.id]);
       // How many to try that need no new bee, one, or more. In the first round of 'combo' only the last.
