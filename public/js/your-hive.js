@@ -1,4 +1,5 @@
 // The uploaded hive: reading a screenshot, reviewing it and editing it.
+import { account } from './account/account.js';
 import { comboItem, otherCombos, ruleSwitch } from './combo-item.js';
 import { detectHiveInBrowser } from './detector.js';
 import { renderEstimate } from './estimate.js';
@@ -10,6 +11,19 @@ import { beesOf, data, meta, statsView, swap } from './state.js';
 import { renderHiveStats } from './stats-view.js';
 import { matchCombos, swapComboIn, swapComboOut, takeStep } from './swaps.js';
 import { $, EDIT_HINT, el, lockHiveSize, metrics, playstyle, setStatus, showEditing } from './ui.js';
+
+// With more unsure slots than this the whole picture was hard to read, and a list of them doesn't help.
+const MOST_CHECKS = 15;
+function slotsToCheck({ low_confidence, layout }) {
+  const unsure = (field) => layout.flatMap((b, i) => (b.unsure?.includes(field) ? [i] : []));
+  const mutations = unsure('mutation');
+  return new Set([
+    ...low_confidence,
+    ...unsure('bee'),
+    ...unsure('gifted'),
+    ...(mutations.length > MOST_CHECKS ? [] : mutations)
+  ]);
+}
 
 function beeChip(parent, d, b, i) {
   const span = el(parent, 'span', 'inline-flex items-center gap-1.5');
@@ -40,7 +54,27 @@ export async function setHive(layout, scanResult = null) {
     }
   }
   const hive = layout.map((b) => ({ bee: b.bee, gifted: b.gifted !== false, mutation: b.mutation || null }));
-  return openHive(hive, scanResult);
+  const note = scanResult ? takeDetails(layout) : '';
+  await openHive(hive, scanResult);
+  if (note) setStatus(note);
+}
+// Puts the levels and beequips of a scan into the settings, and says so.
+function takeDetails(layout) {
+  const notes = [];
+  const levels = layout.map((b) => b.level).filter(Boolean);
+  if (levels.length > layout.length / 2) {
+    $('level').value = Math.round(levels.reduce((a, b) => a + b) / levels.length);
+    $('level').dispatchEvent(new Event('change', { bubbles: true }));
+    notes.push('Bee level set to ' + $('level').value + '.');
+  }
+  const unread = (field) => layout.filter((b) => b.unsure?.includes(field)).length > MOST_CHECKS;
+  if (!unread('beequip')) {
+    const found = layout.map((b) => b.beequip).filter(Boolean);
+    const added = account.addScanned(found, $('profile').value + '/' + playstyle.value);
+    if (added) notes.push('Added ' + added + (added === 1 ? ' beequip' : ' beequips') + ' with typical stats.');
+  }
+  if (unread('mutation')) notes.push('Some mutations were hard to read, so check them.');
+  return notes.join(' ');
 }
 // scanResult has no dataUrl when it comes from a save, because screenshots aren't kept.
 export function openHive(hive, scanResult) {
@@ -90,7 +124,7 @@ async function scan(dataUrl, corners = null) {
       dataUrl,
       corners: res.corners.map((p) => [...p]),
       centers: res.centers,
-      check: new Set(res.low_confidence),
+      check: slotsToCheck(res),
       guesses: res.layout.map((x) => x.top3 || []),
       img: await new Promise((ok) => {
         const im = new Image();

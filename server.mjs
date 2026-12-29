@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import handler from 'serve-handler';
 import * as ort from 'onnxruntime-node';
+import { framedBorders, goldBorders } from './gifted-border.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const SERVE_CFG = JSON.parse(readFileSync(path.join(ROOT, 'serve.json'), 'utf8'));
@@ -14,7 +15,8 @@ const META_PATH = path.join(MODEL_DIR, 'hive_cnn_meta.json');
 
 const SHIFT_BYTES = 50 * 64 * 64 * 3; // 614,400 bytes per 50-cell RGB crop batch
 const MAX_SHIFTS = 3;
-const MAX_BODY = SHIFT_BYTES * MAX_SHIFTS;
+const BEE_BYTES = SHIFT_BYTES * MAX_SHIFTS;
+const MAX_BODY = BEE_BYTES + 50 * 112 * 112 * 3;
 
 // Sliding-window rate limit per IP for /api/classify
 const RATE_WINDOW_MS = 60_000;
@@ -98,12 +100,13 @@ function getModel() {
           status: 503
         });
       }
-      const classes = JSON.parse(readFileSync(META_PATH, 'utf8')).classes;
+      const { classes, fields, limits } = JSON.parse(readFileSync(META_PATH, 'utf8'));
       const session = await ort.InferenceSession.create(MODEL_PATH, {
         executionProviders: ['cpu'],
+        intraOpNumThreads: 1,
         graphOptimizationLevel: 'all'
       });
-      return { session, classes, emptyIdx: classes.indexOf('_EMPTY') };
+      return { session, classes, fields, limits, emptyIdx: classes.indexOf('_EMPTY') };
     })().catch((err) => {
       modelPromise = null;
       throw err;
@@ -127,9 +130,8 @@ function runQueued(fn) {
   });
 }
 
-function cropsToNCHW(buf, offset) {
-  const S = 64,
-    plane = S * S;
+function cropsToNCHW(buf, offset, S = 64) {
+  const plane = S * S;
   const out = new Float32Array(50 * 3 * plane);
   for (let i = 0; i < 50; i++) {
     const srcBase = offset + i * plane * 3;
@@ -158,15 +160,37 @@ function softmaxRow(arr, off, len) {
 }
 
 async function classifyBuffer(buf) {
-  const shifts = buf.length / SHIFT_BYTES;
-  const { session, classes, emptyIdx } = await getModel();
+  const hasDetail = buf.length === MAX_BODY;
+  const shifts = hasDetail ? MAX_SHIFTS : buf.length / SHIFT_BYTES;
+  const { session, classes, fields, limits, emptyIdx } = await getModel();
   const numClasses = classes.length;
   const avgProbs = new Float32Array(50 * numClasses);
+  const averages = Object.entries(fields ?? {}).map(([name, values]) => ({
+    name,
+    values,
+    probs: new Float32Array(50 * values.length)
+  }));
   const avgGifted = new Float32Array(50);
 
+  const inputs = {};
+  if (session.inputNames.includes('detail')) {
+    const data = hasDetail ? cropsToNCHW(buf, BEE_BYTES, 112) : new Float32Array(50 * 3 * 112 * 112);
+    inputs.detail = new ort.Tensor('float32', data, [50, 3, 112, 112]);
+  }
   for (let s = 0; s < shifts; s++) {
     const tensor = new ort.Tensor('float32', cropsToNCHW(buf, s * SHIFT_BYTES), [50, 3, 64, 64]);
-    const outputs = await session.run({ input: tensor });
+    const outputs = await session.run({ input: tensor, ...inputs });
+    if (averages.length) {
+      const logits = outputs.fields_details.data;
+      let offset = 0;
+      for (let i = 0; i < 50; i++) {
+        for (const { values, probs } of averages) {
+          const row = softmaxRow(logits, offset, values.length);
+          offset += values.length;
+          for (let k = 0; k < row.length; k++) probs[i * row.length + k] += row[k] / shifts;
+        }
+      }
+    }
     const sp = outputs.species_logits.data;
     const gf = outputs.gifted_logit.data;
     for (let i = 0; i < 50; i++) {
@@ -175,6 +199,11 @@ async function classifyBuffer(buf) {
       avgGifted[i] += 1 / (1 + Math.exp(-gf[i])) / shifts;
     }
   }
+
+  const framed = framedBorders(buf);
+  goldBorders(buf).forEach((gold, i) => {
+    if (!gold) avgGifted[i] = framed[i] ? Math.min(Math.max(avgGifted[i], 0.35), 0.65) : Math.min(avgGifted[i], 0.1);
+  });
 
   const preds = [];
   for (let i = 0; i < 50; i++) {
@@ -187,7 +216,25 @@ async function classifyBuffer(buf) {
     ranked.sort((a, b) => b[1] - a[1]);
     const bestIdx = ranked[0][0],
       bestP = ranked[0][1];
+    const details = {};
+    if (averages.length) {
+      details.unsure = [];
+      details.fieldConfidence = { bee: bestP, gifted: Math.max(avgGifted[i], 1 - avgGifted[i]) };
+      if (bestP < 0.72) details.unsure.push('bee');
+      if (details.fieldConfidence.gifted < 0.72) details.unsure.push('gifted');
+      for (const { name, values, probs } of averages) {
+        const row = probs.subarray(i * values.length, (i + 1) * values.length);
+        const confidence = Math.max(...row);
+        const value = values[row.indexOf(confidence)];
+        details.fieldConfidence[name] = confidence;
+        if ((!hasDetail && inputs.detail) || confidence < limits[name] || (name === 'level' && !value)) {
+          details.unsure.push(name);
+          details[name] = name === 'radioactive' ? false : null;
+        } else details[name] = value;
+      }
+    }
     preds.push({
+      ...details,
       bee: classes[bestIdx],
       confidence: Number(bestP.toFixed(4)),
       empty: emptyP > 0.62 && emptyP > bestP,
@@ -281,7 +328,10 @@ const server = http.createServer(async (req, res) => {
     if (!allowRequest(clientIp(req))) return sendJson(res, 429, { error: 'Too many scans; wait a moment.' });
     try {
       const buf = await readBody(req, MAX_BODY);
-      if (buf.length < SHIFT_BYTES || buf.length % SHIFT_BYTES !== 0 || buf.length > MAX_BODY) {
+      if (
+        buf.length !== MAX_BODY &&
+        (buf.length < SHIFT_BYTES || buf.length % SHIFT_BYTES !== 0 || buf.length > BEE_BYTES)
+      ) {
         return sendJson(res, 400, { error: 'Invalid crop payload size' });
       }
       const preds = await runQueued(() => classifyBuffer(buf));

@@ -154,14 +154,13 @@ def _verify_homography_score(rim_full, M, W_img, H_img):
 
 def _row_contrast(rim, M, row):
     """How much more honeycomb there is on the rims of this row's cells than inside them."""
-    def mean(radius):
-        pts = np.array([
-            [CANON_CENTERS[(c, row)][0] + radius * math.cos(math.radians(a)), CANON_CENTERS[(c, row)][1] + radius * math.sin(math.radians(a))]
-            for c in range(1, 6) for a in range(0, 360, 30)
-        ], dtype=np.float32).reshape(-1, 1, 2)
-        xy = cv2.perspectiveTransform(pts, M).astype(np.float32)
-        return float(cv2.remap(rim, xy, None, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0).mean())
-    return mean(CANON_R * 0.93) - mean(CANON_R * 0.45)
+    def mean(offsets):
+        centres = np.float32([canon_center(c, row) for c in range(1, 6)])
+        points = (centres[:, None, :] + np.float32(offsets)).reshape(-1, 1, 2)
+        xy = cv2.perspectiveTransform(points, M)
+        return float(cv2.remap(rim, xy, None, cv2.INTER_NEAREST, borderMode=cv2.BORDER_CONSTANT).mean())
+    ring = [(45*math.cos(math.radians(a)), 45*math.sin(math.radians(a))) for a in range(0, 360, 30)]
+    return mean(ring) - mean([(0, 0), (18, 0), (-18, 0), (0, 18), (0, -18)])
 
 
 def _detect_hex_candidates_multiscale(bgr):
@@ -554,6 +553,11 @@ def detect_hive_homography(bgr):
     if _row_contrast(rim_work, S_work @ best_M, 1) < 0.58 * _row_contrast(rim_work, S_work @ best_M, 2):
         best_M = best_M @ np.array([[1.0, 0.0, 0.0], [0.0, 1.0, -CANON_PITCH], [0.0, 0.0, 1.0]])
 
+    lower = best_M @ np.array([[1., 0., 0.], [0., 1., CANON_PITCH], [0., 0., 1.]])
+    below = _row_contrast(rim_work, S_work @ lower, 1)
+    if below > max(.25, _row_contrast(rim_work, S_work @ best_M, 10) + .15, .58 * _row_contrast(rim_work, S_work @ best_M, 1)):
+        best_M = lower
+
     corners_img = cv2.perspectiveTransform(CANON_CORNERS.reshape(-1, 1, 2), best_M).reshape(4, 2).astype(np.float32)
     return best_M, corners_img, best_info
 
@@ -682,6 +686,47 @@ def _shift_crop(bgr, dx, dy):
     return cv2.warpAffine(bgr, M, (bgr.shape[1], bgr.shape[0]), borderMode=cv2.BORDER_REPLICATE)
 
 
+def _sample_crops(bgr, matrix, size, dx=0):
+    """Sample at the same pixel centers as extract50CropsRGB."""
+    step = 106/64 if size == 64 else 1
+    left, top = (53, 53) if size == 64 else (64, 40)
+    y, x = np.indices((size, size), dtype=np.float32)
+    cells = []
+    for i in range(50):
+        cx, cy = canon_center(i%5+1, i//5+1)
+        pts = np.stack((cx-left+(x+.5+dx)*step, cy-top+(y+.5)*step), axis=2)
+        coords = cv2.perspectiveTransform(pts, matrix)
+        cells.append(cv2.remap(bgr, coords, None, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE))
+    return np.stack(cells)[:, :, :, ::-1].copy()
+
+
+def _read_details(batches, config):
+    import torch
+    fields = config['fields']
+    limits = config['limits']
+    logits = torch.cat(batches).split([len(v) for v in fields.values()], 1)
+    probs = [z.softmax(1).reshape(len(batches), 50, -1).mean(0).numpy() for z in logits]
+    levels = probs[list(fields).index('level')]
+    counts = np.bincount(levels[levels.max(1) >= .9].argmax(1), minlength=levels.shape[1])
+    counts[0] = 0
+    if counts.max() >= 10:
+        levels[levels.max(1) < .9] *= 1 + limits.get('prior', 0) * counts
+        levels /= levels.sum(1, keepdims=True)
+    rows = []
+    for i in range(50):
+        row = dict(unsure=[], fieldConfidence={})
+        for (name, values), p in zip(fields.items(), probs):
+            value = values[p[i].argmax()]
+            conf = float(p[i].max())
+            row['fieldConfidence'][name] = conf
+            if conf < limits[name] or (name == 'level' and not value):
+                row['unsure'].append(name)
+                value = False if name == 'radioactive' else None
+            row[name] = value
+        rows.append(row)
+    return rows
+
+
 def detect_hive_from_image(bgr, corners=None):
     """Detect the hive grid and classify all slots (species + gifted + confidence).
 
@@ -700,26 +745,36 @@ def detect_hive_from_image(bgr, corners=None):
     else:
         M, corners_arr, grid_info = detect_hive_homography(bgr)
 
-    rect = warp_hive(bgr, M)
-    crops = extract_cell_crops(rect, 64)
+    import os
+    import json
+    from pathlib import Path
+    from scanner.train_details import load_reader
 
-    model, classes, device = _load_classifier()
+    directory = Path(os.getenv('MODEL_DIR', Path(__file__).resolve().parents[2] / 'models'))
+    meta = directory / 'hive_cnn_meta.json'
+    config = json.loads(meta.read_text()) if meta.exists() else {}
+    if config.get('version') == 'v6':
+        model = load_reader(directory / 'details.pt', config['options'])
+        classes, device = config['classes'], 'cpu'
+        detail = torch.from_numpy(_sample_crops(bgr, M, 112)).permute(0, 3, 1, 2).float()/255
+    else:
+        model, classes, device = _load_classifier()
+        detail = None
     empty_idx = classes.index('_EMPTY')
-
-    # 5-crop lightweight TTA (center + ±2px shifts) for extra robustness against tiny alignment jitter
-    shifts = [(0, 0), (-2, 0), (2, 0), (0, -2), (0, 2)]
+    batches = []
     all_probs = np.zeros((50, len(classes)), dtype=np.float32)
     all_gifted = np.zeros(50, dtype=np.float32)
     with torch.no_grad():
-        for dx, dy in shifts:
-            shifted = crops if (dx == 0 and dy == 0) else [_shift_crop(c, dx, dy) for c in crops]
-            rgb_batch = np.stack([cv2.cvtColor(c, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0 for c in shifted])
-            tensor = torch.from_numpy(rgb_batch).permute(0, 3, 1, 2).to(device)
-            sp_logits, gf_logits = model(tensor)
-            all_probs += F.softmax(sp_logits, dim=-1).cpu().numpy()
-            all_gifted += torch.sigmoid(gf_logits).cpu().numpy()
-    all_probs /= len(shifts)
-    all_gifted /= len(shifts)
+        for dx in (0, -2, 2):
+            tensor = torch.from_numpy(_sample_crops(bgr, M, 64, dx)).permute(0, 3, 1, 2).to(device).float()/255
+            if detail is None:
+                sp_logits, gf_logits = model(tensor)
+            else:
+                sp_logits, gf_logits, logits = model(tensor, detail)
+                batches.append(logits)
+            all_probs += F.softmax(sp_logits, dim=-1).cpu().numpy()/3
+            all_gifted += torch.sigmoid(gf_logits).cpu().numpy()/3
+    details = _read_details(batches, config) if batches else None
 
     # Determine trailing empty slots from the top row downward (partial hives <50 bees)
     raw_preds = []
@@ -760,6 +815,13 @@ def detect_hive_from_image(bgr, corners=None):
             c=item['c'], r=item['r'], bee=item['bee'], gifted=item['gifted'], mutation=None,
             confidence=round(conf, 4), top3=item['top3'],
         )
+        entry.update(level=None, beequip=None, radioactive=False, unsure=[],
+                     fieldConfidence=dict(level=0, beequip=0, radioactive=0, mutation=0))
+        if details:
+            entry.update(details[i])
+        entry['fieldConfidence'].update(bee=item['confidence'], gifted=float(max(all_gifted[i], 1-all_gifted[i])))
+        if details:
+            entry['unsure'] = [k for k in ('bee', 'gifted') if entry['fieldConfidence'][k] < .72] + entry['unsure']
         layout.append(entry)
         if conf < 0.72:
             low_conf.append(i)

@@ -47,9 +47,10 @@ function fill(select, keys, value) {
   select.value = keys.includes(value) ? value : keys[0];
 }
 
-// Someone who listed their own beequips gets a plan with those, unless they choose otherwise.
+// Someone who listed their own beequips gets a plan with those, unless they choose otherwise. Scanned ones don't count
+// until their stats are set.
 function showBuyGear() {
-  const on = custom.buyGear ?? !account.read().beequips.length;
+  const on = custom.buyGear ?? !account.read().beequips.some((g) => !g.scanned);
   $('buyGear').checked = on;
   $('budget').disabled = !on;
   $('accountBox').classList.toggle('keep-all', !on);
@@ -181,7 +182,7 @@ export function readForm() {
   const digital = $('digital').checked;
   const buyGear = $('buyGear').checked;
   // Without new ones the plan has all of them, but none is worth a much worse bee.
-  const kept = buyGear ? acc.beequips.filter((g) => g.keep) : acc.beequips.map(({ keep, ...g }) => g);
+  const kept = buyGear ? acc.beequips.filter((g) => g.keep) : acc.beequips.map(({ keep, scanned, ...g }) => g);
   const o = {
     profile: $('profile').value,
     mode: playstyle.value,
@@ -250,7 +251,7 @@ async function solve(o) {
   const open = Math.min(max_slot_changes, ...Object.values(by_rarity)) >= o.current_hive.length;
   if (open && max_swaps && o.current_hive.every((b) => b.bee && !b.editedFrom && !b.locked && !b.kept))
     jobs.push(...jobs.map((j) => ({ ...j, scratch: true })));
-  if (o.current_hive.some((b) => b.bee)) jobs.push({ ...job, from: 'combo' });
+  if (o.current_hive.some((b) => b.bee)) jobs.push(...['combo', 'copies'].map((from) => ({ ...job, from })));
   // Often it's better to only buy what is missing.
   if (o.buyGear && gear.length) {
     const keepGear = [...gear].sort((a, b) => Boolean(b.keep) - Boolean(a.keep)).slice(0, o.slots);

@@ -44,6 +44,29 @@ function load(state, preset, beequips) {
   return state;
 }
 
+export const MAX_BEEQUIPS = 15;
+// The beequips after a scan saw these ones. A picture doesn't show stats, so new ones get a typical roll for the goal and
+// stay marked as scanned until the user edits them. Marked ones that a later scan doesn't see are gone again.
+export function withScanned(beequips, found, { items, rolls }, goal) {
+  const seen = new Set();
+  const added = [];
+  for (const item of found) {
+    const known = beequips.find((g) => g.item === item && !seen.has(g));
+    if (known) seen.add(known);
+    else added.push(item);
+  }
+  const out = beequips.filter((g) => !g.scanned || seen.has(g));
+  for (const item of added) {
+    if (!items[item] || out.length >= MAX_BEEQUIPS) continue;
+    if (out.filter((g) => g.item === item).length >= items[item].limit) continue;
+    const usual = rolls.filter((r) => r.item === item && r.scores[goal] > 0);
+    const { roll = '', grants = [] } =
+      usual.sort((a, b) => a.scores[goal] - b.scores[goal])[Math.floor(usual.length / 2)] || {};
+    out.push(withOwnAbilities({ item, roll, grants: [...grants], high: 0, scanned: true }, items));
+  }
+  return out;
+}
+
 export function openAccount(account, { badgeData, beequips }) {
   const preset = (key) => ({
     tool: PRESETS[key].tool,

@@ -737,23 +737,31 @@ function detectHomographyJS(canvas) {
       [0, 0, 1]
     ]);
   }
+  // A steep view can hide the lowest row from the initial lattice fit.
+  const lower = matMul3(bestM, [
+    [1, 0, 0],
+    [0, 1, CANON_PITCH],
+    [0, 0, 1]
+  ]);
+  const below = rimContrast(rim, W, H, scale, lower, CANON_CENTERS.slice(0, 5));
+  if (below > Math.max(0.25, row(9) + 0.15, 0.58 * row(0))) bestM = lower;
   const corners = CANON_CORNERS.map(([x, y]) => applyH(bestM, x, y));
   return { M: bestM, corners, gridInfo: bestInfo };
 }
 
-// --- Stage 2: Extract 50 Rectified 64x64 Crops & Photometric Gifted Check ---
+// --- Stage 2: Extract rectified bee and detail crops ---
 
-function extract50CropsRGB(rgba, W, H, M, shiftX = 0, shiftY = 0) {
-  const S = 64;
+function extract50CropsRGB(rgba, W, H, M, shiftX = 0, shiftY = 0, detail = false) {
+  const S = detail ? 112 : 64;
   const half = CANON_R * 1.06;
-  const step = (2 * half) / S;
+  const step = detail ? 1 : (2 * half) / S;
   const crops = new Uint8Array(50 * S * S * 3);
 
   for (let idx = 0; idx < 50; idx++) {
     const [cx, cy] = CANON_CENTERS[idx].pt;
     const baseOff = idx * S * S * 3;
-    const xStart = cx - half + shiftX * step;
-    const yStart = cy - half + shiftY * step;
+    const xStart = cx - (detail ? 64 : half) + shiftX * step;
+    const yStart = cy - (detail ? 40 : half) + shiftY * step;
     for (let py = 0; py < S; py++) {
       const canY = yStart + (py + 0.5) * step;
       for (let px = 0; px < S; px++) {
@@ -835,7 +843,10 @@ export async function detectHiveInBrowser(imageSource, options = {}) {
     [2, 0]
   ];
   const shiftBytes = centerCrops.length;
-  const payload = new Uint8Array(shiftBytes * shifts.length);
+  // The level sits left of the face and gear often hangs into the row below.
+  const detail = extract50CropsRGB(fullRgba, canvas.width, canvas.height, M, 0, 0, true);
+  const payload = new Uint8Array(shiftBytes * shifts.length + detail.length);
+  payload.set(detail, shiftBytes * shifts.length);
   payload.set(centerCrops, 0);
   for (let s = 1; s < shifts.length; s++) {
     const [dx, dy] = shifts[s];
@@ -869,7 +880,19 @@ export async function detectHiveInBrowser(imageSource, options = {}) {
       confidence: item.confidence,
       gifted: item.giftedProb >= 0.5,
       empty: item.empty,
-      mutation: null,
+      mutation: item.mutation ?? null,
+      level: item.level ?? null,
+      beequip: item.beequip ?? null,
+      radioactive: item.radioactive ?? false,
+      unsure: item.unsure ?? [],
+      fieldConfidence: item.fieldConfidence ?? {
+        bee: item.confidence,
+        gifted: Math.max(item.giftedProb, 1 - item.giftedProb),
+        level: 0,
+        mutation: 0,
+        beequip: 0,
+        radioactive: 0
+      },
       top3: item.top3
     });
   }
@@ -889,7 +912,12 @@ export async function detectHiveInBrowser(imageSource, options = {}) {
       r: item.r,
       bee: item.bee,
       gifted: item.gifted,
-      mutation: null,
+      mutation: item.mutation,
+      level: item.level,
+      beequip: item.beequip,
+      radioactive: item.radioactive,
+      unsure: item.unsure,
+      fieldConfidence: item.fieldConfidence,
       confidence: conf,
       top3: item.top3
     });

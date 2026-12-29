@@ -262,7 +262,9 @@ test('an upgrade counts owned beequips in every plan and adds the one bee a good
   const options = { ...defaults, profile: 'red', mode: 'boost', budget: 0, size: 50, current_hive: source };
   const upgrade = { max_slot_changes: 1, max_swaps: 25, by_rarity: {} };
   const plan = solveUpgrade({ ...options, upgrade }, { ...ctx, beequips: catalog }, honey, { ownGear });
-  assert.ok(plan.counts.Hasty === 1 && plan.active.some((c) => c.name === 'Fleeting Marks'));
+  const { to_bee } = plan.upgrade_plan.changes.find((c) => isReplacement(source, c));
+  assert.ok(!bees[to_bee]);
+  assert.ok(plan.active.some(({ id }) => ctx.patterns.find((p) => p.id === id).slots.some((s) => s.bee === to_bee)));
   assert.equal(plan.gear.length, 2);
   assert.ok(plan.upgrade_plan.used.slot_changes <= 1 && plan.upgrade_plan.swaps.length <= 25);
   replay(source, plan);
@@ -534,6 +536,31 @@ test('two Always combos that need the same bee both fit by adding another one', 
   assert.equal(plan.unmet, 0);
   assert.equal(plan.counts.Bumble, 2);
   replay(source, plan);
+});
+
+test('one search adds a bee that another combo has instead of taking it, and can find better plans', () => {
+  const row = ctx.rows.find((r) => r.profile === 'blue' && r.mode === 'ai' && r.slots === 13 && r.budget === 100);
+  const source = row.layout.map((b, i) => ({ bee: i % 5 ? b.bee : 'Buoyant', gifted: true, mutation: null }));
+  const upgrade = { max_slot_changes: 2, max_swaps: 20, by_rarity: {} };
+  const options = { ...defaults, mode: 'ai', budget: 0, slots: 0, current_hive: source, upgrade };
+  const [combo, copies] = ['combo', 'copies'].map((from) => solveUpgrade(options, ctx, (p) => p.points, { from }));
+  assert.ok(copies.points > combo.points);
+  replay(source, copies);
+});
+
+test('with slack, a plan keeps gifted bees that are hardly worth replacing', () => {
+  const row = ctx.rows.find((r) => r.profile === 'blue' && r.mode === 'ai' && r.slots === 13 && r.budget === 100);
+  const upgrade = { max_slot_changes: 4, max_swaps: 20, by_rarity: {} };
+  const plan = (gifted, slack) => {
+    const source = row.layout.map((b, i) => ({ bee: i % 5 ? b.bee : 'Buoyant', gifted, mutation: null }));
+    const options = { ...defaults, mode: 'ai', budget: 0, slots: 0, current_hive: source, upgrade };
+    const next = solveUpgrade(options, ctx, (p) => p.points, { from: 'hive', slack });
+    replay(source, next);
+    return { points: next.points, replaced: next.upgrade_plan.used.slot_changes };
+  };
+  const [best, kept] = [plan(true, 0), plan(true, 0.02)];
+  assert.ok(kept.replaced < best.replaced && kept.points >= 0.98 * best.points);
+  assert.equal(plan(false, 0.02).replaced, plan(false, 0).replaced);
 });
 
 test('a plan keeps the beequips it has to and only buys others when it may', () => {

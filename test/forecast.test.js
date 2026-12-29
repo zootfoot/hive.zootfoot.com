@@ -194,3 +194,14 @@ assert.equal(tokenInterval([, 45, 15, 1 / 3], 2), 22.5 + 4 + (7.5 + 4) * 0.5);
   const { uptime } = run({ ...row, layout, counts }, { hours: 2, range: false });
   assert.ok(uptime['Red Boost'] > 0.9 && uptime.Precision > 0.95);
 }
+// The red guide's own hive has 11 Precise Bees on purpose, so a 12th is worth next to nothing.
+{
+  const singles = 'Carpenter Music Shy Fire Shocked Riley Hasty Stubborn Rad Basic Digital Tabby Bear Photon'.split(
+    ' '
+  );
+  const counts = { Precise: 11, Spicy: 12, Vector: 10, Baby: 3, ...Object.fromEntries(singles.map((bee) => [bee, 1])) };
+  const guide = { counts, profile: 'red', mode: 'boost', drives: { red: 500, white: 500 } };
+  const honey = (counts) =>
+    [1, 2, 3].reduce((sum, seed) => sum + run({ ...guide, counts }, { hours: 16, seed, range: false }).hourly, 0);
+  assert.ok(honey({ ...counts, Spicy: 11, Precise: 12 }) < 1.01 * honey(counts));
+}

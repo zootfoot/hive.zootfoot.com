@@ -807,10 +807,12 @@ export function arrangeHive(o, ctx, picks) {
 // be worse than what the user already has, so compare several plans with value(plan) and keep the best.
 // The candidates include changing nothing, and earlier plans that still fit, so allowing more never hurts.
 // from: 'build' works towards the precomputed build, 'hive' only improves the hive as it is, and 'combo' does too but
-// starts with a combo that needs several new bees. They can run side by side; without it all are done.
+// starts with a combo that needs several new bees. 'copies' is 'combo' where combos never share a bee, so it adds copies.
+// They can run side by side; without it all but 'copies' are done.
 // scratch: plan for an empty hive instead and work out the steps to it.
 // o.always and o.never: ids of combos that every plan should have, or shouldn't.
-export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from, scratch } = {}) {
+// slack: the part of the value a plan may lose to keep more of the gifted bees, because the estimate can't tell so little.
+export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from, scratch, slack = 0 } = {}) {
   const { always = [], never = [] } = o;
   if (always.length + never.length && !ctx.solverData.rules) {
     // The search follows points, so these get far more or less than any other combo. The plan gets its real ones back.
@@ -818,7 +820,7 @@ export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from, scrat
     const steered = { ...ctx, solverData: { ...ctx.solverData, rules } };
     const rescore = (plan, data) => ({ ...plan, ...scoreHive({ ...plan, blooms: o.blooms }, data) });
     earlier = earlier.map((plan) => rescore(plan, steered.solverData));
-    return rescore(solveUpgrade(o, steered, value, { ownGear, earlier, from, scratch }), ctx.solverData);
+    return rescore(solveUpgrade(o, steered, value, { ownGear, earlier, from, scratch, slack }), ctx.solverData);
   }
   if (scratch) {
     const slot = { bee: null, gifted: false, mutation: null };
@@ -918,6 +920,7 @@ export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from, scrat
     solveInBrowser({ ...o, upgrade: { ...o.upgrade, max_slot_changes, max_swaps } }, ctx);
 
   for (const plan of earlier) if (withinLimits(plan, o)) consider({ ...plan, slots: o.slots, budget: o.budget });
+  const floor = best?.value ?? -Infinity; // allowing more never gives less than an earlier plan
   consider(solve(0, 0));
   if (empty) {
     consider(nearest);
@@ -926,10 +929,11 @@ export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from, scrat
     return withoutWaste(upgradeGear().plan);
   }
   const asIs = from !== 'build' && consider(solve(0, swaps));
-  if (from !== 'build' && from !== 'combo') improve(asIs);
+  const comboFirst = from === 'combo' || from === 'copies';
+  if (from !== 'build' && !comboFirst) improve(asIs);
   // One bee at a time never gets to these combos when the replacements run out first.
   if (from !== 'build' && from !== 'hive') improve(asIs, false, true);
-  if (from === 'hive' || from === 'combo') return withoutWaste(upgradeGear().plan);
+  if (from === 'hive' || comboFirst) return finish();
 
   const tried = [];
   for (const n of [0, 1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30].filter((n) => n < max).concat(max)) {
@@ -957,7 +961,42 @@ export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from, scrat
     }
   }
   improve(roomy || best); // without room it can still change mutations
-  return withoutWaste(upgradeGear().plan);
+  return finish();
+
+  function finish() {
+    keepGifted();
+    return withoutWaste(upgradeGear().plan);
+  }
+  // Takes back replacements of gifted bees, the least useful first, while that costs no combo and little value.
+  function keepGifted() {
+    const least = Math.max(floor, best.value * (1 - slack));
+    for (let next = best; slack && next;) {
+      best = next;
+      const { base, plan } = best;
+      const { changes, swaps } = base.upgrade_plan;
+      const pairs = swaps.map((s) => [s.index, s.other]);
+      [next] = changes
+        .filter((c) => isReplacement(o.current_hive, c) && o.current_hive[c.index].gifted !== false)
+        .map((change) =>
+          consider(
+            finishUpgrade(
+              o,
+              ctx,
+              base,
+              changes.filter((c) => c !== change),
+              pairs
+            )
+          )
+        )
+        .filter(
+          (entry) =>
+            entry.value >= least &&
+            (entry.plan.gearLeft || 0) <= (plan.gearLeft || 0) &&
+            plan.active.every(({ id }) => entry.plan.active.some((c) => c.id === id))
+        )
+        .sort((a, b) => compare(b, a));
+    }
+  }
 
   // The search copies bees from ready-made builds and picks which kind of bee to replace, not which one.
   function withoutWaste(plan) {
@@ -1136,7 +1175,9 @@ export function solveUpgrade(o, ctx, value, { ownGear, earlier = [], from, scrat
         if (!(combos[p.id] > 0) || plan.active.some((c) => c.id === p.id)) continue;
         // It can take its bees from other combos. If it or the other one is set to Always, a copy of its own lets both stay.
         const shares = [...comboOf].some(
-          ([i, id]) => (always.includes(id) || always.includes(p.id)) && p.slots.some(({ bee }) => grid[i].bee === bee)
+          ([i, id]) =>
+            (from === 'copies' || always.includes(id) || always.includes(p.id)) &&
+            p.slots.some(({ bee }) => grid[i].bee === bee)
         );
         for (const own of shares ? [false, true] : [false]) {
           const free = new Set([...grid.keys()].filter((i) => !own || !comboOf.has(i)));

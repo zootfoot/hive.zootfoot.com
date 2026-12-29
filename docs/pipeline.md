@@ -42,6 +42,23 @@ Recordings of the game can be checked the same way. `python -m scanner.read_vide
 
 Training screenshots are not in the repo. Put labelled hive screenshots in a folder and set `HIVE_SCREENSHOTS` to it before running the scanner training. The export step trains on fake hives that look like the game's hive view, drawn by `scanner/hive_view.py`, and on `data/labelled_cells.npz` when it exists: cells cut from real screenshots, with the right bee for each.
 
+The v6 scanner keeps the original bee crops and appends one 112 by 112 RGB detail crop per slot. A full request is 3,724,800 bytes. The server also accepts earlier requests with one to three bee batches. Deploy the matched ONNX and metadata pair together. Python additionally needs the local `details.pt` and the original `data/hive_cnn.pt`.
+
+For local evaluation, install Python Playwright and psutil and use Chrome. From the repository root, set `MODEL_DIR` to a candidate directory and run `python pipeline/scanner/score_views.py validation <tag>`. This uses the site detector and local server on port 43186. Private files under `pipeline/data/hive-views/` include `split.json`, `labels.json`, the source-checked `archive-train.json` and the original model pair in `backup/`. Missing keys are unreadable and null means known absence. Scores report unflagged errors, unsure counts and mismatches among unsure reads.
+
+To train with the same private inputs, set `SAVE_CROPS=1` and run `python pipeline/scanner/score_views.py train cache` from the repository root, then unset it. The following commands run from `pipeline/`. Check free CUDA memory before training. The two cached pools use 20 synthetic hives per shard. The second pool varies gear position by row, dims radioactive faces and includes extra visually similar bees.
+
+```sh
+python -m scanner.train_details prepare
+python -m scanner.train_details render 48
+python -m scanner.train_details train 48 14 detail
+python -m scanner.train_details render 28 angled
+python -m scanner.train_details train 28 10 high detail14
+python -m scanner.train_details export high10 agree
+```
+
+Candidates are under `data/hive-views/runs/`. Review held-out scores and abstentions before promotion. The color reader uses ten single-digit (`0`–`9`) outline templates built from real training digits (with Verdana Bold for digits absent from training) to sample level 1–25 ink pixels and blends cast-corrected CIELAB color evidence with the neural color head. A flat-area Laplacian noise gate withholds detail fields on noisy phone photos without tripping on sharp screenshots. `gifted-border.mjs` clears false gifted calls on plain cells without a yellow border and flags combo-frame-covered rims as unsure instead of confidently plain.
+
 Scoring rules live in Python only. After changing weights in `model.py`, `scenario.py` or `support.py`, run the full sweep and `polish-builds.mjs` so the builds and scores stay in step; `npm test` fails if they don't.
 
 Tests: `python -m unittest optimizer.test_scenario`, and `python -m optimizer.test_optimizer` after a sweep.

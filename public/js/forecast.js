@@ -90,10 +90,15 @@ const STAR_TIER_CAP = { None: 1, Bronze: 1.25, Silver: 1.5, Gold: 1.75, Diamond:
 // recording at 1.72T an hour, with the account it was made on. White has no reports, so it takes the middle of the two.
 // The boost levels are guesses.
 const SCALE = {
-  red: { boost: 31, rest: 8.3 },
+  red: { boost: 60, rest: 8.3 },
   blue: { boost: 230, rest: 72 },
   white: { boost: 92, rest: 24 }
 };
+
+// How much these collect in a red boost, next to what their descriptions add up to. Fitted to the share of the pollen each
+// had in a boost the red guide measured. The hard hitters get less, because a flower holds 90 pollen at most.
+const RED_BOOST = { shots: 0.27, triangles: 0.13, surges: 0.39, flames: 0.65, smiles: 40 };
+const AS_DESCRIBED = { shots: 1, triangles: 1, surges: 1, flames: 1, smiles: 1 };
 
 // Bees with the ability, use cooldown, attempt cooldown and success chance of an attempt, then how long the buff lasts
 // and its stack limit. From the game's own table, copied on the wiki at Module:Ability Tokens/data. Spicy Bee's Rage is
@@ -1175,7 +1180,9 @@ export function predictHive(build = {}, options = {}) {
     const beams = abilityPollen * pickup * n('Photon') * every(20, 10, 1 / 3) * (25 + 2 * level) * 90 * any;
     const scratches =
       abilityPollen * pickup * n('Tabby') * every(12, 6, 1 / 4) * (7 + level) * 12 * (1 + 10 * love) * any;
+    const yields = isBoost && color === 'red' ? RED_BOOST : AS_DESCRIBED;
     const shots =
+      yields.shots *
       abilityPollen *
       longPickup *
       n('Precise') *
@@ -1189,16 +1196,26 @@ export function predictHive(build = {}, options = {}) {
       any;
     // (guess) flowers in a triangle: you can stretch it by standing far from the bee
     const triangle = isBoost ? 80 : mode === 'ai' ? 60 : 40;
-    const triangles = abilityPollen * pickup * n('Vector') * every(20, 10, 1 / 3) * (10 + 2 * level) * triangle * any;
+    const triangles =
+      yields.triangles *
+      abilityPollen *
+      pickup *
+      n('Vector') *
+      every(20, 10, 1 / 3) *
+      (10 + 2 * level) *
+      triangle *
+      any;
     // A mark covers about 60 flowers. The marks you miss surge as well.
     const surges =
+      yields.surges *
       ((abilityPollen * pickup * giftedOf('Vector') * every(24, 6, 1 / 4) * 7 * strong * 60 * any) / inMark) *
       (1 + pct('markPollen'));
     const windy = 1 + 0.1 * ((level - 1) / 19) ** 2;
     const tornados =
       abilityPollen * longPickup * n('Windy') * every(80, 10, 1 / 3) * Math.floor(3.5 + level / 3) * windy * 49 * any;
     // (guess) A smile token stamps about 15 flowers, and comes every 22 seconds in a corrupted field.
-    const smiles = (pickup * 0.5 * n('Digital') * (10 + 0.25 * whiteDrives) * bigger * 1.5 * 15 * any) / 22;
+    const smiles =
+      (yields.smiles * pickup * 0.5 * n('Digital') * (10 + 0.25 * whiteDrives) * bigger * 1.5 * 15 * any) / 22;
     // Star Saw collects 3 pollen, and half one more per 100 total attack, from 5 flowers 10 times a second. It converts
     // that and as much again from the bag. (guess) The average bee has half of Precise Bee's attack.
     const sawPollen = 50 * (3 + (0.5 * preciseAttack * 0.5 * size) / 100) * any;
@@ -1230,7 +1247,11 @@ export function predictHive(build = {}, options = {}) {
         surges * (pollenSurges + honeySurges) +
         tornados * tornadoSeconds[b.Haste];
       const burned =
-        burning * flame * (b['Flame Fuel'] ? 1.5 : 1) * (1 + granted(b, 'Flame Pollen') / (1 + pct('flamePollen')));
+        yields.flames *
+        burning *
+        flame *
+        (b['Flame Fuel'] ? 1.5 : 1) *
+        (1 + granted(b, 'Flame Pollen') / (1 + pct('flamePollen')));
       const sawed = sawing ? sawPollen : 0;
       const stamped = b.Glitch ? smiles : 0;
       const bombsHere =

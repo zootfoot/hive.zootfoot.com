@@ -1,9 +1,9 @@
 import { HiveStats } from '../stats.js';
 import { padlock } from '../ui.js';
 import { button, card, h } from './elements.js';
+import { MAX_BEEQUIPS } from './saved.js';
 
 const { ROLL_STATS, ROLL_ABILITIES, splitRoll, joinRoll, withOwnAbilities } = HiveStats;
-const MAX_BEEQUIPS = 15;
 function rollSummary(roll, grants) {
   const { values, abilities, extra } = splitRoll(roll, grants);
   const parts = [...abilities];
@@ -209,7 +209,8 @@ export function beequipCard(ctx) {
     const text = h('span', 'min-w-0 flex-1 text-xs');
     text.append(
       h('span', 'block font-medium', g.item),
-      h('span', 'block text-stone-400', rollSummary(g.roll, g.grants))
+      h('span', 'block text-stone-400', rollSummary(g.roll, g.grants)),
+      g.scanned && g.roll ? h('span', 'block text-amber-300', 'Typical stats. Click to set yours.') : ''
     );
     edit.append(Object.assign(h('img', 'size-8 shrink-0 object-contain'), { src: ctx.art[g.item], alt: '' }), text);
     edit.onclick = () => editBeequip(ctx, i);

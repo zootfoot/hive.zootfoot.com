@@ -8,7 +8,7 @@ import { button, h } from './elements.js';
 import { equipmentCard } from './equipment.js';
 import { PRESETS } from './presets.js';
 import { readAccount } from './read.js';
-import { openAccount } from './saved.js';
+import { openAccount, withScanned } from './saved.js';
 
 const SECTIONS = {
   Equipment: equipmentCard,
@@ -84,6 +84,17 @@ function mountAccount(root, { items, badges: badgeData, beequips, art }) {
       return saved.state;
     },
     read: () => readAccount(ctx),
+    // Takes over the beequips seen in a screenshot and counts the new ones.
+    addScanned(found, goal) {
+      const before = new Set(saved.state.beequips);
+      const next = withScanned(saved.state.beequips, found, beequips, goal);
+      const added = next.filter((g) => !before.has(g)).length;
+      if (added || next.length !== before.size) {
+        saved.state.beequips = next;
+        commit();
+      }
+      return added;
+    },
     followGoal: (goal) => saved.followGoal(goal) && commit(true),
     initialGoal: saved.state.goal || saved.state.base
   };

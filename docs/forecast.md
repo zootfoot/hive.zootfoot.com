@@ -4,14 +4,15 @@ This is a rough model. Use it to compare builds under the same assumptions, not 
 
 What has been checked against the game:
 
-| Part                      | Checked against                                                   | Result                                                                                                           |
-| ------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| How often tokens spawn    | The game's own ability table, from the wiki                       | Exact, plus 4 seconds per attempt for the bee to finish gathering (fitted)                                       |
-| How long buffs last       | Six blue macro reports, a red AI gather report and two red videos | Off by 5 to 8 points out of 100 on average, 14 for boosts. Pop Star comes 20 points too often                    |
-| Honey, blue pattern macro | Nine reports, levels 15 to 20, 0.04T to 2T an hour                | Usually within a factor 1.6 of the real number, 2.5 at worst, with amulets and nectar filled in                  |
-| Time in the field         | Six of those reports                                              | Right on average, up to 15 points out of 100 off for one hive                                                    |
-| Honey, red AI gather      | One 27 minute recording at 1.72T an hour                          | Fitted to it with the account it was made on, 3 of 5 nectars and Balloon Blessing 13. Not tested on another hive |
-| Honey, everything else    | Nothing yet                                                       | Unchecked, including white hives and every boost                                                                 |
+| Part                                  | Checked against                                                   | Result                                                                                                               |
+| ------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| How often tokens spawn                | The game's own ability table, from the wiki                       | Exact, plus 4 seconds per attempt for the bee to finish gathering (fitted)                                           |
+| How long buffs last                   | Six blue macro reports, a red AI gather report and two red videos | Off by 5 to 8 points out of 100 on average, 14 for boosts. Pop Star comes 20 points too often                        |
+| Honey, blue pattern macro             | Nine reports, levels 15 to 20, 0.04T to 2T an hour                | Usually within a factor 1.6 of the real number, 2.5 at worst, with amulets and nectar filled in                      |
+| Time in the field                     | Six of those reports                                              | Right on average, up to 15 points out of 100 off for one hive                                                        |
+| Honey, red AI gather                  | One 27 minute recording at 1.72T an hour                          | Fitted to it with the account it was made on, 3 of 5 nectars and Balloon Blessing 13. Not tested on another hive     |
+| Where a red boost's pollen comes from | A breakdown in the red guide                                      | Targets, flames, smile tokens, triangles and mark surges fitted to it. Red bombs were 6% there and are under 1% here |
+| Honey, everything else                | Nothing yet                                                       | Unchecked, including white hives and every boost                                                                     |
 
 `SCALE` in `forecast.js` holds the levels that were fitted. Outside a boost each color has one number for both playstyles, because a macro and AI gather share the field and the bees. White has no reports and takes the middle of red and blue.
 
