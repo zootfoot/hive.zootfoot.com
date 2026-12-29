@@ -53,7 +53,12 @@ export async function setHive(layout, scanResult = null) {
       profileChanged();
     }
   }
-  const hive = layout.map((b) => ({ bee: b.bee, gifted: b.gifted !== false, mutation: b.mutation || null }));
+  const hive = layout.map((b) => ({
+    bee: b.bee,
+    gifted: b.gifted !== false,
+    mutation: b.mutation || null,
+    ...(b.level && { level: b.level })
+  }));
   const note = scanResult ? takeDetails(layout) : '';
   await openHive(hive, scanResult);
   if (note) setStatus(note);
@@ -302,7 +307,8 @@ function changeHive(edit, step = false) {
 }
 export function setSlot(i, { bee, gifted, mutation }, step) {
   changeHive((hive) => {
-    hive[i] = bee ? { bee, gifted, mutation } : { bee: null, gifted: false, mutation: null };
+    const { level } = hive[i]; // a bee changed with jelly keeps its level
+    hive[i] = bee ? { bee, gifted, mutation, ...(level && { level }) } : { bee: null, gifted: false, mutation: null };
     swap.scan?.check.delete(i);
   }, step);
 }
@@ -377,6 +383,7 @@ async function render() {
   Hive.renderHive(svg, swap.hive, {
     active,
     marks,
+    level: statsView.level,
     locked: lockedBees(swap.hive),
     outlines: $('scanOutlines').getAttribute('aria-pressed') === 'true',
     onPick: openEditor
@@ -454,6 +461,11 @@ for (const id of ['scanOutlines', 'compareScan']) {
 $('level').onchange = () => {
   statsView.level = Math.min(25, Math.max(1, Math.round(+$('level').value || 20)));
   $('level').value = statsView.level;
+  if (swap.hive) {
+    // One level for all of them, so the levels read from the screenshot no longer hold.
+    swap.hive = swap.hive.map(({ level, ...b }) => b);
+    return render();
+  }
   renderEstimate();
   renderHiveStats();
 };

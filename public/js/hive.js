@@ -12,6 +12,17 @@ const FILL = {
   Mythic: '#b096d6',
   Event: '#84c26b'
 };
+// The colors the game gives the level number of a mutated bee.
+const MUTATION = {
+  'Gather Amount': '#ceff80',
+  Movespeed: '#4fb8f0',
+  'Convert Rate': '#feca41',
+  Energy: '#ac8c58',
+  Attack: '#e83a36',
+  'Ability Rate': '#b8a5ed',
+  'Critical Chance': '#47cf72',
+  'Instant Conversion': '#f3fe1e'
+};
 const UNTINTED = new Set(['Carpenter', 'Looker', 'Shy']);
 let art = {},
   bees = {};
@@ -77,7 +88,7 @@ function outline(centers, r) {
 const emptySlot = (parent, attrs) =>
   node(parent, 'polygon', { class: 'empty', points: hex(R * 0.95), 'stroke-width': 2, ...attrs });
 
-function drawBee(parent, b, scale) {
+function drawBee(parent, b, scale, level) {
   if (!b.bee) return emptySlot(parent);
   const meta = bees[b.bee] || { rarity: 'Common', color: 'Colorless' };
   const gifted = b.gifted !== false;
@@ -113,12 +124,29 @@ function drawBee(parent, b, scale) {
       stroke: '#523904',
       'stroke-width': 1.1
     });
-  if (b.mutation)
+  if (level)
+    node(
+      parent,
+      'text',
+      {
+        x: -44,
+        y: 8,
+        'font-size': 23,
+        'font-weight': 700,
+        fill: MUTATION[b.mutation] || '#fff',
+        stroke: '#0f0f10',
+        'stroke-width': 4.5,
+        'stroke-linejoin': 'round',
+        'paint-order': 'stroke'
+      },
+      level
+    );
+  else if (b.mutation)
     node(parent, 'circle', {
       cx: 28 * scale,
       cy: -4 * scale,
       r: 5.5 * scale,
-      fill: '#e67e22',
+      fill: MUTATION[b.mutation] || '#fff',
       stroke: '#0f0f10',
       'stroke-width': 1.6
     });
@@ -144,7 +172,7 @@ function drawOutline(parent, paths, color, width) {
 }
 
 // marks: slot index -> short label drawn in a corner badge ('?' for slots to check, swap step numbers). gear: optional beequip list indexed by layout[i].gear.
-// level: number drawn on each slot. locked: slots drawn with a padlock. outlines / showGear: toggles.
+// level: drawn on bees that have no level of their own. locked: slots drawn with a padlock. outlines / showGear: toggles.
 function renderHive(
   svg,
   layout,
@@ -166,27 +194,12 @@ function renderHive(
       role: 'button',
       'aria-label':
         (b.bee ? (b.gifted !== false ? 'Gifted ' : '') + b.bee + ' Bee, ' : 'Empty slot, ') +
+        (b.bee && b.mutation ? b.mutation + ' mutation, ' : '') +
         where(i) +
         (locked.has(i) ? ', locked' : '')
     });
-    node(g, 'title', {}, (b.bee || 'Empty') + ' · ' + where(i));
-    drawBee(g, b, 1);
-    if (level)
-      node(
-        g,
-        'text',
-        {
-          x: -40,
-          y: 6,
-          'font-size': 16,
-          'font-weight': 700,
-          fill: '#ededed',
-          stroke: '#0f0f10',
-          'stroke-width': 3.2,
-          'paint-order': 'stroke'
-        },
-        level
-      );
+    node(g, 'title', {}, [b.bee || 'Empty', b.bee && b.mutation, where(i)].filter(Boolean).join(' · '));
+    drawBee(g, b, 1, b.level || level);
     const item = gear[b.gear];
     if (showGear && item && art[item.item])
       node(g, 'image', { href: art[item.item], x: 8, y: 6, width: 27, height: 27 });

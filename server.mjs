@@ -5,13 +5,14 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import handler from 'serve-handler';
 import * as ort from 'onnxruntime-node';
-import { framedBorders, goldBorders } from './gifted-border.mjs';
+import { framedBorders, giftedFloor, goldBorders } from './gifted-border.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const SERVE_CFG = JSON.parse(readFileSync(path.join(ROOT, 'serve.json'), 'utf8'));
 const MODEL_DIR = process.env.MODEL_DIR ? path.resolve(process.env.MODEL_DIR) : path.join(ROOT, 'models');
 const MODEL_PATH = path.join(MODEL_DIR, 'hive_cnn.onnx');
 const META_PATH = path.join(MODEL_DIR, 'hive_cnn_meta.json');
+const BEES = JSON.parse(readFileSync(path.join(ROOT, 'public/data/bees.json'), 'utf8'));
 
 const SHIFT_BYTES = 50 * 64 * 64 * 3; // 614,400 bytes per 50-cell RGB crop batch
 const MAX_SHIFTS = 3;
@@ -205,15 +206,20 @@ async function classifyBuffer(buf) {
     if (!gold) avgGifted[i] = framed[i] ? Math.min(Math.max(avgGifted[i], 0.35), 0.65) : Math.min(avgGifted[i], 0.1);
   });
 
+  const rankings = Array.from({ length: 50 }, (_, i) =>
+    Array.from(avgProbs.subarray(i * numClasses, (i + 1) * numClasses), (p, k) => [k, p])
+      .filter(([k]) => k !== emptyIdx)
+      .sort((a, b) => b[1] - a[1])
+  );
+  const epic = rankings.map(([[k]]) => BEES[classes[k]]?.rarity === 'Epic');
+  giftedFloor(buf, epic).forEach((floor, i) => {
+    avgGifted[i] = Math.max(avgGifted[i], floor);
+  });
+
   const preds = [];
   for (let i = 0; i < 50; i++) {
-    const off = i * numClasses;
-    const emptyP = avgProbs[off + emptyIdx];
-    const ranked = [];
-    for (let k = 0; k < numClasses; k++) {
-      if (k !== emptyIdx) ranked.push([k, avgProbs[off + k]]);
-    }
-    ranked.sort((a, b) => b[1] - a[1]);
+    const emptyP = avgProbs[i * numClasses + emptyIdx];
+    const ranked = rankings[i];
     const bestIdx = ranked[0][0],
       bestP = ranked[0][1];
     const details = {};

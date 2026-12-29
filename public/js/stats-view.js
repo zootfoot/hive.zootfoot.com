@@ -89,10 +89,8 @@ export async function renderHiveStats() {
     disabled: !!fixedLevel
   });
   level.onchange = () => {
-    statsView.level = Math.min(25, Math.max(1, +level.value || 20));
-    $('level').value = statsView.level;
-    renderEstimate();
-    renderHiveStats();
+    $('level').value = level.value;
+    $('level').dispatchEvent(new Event('change', { bubbles: true }));
   };
 
   const st = statsFor(layout, active, gear, fixedLevel || statsView.level, d);

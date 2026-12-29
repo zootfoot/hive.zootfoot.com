@@ -27,7 +27,8 @@ function refLight(buf) {
   return light.sort((a, b) => a - b)[Math.floor(light.length * 0.95)];
 }
 
-export function goldBorders(buf) {
+// How much of each cell's rim is yellow, from 0 to 1.
+function yellowRims(buf, minGreen, maxBlue) {
   // Compared with the brightest parts of this picture, so a dark screenshot works too.
   const bright = 0.6 * refLight(buf);
   return Array.from({ length: 50 }, (_, i) => {
@@ -38,9 +39,22 @@ export function goldBorders(buf) {
         g = buf[base + p + 1],
         b = buf[base + p + 2];
       const low = Math.min(r, g);
-      if (low > bright && g > 0.82 * r && b < 0.45 * low) yellow++;
+      if (low > bright && g > minGreen * r && b < maxBlue * low) yellow++;
     }
-    return yellow >= 0.025 * RING.length;
+    return yellow / RING.length;
+  });
+}
+
+export const goldBorders = (buf) => yellowRims(buf, 0.82, 0.45).map((share) => share >= 0.025);
+
+// The lowest chance that a bee is gifted, from how much of the pure yellow border shows. The model sometimes misses it
+// under a combo frame. Of 194 labeled ungifted bees that aren't Epic, one had over 1.2% (5.5%, in a steep view).
+// Epic bees are yellow themselves, so for those it only says to check.
+export function giftedFloor(buf, epic) {
+  const gold = goldBorders(buf);
+  return yellowRims(buf, 0.9, 0.3).map((share, i) => {
+    if (epic[i]) return gold[i] ? 0.5 : 0;
+    return share >= 0.06 ? 0.95 : share >= 0.03 ? 0.5 : 0;
   });
 }
 

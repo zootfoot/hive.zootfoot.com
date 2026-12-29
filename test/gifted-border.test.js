@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { framedBorders, goldBorders } from '../gifted-border.mjs';
+import { framedBorders, giftedFloor, goldBorders } from '../gifted-border.mjs';
 
 const S = 64;
 
@@ -30,6 +30,12 @@ function hive(brightness, framed = false) {
 test('only bees with the yellow border can be gifted, in a dark screenshot too', () => {
   const expected = Array.from({ length: 50 }, (_, i) => i % 2 === 0);
   for (const brightness of [1, 0.4]) assert.deepEqual(goldBorders(hive(brightness)), expected);
+});
+
+test('a clear yellow border makes a bee gifted, but an Epic bee only one to check', () => {
+  const epic = Array.from({ length: 50 }, (_, i) => i < 10);
+  const expected = epic.map((e, i) => (i % 2 ? 0 : e ? 0.5 : 0.95));
+  assert.deepEqual(giftedFloor(hive(1), epic), expected);
 });
 
 test('combo frames covering the rim are flagged as framed', () => {
